@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
  <uses-permission android:name="android.permission.INTERNET"/>
  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+ <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
  <queries>
   <package android:name="com.aura.aura_ui.feature"/><package android:name="com.gyan.r2ble"/>
   <package android:name="com.gyan.r2pro"/><package android:name="com.gyan.agentx"/>
