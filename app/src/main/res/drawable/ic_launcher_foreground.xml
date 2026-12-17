@@ -1,29 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Original R2 Store bag: blue/green liquid-glass halves, white handle, R2 mark -->
+<!-- R2 Store: black minimal, single red bag mark, black R2 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
  android:width="108dp" android:height="108dp"
  android:viewportWidth="108" android:viewportHeight="108">
  <!-- handle -->
  <path android:pathData="M43,46 L43,40 a11,11 0 0,1 22,0 L65,46"
-  android:strokeColor="#FFFFFF" android:strokeWidth="5"
+  android:strokeColor="#FF2A2A" android:strokeWidth="5"
   android:strokeLineCap="round" android:fillColor="#00000000"/>
- <!-- bag left (blue) -->
- <path android:pathData="M32,54 a10,10 0 0,1 10,-10 L54,44 L54,84 L42,84 a10,10 0 0,1 -10,-10 Z"
-  android:fillColor="#0A84FF"/>
- <!-- bag right (green) -->
- <path android:pathData="M54,44 L66,44 a10,10 0 0,1 10,10 L76,74 a10,10 0 0,1 -10,10 L54,84 Z"
-  android:fillColor="#12B981"/>
- <!-- glass highlight -->
- <path android:pathData="M36,54 a8,8 0 0,1 8,-8 L66,46 a10,10 0 0,1 9,5 L36,58 Z"
-  android:fillColor="#2EFFFFFF"/>
+ <!-- bag: one flat red shape -->
+ <path android:pathData="M42,44 L66,44 a10,10 0 0,1 10,10 L76,74 a10,10 0 0,1 -10,10 L42,84 a10,10 0 0,1 -10,-10 L32,54 a10,10 0 0,1 10,-10 Z"
+  android:fillColor="#FF2A2A"/>
  <!-- R -->
  <path android:pathData="M43,75 L43,57 L48,57 a4.6,4.6 0 0,1 0,9.2 L43,66.2 M48.4,66.2 L53.5,75"
-  android:strokeColor="#FFFFFF" android:strokeWidth="3.6"
+  android:strokeColor="#000000" android:strokeWidth="3.6"
   android:strokeLineCap="round" android:strokeLineJoin="round"
   android:fillColor="#00000000"/>
  <!-- 2 -->
  <path android:pathData="M57.5,61 a4.9,4.9 0 1,1 9.8,0 c0,3.6 -9.8,6.2 -9.8,14 L67.5,75"
-  android:strokeColor="#FFFFFF" android:strokeWidth="3.6"
+  android:strokeColor="#000000" android:strokeWidth="3.6"
   android:strokeLineCap="round" android:strokeLineJoin="round"
   android:fillColor="#00000000"/>
 </vector>
