@@ -299,6 +299,7 @@ fun postWishlistNotification(ctx:Context,wishUpdates:List<StoreApp>){
 
 // ---- 7. Store changelog page (Profile / Updates) ----
 val STORE_CHANGELOG=listOf(
+ "2.3.1" to "Fixed top bar: the R2 Store header and the search bar now stay pinned at the top while you scroll, with a smaller, more professional compact search bar. Applied on Home, Search, Apps, Updates and Profile.",
  "2.3.0" to "Cleaner Play-Store-style app pages: banner no longer "+
   "cropped, full-width Install button, Uninstall and Open after "+
   "installing, heart-only wishlist beside the app name, safety and "+
