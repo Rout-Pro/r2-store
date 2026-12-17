@@ -35,7 +35,7 @@ import java.util.Locale
 @Composable fun V17Card(icon:androidx.compose.ui.graphics.vector.ImageVector,title:String,
  sub:String,content:@Composable ()->Unit){
  Column(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(24.dp))
-  .background(Card).border(1.dp,Color(0x14FFFFFF),RoundedCornerShape(24.dp)).padding(20.dp)){
+  .background(Card).border(1.dp,Line,RoundedCornerShape(24.dp)).padding(20.dp)){
   Row(verticalAlignment=Alignment.CenterVertically){
    Icon(icon,title,tint=Accent,modifier=Modifier.size(20.dp))
    Text("  "+title,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp)}
@@ -47,11 +47,11 @@ import java.util.Locale
   placeholder={Text(label,color=Dim)},modifier=Modifier.fillMaxWidth().padding(top=10.dp),
   minLines=minLines,maxLines=if(minLines>1)5 else 1,
   colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Ink,unfocusedTextColor=Ink,
-   focusedBorderColor=Accent,unfocusedBorderColor=Color(0x33FFFFFF)))}
+   focusedBorderColor=Accent,unfocusedBorderColor=LineStrong))}
 
 @Composable fun V17Primary(text:String,onClick:()->Unit){
  Button(onClick=onClick,modifier=Modifier.pressScale(),
-  colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
+  colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
   shape=RoundedCornerShape(18.dp)){Text(text,fontWeight=FontWeight.SemiBold,fontSize=13.sp)}}
 
 @Composable fun V17Ghost(text:String,onClick:()->Unit){
@@ -364,7 +364,7 @@ val FAQS=listOf(
 // ---- Beta build on the app page ----
 @Composable fun BetaDetailCard(a:StoreApp,installed:Int,dl:Dl,onBeta:()->Unit){
  Column(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(24.dp))
-  .background(Card).border(1.dp,Color(0x14FFFFFF),RoundedCornerShape(24.dp)).padding(20.dp)){
+  .background(Card).border(1.dp,Line,RoundedCornerShape(24.dp)).padding(20.dp)){
   Row(verticalAlignment=Alignment.CenterVertically){
    Icon(Icons.Filled.Science,"Beta",tint=Accent,modifier=Modifier.size(20.dp))
    Text("  Beta testing",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp)}
