@@ -571,7 +571,7 @@ class MainActivity:ComponentActivity(){
    val baseDensity=LocalDensity.current
    val density=Density(baseDensity.density,
     baseDensity.fontScale*fontScaleState.value)
-   CompositionLocalProvider(LocalDensity provides density){StoreRoot(startTab,startAppId,startAppsMode)}}}}}
+   CompositionLocalProvider(LocalDensity provides density){SplashGate{StoreRoot(startTab,startAppId,startAppsMode)}}}}}}
 
 // ---- remote image with memory+disk cache + shimmer placeholder ----
 val imgCache=mutableMapOf<String,Bitmap>()
@@ -1202,7 +1202,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
   if(storeUnlocked&&pinPromptFor!=null)PinPromptDialog(
    onCancel={pinPromptFor=null;processQueue()},
    onOk={val f=pinPromptFor!!;pinPromptFor=null;install(f);processQueue()})
- }}}
+ }}
 
 fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause:()->Unit,cancel:()->Unit,installAgain:()->Unit){
  when(dl){is Dl.Running->pause();is Dl.Done->installAgain()
@@ -1771,7 +1771,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
    if(updates.size>1)Button(onClick=onUpdateAll,modifier=Modifier.padding(horizontal=20.dp,vertical=6.dp).pressScale(),
     colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
     shape=RoundedCornerShape(18.dp)){
-    Text("Update all (${updates.size})",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
+    Text("Update all (${updates.size})",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}}
   if(updates.isEmpty())item{Column(Modifier.padding(20.dp)){
    Icon(Icons.Filled.CheckCircle,"ok",tint=Green,modifier=Modifier.size(40.dp))
    Text("All apps are up to date.",color=Dim,modifier=Modifier.padding(top=10.dp))}}
