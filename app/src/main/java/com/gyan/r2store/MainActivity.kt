@@ -1091,7 +1091,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
   if(pinPromptFor!=null)PinPromptDialog(
    onCancel={pinPromptFor=null;processQueue()},
    onOk={val f=pinPromptFor!!;pinPromptFor=null;install(f);processQueue()})
- }}
+ }}}
 
 fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause:()->Unit,cancel:()->Unit,installAgain:()->Unit){
  when(dl){is Dl.Running->pause();is Dl.Done->installAgain()
@@ -3453,4 +3453,3 @@ fun shareCardImage(ctx:Context,title:String,subtitle:String,version:String,
  }catch(e:Exception){
   Toast.makeText(ctx,"Could not make the share card image: "+(e.message?:"error"),
    Toast.LENGTH_LONG).show()}}
-}
