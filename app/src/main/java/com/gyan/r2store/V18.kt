@@ -474,7 +474,7 @@ private data class Rec18(val app:StoreApp,val score:Int,val reason:String)
       modifier=Modifier.pressScale(),
       colors=ButtonDefaults.buttonColors(
        containerColor=if(favDevState.value)Card2 else Ink,
-       contentColor=if(favDevState.value)Ink else Color.Black),
+       contentColor=if(favDevState.value)Ink else OnInk),
       shape=RoundedCornerShape(18.dp)){
       Icon(if(favDevState.value)Icons.Filled.Star
        else Icons.Filled.StarBorder,"Follow developer",
