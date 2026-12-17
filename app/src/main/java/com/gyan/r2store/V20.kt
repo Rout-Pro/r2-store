@@ -174,7 +174,7 @@ var announcementTitle=""; var announcementBody=""; var announcementAppId=""
  Column(Modifier.padding(horizontal=20.dp).clip(RoundedCornerShape(26.dp))
   .background(Card).border(1.dp,Line,RoundedCornerShape(26.dp))){
   if(pick.banner.isNotBlank())
-   Box(Modifier.fillMaxWidth().height(190.dp).pressScale()
+   Box(Modifier.fillMaxWidth().aspectRatio(1200f/630f).pressScale()
     .clickable{onOpen(pick)}){
     RemoteImage(pick.banner,Modifier.fillMaxSize())
     Box(Modifier.fillMaxSize().background(
