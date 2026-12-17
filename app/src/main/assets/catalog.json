@@ -1,13 +1,13 @@
 {
- "version": 12,
+ "version": 13,
  "backend": {
   "enabled": false,
   "baseUrl": "",
   "note": "Reviews/downloads backend NOT CONFIGURED until the owner sets up Supabase in the app (Profile > Supabase backend setup: step-by-step guide, tables/RLS SQL, project URL + publishable anon key entered in app only). No credentials belong in this file, the repo or chat. Never paste a service_role key in the app."
  },
  "announcement": {
-  "title": "R2 Store 2.1 is here",
-  "body": "Pinch zoom on screenshots, pause all downloads, font size and update-check interval settings, tag search, Recently updated, app-size compare, notification preferences and an About page are now in R2 Store.",
+  "title": "R2 Store 2.2 is here",
+  "body": "Update calendar with expected dates, download priority reorder, search widget, icon badge for updates, offline catalog date, support link, privacy and terms pages, uninstall shortcut and clear cache are now in R2 Store.",
   "appId": "iris"
  },
  "apps": [
@@ -84,7 +84,8 @@
     "ai",
     "orb",
     "chat"
-   ]
+   ],
+   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
   },
   {
    "id": "r2ble",
@@ -146,7 +147,8 @@
     "scanner",
     "gatt",
     "diagnostics"
-   ]
+   ],
+   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
   },
   {
    "id": "r2pro",
@@ -209,7 +211,8 @@
     "player",
     "entertainment",
     "streaming"
-   ]
+   ],
+   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
   },
   {
    "id": "agentx",
@@ -271,7 +274,8 @@
     "workflow",
     "playground",
     "automation"
-   ]
+   ],
+   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
   },
   {
    "id": "rout",
@@ -331,7 +335,8 @@
     "video",
     "generation",
     "studio"
-   ]
+   ],
+   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
   },
   {
    "id": "max",
@@ -390,12 +395,14 @@
     "chat",
     "assistant",
     "messages"
-   ]
+   ],
+   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
   }
  ],
- "storeVersionCode": 12,
- "storeVersionName": "2.1.0",
+ "storeVersionCode": 13,
+ "storeVersionName": "2.2.0",
  "storeDownloadUrl": "https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk",
- "storeSizeBytes": 11654599,
- "storeSha256": "40d1bd849f6b1bd748314ad04c6f5b29d77cb42d75291ec1488a7b619ea5cb8e"
+ "storeSizeBytes": 11687507,
+ "storeSha256": "3ac58302a91c9db9a91608c50b88eae40d668b723d79d16a38f06a322f61bb0e",
+ "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
 }
