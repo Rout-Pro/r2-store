@@ -1,13 +1,13 @@
 {
- "version": 16,
+ "version": 17,
  "backend": {
   "enabled": false,
   "baseUrl": "",
   "note": "Reviews/downloads backend NOT CONFIGURED until the owner sets up Supabase in the app (Profile > Supabase backend setup: step-by-step guide, tables/RLS SQL, project URL + publishable anon key entered in app only). No credentials belong in this file, the repo or chat. Never paste a service_role key in the app."
  },
  "announcement": {
-  "title": "R2 Store 2.4 is here",
-  "body": "Ultra-polished UI: fixed header, smaller search bar, compact announcement, clean App of the day, lighter cards, small chips and buttons, cleaner dock and smoother scrolling.",
+  "title": "R2 Store 2.5 is here",
+  "body": "No download queue popup: progress shows on the island / notification with Pause and Cancel. One tap on Install or Update — after the download, Android opens the install screen by itself. New R2 icon and splash screen.",
   "appId": "iris"
  },
  "apps": [
@@ -399,10 +399,10 @@
    "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
   }
  ],
- "storeVersionCode": 16,
- "storeVersionName": "2.4.0",
+ "storeVersionCode": 17,
+ "storeVersionName": "2.5.0",
  "storeDownloadUrl": "https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk",
- "storeSizeBytes": 11754879,
- "storeSha256": "50d32e8d2c7ea96d2a0cb84a83a08e9b77e0b9a5bd22e65cde1f5b8649bd1e65",
+ "storeSizeBytes": 11828247,
+ "storeSha256": "1ca65f32c1654edb8fbb52f385553b13541e5f72d3fbb04793db56adbe64c23a",
  "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
 }
