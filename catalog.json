@@ -1,5 +1,5 @@
 {
- "version": 14,
+ "version": 16,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -399,10 +399,10 @@
    "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
   }
  ],
- "storeVersionCode": 14,
- "storeVersionName": "2.3.0",
+ "storeVersionCode": 16,
+ "storeVersionName": "2.4.0",
  "storeDownloadUrl": "https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk",
- "storeSizeBytes": 11738511,
- "storeSha256": "c7557a96f2f0437a53440c745ce2704a610aa215dbc77858a21f016ab2a368ce",
+ "storeSizeBytes": 11754879,
+ "storeSha256": "50d32e8d2c7ea96d2a0cb84a83a08e9b77e0b9a5bd22e65cde1f5b8649bd1e65",
  "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
 }
