@@ -1,9 +1,9 @@
 {
- "version": 4,
+ "version": 5,
  "backend": {
   "enabled": false,
   "baseUrl": "",
-  "note": "Reviews/downloads backend NOT CONFIGURED. Set enabled=true and baseUrl to an https server (see README) to sync ratings, reviews and download counts. No credentials belong in this file or the app."
+  "note": "Reviews/downloads backend NOT CONFIGURED until the owner sets up Supabase in the app (Profile > Supabase backend setup: step-by-step guide, tables/RLS SQL, project URL + publishable anon key entered in app only). No credentials belong in this file, the repo or chat. Never paste a service_role key in the app."
  },
  "apps": [
   {
@@ -49,7 +49,8 @@
      "date": "2026-12-16",
      "notes": "Frosted Look 10 docks, Plasma Core voice bar, browser tabs."
     }
-   ]
+   ],
+   "shotsNote": "Preview screenshots from the approved Iris HTML preview."
   },
   {
    "id": "r2ble",
@@ -68,7 +69,7 @@
    "sha256": "939e7a615a097bb793ca3efd9e320018013f74d7a930bbc752574937901ed7cc",
    "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-banner.png",
    "screenshots": [
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-shot1.png",
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-shot1-real.png",
     "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-shot2.png",
     "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-shot3.png"
    ],
@@ -87,7 +88,8 @@
      "date": "2026-12-17",
      "notes": "First release: scanner, GATT inspector, diagnostics, advertiser."
     }
-   ]
+   ],
+   "shotsNote": "First screenshot is a real photo of R2 BLE on the owner's phone (status bar and paired-device list cropped out for privacy). The other images are branded PREVIEW graphics, not real screenshots."
   },
   {
    "id": "r2pro",
@@ -125,7 +127,8 @@
      "date": "2026-12-11",
      "notes": "Catalog, player, downloads, profiles, membership."
     }
-   ]
+   ],
+   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available."
   },
   {
    "id": "agentx",
@@ -163,7 +166,8 @@
      "date": "2026-12-05",
      "notes": "Gemini streaming, workflow builder, on-device AI, sync."
     }
-   ]
+   ],
+   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available."
   },
   {
    "id": "rout",
@@ -196,7 +200,8 @@
      "date": "2026-12-05",
      "notes": "First release."
     }
-   ]
+   ],
+   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available."
   },
   {
    "id": "max",
@@ -229,9 +234,13 @@
      "date": "2026-12-05",
      "notes": "First release."
     }
-   ]
+   ],
+   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available."
   }
  ],
- "storeVersionCode": 4,
- "storeVersionName": "1.3.0"
+ "storeVersionCode": 5,
+ "storeVersionName": "1.4.0",
+ "storeDownloadUrl": "https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk",
+ "storeSizeBytes": 0,
+ "storeSha256": null
 }
