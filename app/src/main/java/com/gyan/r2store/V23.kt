@@ -72,7 +72,7 @@ fun openUninstall(ctx:Context,a:StoreApp){
  onAction:()->Unit){
  val ctx=LocalContext.current
  val busy=dl is Dl.Running||dl is Dl.Queued
- val label=when(dl){is Dl.Queued->"Queued #${dl.pos} — tap to cancel"
+ val label=when(dl){is Dl.Queued->"Waiting — tap to cancel"
   is Dl.Running->if(dl.paused)"Resume download  •  ${dl.pct}%"
    else "Downloading ${dl.pct}%  •  tap to pause"
   is Dl.Done->"Install"
