@@ -1,5 +1,5 @@
 {
- "version": 5,
+ "version": 6,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -238,9 +238,9 @@
    "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available."
   }
  ],
- "storeVersionCode": 5,
- "storeVersionName": "1.4.0",
+ "storeVersionCode": 6,
+ "storeVersionName": "1.5.0",
  "storeDownloadUrl": "https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk",
- "storeSizeBytes": 11380999,
- "storeSha256": "f67b0c8b904be9c847acb7c1d79b976f96aac4c1186b4ef90872e20f236b0a4f"
+ "storeSizeBytes": 11432607,
+ "storeSha256": "d9afd903cf7b230a3640258589d5c8e885f78c9592c72cdd534666d743683b19"
 }
