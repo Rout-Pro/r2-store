@@ -2,6 +2,23 @@
 
 Apps by Gyan. Catalog: catalog.json (edit the "apps" list to publish or update an app; the in-app Developer publish panel generates an entry). English UI, black liquid glass, expanding capsule dock, category tab-switch.
 
+v1.9.0 (versionCode 10) adds:
+
+- Age rating: catalog field `ageRating` per app (Everyone/Teen, developer-declared), shown on app cards and the detail page; publish panel field included.
+- Data safety section on every app page: catalog `dataSafety` object (`collected`, `shared`, `note`), developer-declared and labelled as not independently audited. For Gyan's apps it states on-device storage / no developer server where true, and that AI prompts go only to the provider the user configures. Permissions come from the catalog `permissions` list when present, otherwise the page honestly says the real list is read from the APK in the safety check before install.
+- Fuzzy search: spelling-tolerant matching (edit distance + subsequence) so "irs" finds Iris and "blee" finds R2 BLE; results are ranked and a "Showing results for ..." hint appears when only fuzzy matches are shown.
+- Recently viewed: last 10 opened apps persisted on the phone, Home section with tap-to-open and Clear.
+- Daily download limit (Profile): MB/day cap, 0 = off; bytes downloaded today are tracked (including night downloads, resumed bytes counted once), downloads that would pass the cap are blocked with a message, counter resets at midnight.
+- Wishlist update reminder: the existing 12-hour catalog check now also notifies when a wishlisted app gets a new version (installed or not); tapping opens that app.
+- Store changelog page (Profile and Updates): v1.0-v1.9 changes, current version marked.
+- Quick Settings tile: "R2 Store" tile (add it from the QS edit screen) opens Updates.
+- App shortcuts: long-press the R2 Store icon for Updates, Search and My Apps shortcuts.
+- Feedback form (Profile): star rating + text saved on the phone, share/delete per entry; feedback server NOT CONFIGURED, nothing uploads automatically.
+
+v1.8.0 (versionCode 9) adds:
+
+- Fullscreen screenshot viewer / trailer page, FREE badge from catalog price/free fields, Recommended for you, download calendar, app health check, quick-install home-screen widget, app notes, developer page, first-run store tour with replay.
+
 v1.7.0 (versionCode 8) adds:
 
 - App request form (Profile): saved on device, share to the developer manually; request server NOT CONFIGURED, nothing uploads automatically.
