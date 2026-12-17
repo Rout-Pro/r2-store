@@ -2,6 +2,19 @@
 
 Apps by Gyan. Catalog: catalog.json (edit the "apps" list to publish or update an app; the in-app Developer publish panel generates an entry). English UI, black liquid glass, expanding capsule dock, category tab-switch.
 
+v1.5.0 (versionCode 6) adds:
+
+- App bundle: "Install all" card on Home and Apps queues every catalog app that is not installed or not up to date (installed/up-to-date skipped), one by one through the existing queue, with the safety check and parental PIN before each install.
+- Backup installed list (Profile): export/share/save a JSON backup of installed catalog apps + wishlist + profile name (no credentials, PIN or API keys); import from a file or pasted JSON, restores the wishlist, lists missing/out-of-date apps and can queue them.
+- Download resume: partial downloads are kept (.part file + saved state), resume with an HTTP Range request after interruption or app restart, and honestly restart from zero if the server ignores the Range request (200 instead of 206). Saved partials are surfaced on launch with a Retry-to-resume message.
+- Permission detail: the safety dialog reads the real permission list from the downloaded APK (PackageManager getPackageArchiveInfo with GET_PERMISSIONS) and shows it grouped in plain English; the detail page shows the catalog `permissions` list when present (publish panel can add it) and otherwise says the real list is shown before install. Current catalog entries publish no permission list, so nothing is invented.
+- Changelog notifications: the 12-hour update check notification now includes each app's what's-new text from the catalog (and new-app/store lines), tapping opens Updates.
+- Featured rotation: "Featured today" rotates deterministically by day of year among catalog-flagged featured apps when there is more than one, otherwise through the whole catalog, labelled in the UI.
+- Search history clear: "Clear search history" button in Search and in Profile.
+- Home-screen widget: shows the available update count, tap opens Updates; refreshed after in-app and background catalog checks.
+- Accessibility (Profile): large text (+25% font scale) and high contrast toggles, persisted and applied app-wide.
+- Crash report (Profile): uncaught exceptions are logged to a local file only (nothing sent automatically); view, share or delete the log in Profile.
+
 v1.3.0 (versionCode 4) adds:
 
 - Related apps on each detail page (same category first, then other apps; tap to open).
