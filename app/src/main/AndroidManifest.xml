@@ -7,6 +7,7 @@
   <package android:name="com.aura.aura_ui.feature"/><package android:name="com.gyan.r2ble"/>
   <package android:name="com.gyan.r2pro"/><package android:name="com.gyan.agentx"/>
   <package android:name="com.gyan.rout"/><package android:name="com.gyan.max"/>
+   <intent><action android:name="android.speech.RecognitionService"/></intent>
  </queries>
  <application android:label="R2 Store" android:theme="@style/Theme.R2Store" android:allowBackup="true" android:usesCleartextTraffic="false">
   <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
