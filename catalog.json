@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "apps": [
   {
    "id": "iris",
@@ -16,7 +16,33 @@
    "downloadUrl": "https://github.com/Rout-Pro/aura/releases/download/store/Iris-arm64.apk",
    "archive": "apk",
    "sha256": "ebfaf4c5720409b081d7659a6b0969f3754c32bbc881fa108fa43eb1bc60c56f",
-   "featured": true
+   "featured": true,
+   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-banner.png",
+   "screenshots": [
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-shot1.png",
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-shot2.png",
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-shot3.png",
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-shot4.png"
+   ],
+   "rating": null,
+   "downloads": 0,
+   "history": [
+    {
+     "version": "v41",
+     "date": "2026-12-17",
+     "notes": "Search bar dock glass, clean Home, Apex look, Linux terminal install guide."
+    },
+    {
+     "version": "v40",
+     "date": "2026-12-17",
+     "notes": "Now Bar, Spotlight, Emotion Pad, Glass Studio, Iris OS screen."
+    },
+    {
+     "version": "v39",
+     "date": "2026-12-16",
+     "notes": "Frosted Look 10 docks, Plasma Core voice bar, browser tabs."
+    }
+   ]
   },
   {
    "id": "r2ble",
@@ -32,7 +58,27 @@
    "sizeBytes": 22196489,
    "downloadUrl": "https://github.com/Rout-Pro/r2-ble/releases/download/store/R2BLE-arm64.apk",
    "archive": "apk",
-   "sha256": "939e7a615a097bb793ca3efd9e320018013f74d7a930bbc752574937901ed7cc"
+   "sha256": "939e7a615a097bb793ca3efd9e320018013f74d7a930bbc752574937901ed7cc",
+   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-banner.png",
+   "screenshots": [
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-shot1.png",
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-shot2.png",
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-shot3.png"
+   ],
+   "rating": null,
+   "downloads": 0,
+   "history": [
+    {
+     "version": "1.0.1",
+     "date": "2026-12-17",
+     "notes": "Heavy scan engine fix, paired devices section, radar animation."
+    },
+    {
+     "version": "1.0.0",
+     "date": "2026-12-17",
+     "notes": "First release: scanner, GATT inspector, diagnostics, advertiser."
+    }
+   ]
   },
   {
    "id": "r2pro",
@@ -48,7 +94,27 @@
    "sizeBytes": 4658137,
    "downloadUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-pro/main/releases/R2Pro-v2.1.0.apk",
    "archive": "apk",
-   "sha256": "ced83f8b380afc5b6ee223cefd9f73d91afba41eef0f3251b384905e9c3f36f7"
+   "sha256": "ced83f8b380afc5b6ee223cefd9f73d91afba41eef0f3251b384905e9c3f36f7",
+   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2pro-banner.png",
+   "screenshots": [
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2pro-shot1.png",
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2pro-shot2.png",
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2pro-shot3.png"
+   ],
+   "rating": null,
+   "downloads": 0,
+   "history": [
+    {
+     "version": "2.1.0",
+     "date": "2026-12-12",
+     "notes": "Preview-matching glass UI redesign."
+    },
+    {
+     "version": "2.0.1",
+     "date": "2026-12-11",
+     "notes": "Catalog, player, downloads, profiles, membership."
+    }
+   ]
   },
   {
    "id": "agentx",
@@ -64,7 +130,27 @@
    "sizeBytes": 17124611,
    "downloadUrl": "https://raw.githubusercontent.com/Rout-Pro/agent-x/main/releases/AgentX-v2.0.1.zip",
    "archive": "zip",
-   "sha256": null
+   "sha256": null,
+   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/agentx-banner.png",
+   "screenshots": [
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/agentx-shot1.png",
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/agentx-shot2.png",
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/agentx-shot3.png"
+   ],
+   "rating": null,
+   "downloads": 0,
+   "history": [
+    {
+     "version": "2.0.1",
+     "date": "2026-12-06",
+     "notes": "Slim build, streaming playground, orchestration."
+    },
+    {
+     "version": "2.0.0",
+     "date": "2026-12-05",
+     "notes": "Gemini streaming, workflow builder, on-device AI, sync."
+    }
+   ]
   },
   {
    "id": "rout",
@@ -80,7 +166,22 @@
    "sizeBytes": 17429945,
    "downloadUrl": "https://raw.githubusercontent.com/Rout-Pro/rout/main/releases/Rout-v1.0.0.apk",
    "archive": "apk",
-   "sha256": "80dea520819f33519505ed3f5fb02f336c9f29cd568ba81fd9f98ac7fe606aaa"
+   "sha256": "80dea520819f33519505ed3f5fb02f336c9f29cd568ba81fd9f98ac7fe606aaa",
+   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/rout-banner.png",
+   "screenshots": [
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/rout-shot1.png",
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/rout-shot2.png",
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/rout-shot3.png"
+   ],
+   "rating": null,
+   "downloads": 0,
+   "history": [
+    {
+     "version": "1.0.0",
+     "date": "2026-12-05",
+     "notes": "First release."
+    }
+   ]
   },
   {
    "id": "max",
@@ -96,7 +197,24 @@
    "sizeBytes": 17457225,
    "downloadUrl": "https://raw.githubusercontent.com/Rout-Pro/max/main/releases/Max-v1.0.0.apk",
    "archive": "apk",
-   "sha256": "c2d9901693ac463b6275f840eae6b6cd3322a481317aa859a2398b7d4ef02738"
+   "sha256": "c2d9901693ac463b6275f840eae6b6cd3322a481317aa859a2398b7d4ef02738",
+   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/max-banner.png",
+   "screenshots": [
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/max-shot1.png",
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/max-shot2.png",
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/max-shot3.png"
+   ],
+   "rating": null,
+   "downloads": 0,
+   "history": [
+    {
+     "version": "1.0.0",
+     "date": "2026-12-05",
+     "notes": "First release."
+    }
+   ]
   }
- ]
+ ],
+ "storeVersionCode": 2,
+ "storeVersionName": "1.1.0"
 }
