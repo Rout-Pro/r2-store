@@ -15,7 +15,7 @@
    "sizeBytes": 138145256,
    "downloadUrl": "https://github.com/Rout-Pro/aura/releases/download/store/Iris-arm64.apk",
    "archive": "apk",
-   "sha256": "d4288a6d1268f17b3513de5aa221bf6d2e547440766fbe74949a3b3f1970c099",
+   "sha256": "ebfaf4c5720409b081d7659a6b0969f3754c32bbc881fa108fa43eb1bc60c56f",
    "featured": true
   },
   {
@@ -32,7 +32,7 @@
    "sizeBytes": 22196489,
    "downloadUrl": "https://github.com/Rout-Pro/r2-ble/releases/download/store/R2BLE-arm64.apk",
    "archive": "apk",
-   "sha256": "fb47fd0f667c5edf86d59ce2b7c7281fef98f267c048d97136eaf116033fd907"
+   "sha256": "939e7a615a097bb793ca3efd9e320018013f74d7a930bbc752574937901ed7cc"
   },
   {
    "id": "r2pro",
