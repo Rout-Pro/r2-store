@@ -102,7 +102,7 @@ import java.util.Locale
       Text(o.optString("date"),color=Dim,fontSize=11.sp)}
      TextButton(onClick={shareOne(o)}){Text("Share",color=Accent,fontSize=13.sp)}
      TextButton(onClick={save(requests-o)}){
-      Text("Delete",color=Color(0xFFFF453A),fontSize=13.sp)}}}}}}}
+      Text("Delete",color=Color(0xFFFF453A),fontSize=13.sp)}}}}}}
 
 // ---- Beta channel toggle (catalog beta field, honest when empty) ----
 @Composable fun BetaChannelCard(apps:List<StoreApp>){
@@ -213,7 +213,7 @@ val ICON_PACKS=listOf("Glass","Mono","Accent","Outline")
      iconPackState.value=pack;prefs.edit().putString("iconPack",pack).apply()}}}
   if(apps.isNotEmpty())Row(Modifier.padding(top=14.dp),
    horizontalArrangement=Arrangement.spacedBy(12.dp)){
-   apps.take(4).forEach{AppIcon(it,52)}}}}}
+   apps.take(4).forEach{AppIcon(it,52)}}}}
 
 // ---- Store statistics: local dashboard, honest ----
 @Composable fun StatisticsCard(apps:List<StoreApp>,wishlistCount:Int){
