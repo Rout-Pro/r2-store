@@ -96,8 +96,8 @@ import java.util.zip.ZipInputStream
 
 const val CATALOG_URL="https://raw.githubusercontent.com/Rout-Pro/r2-store/main/catalog.json"
 const val STORE_LINK="https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk"
-const val STORE_VC=8
-const val STORE_VN="1.7.0"
+const val STORE_VC=9
+const val STORE_VN="1.8.0"
 
 data class Hist(val version:String,val date:String,val notes:String)
 data class StoreApp(val id:String,val name:String,val dev:String,val cat:String,val sub:String,
@@ -107,7 +107,8 @@ data class StoreApp(val id:String,val name:String,val dev:String,val cat:String,
  val devVerified:Boolean=false,val videoUrl:String="",val shotsNote:String="",
  val permissions:List<String> = emptyList(),
  val betaVersionName:String="",val betaVersionCode:Int=0,val betaUrl:String="",
- val betaSizeBytes:Long=0,val betaSha:String?=null,val betaNotes:String="")
+ val betaSizeBytes:Long=0,val betaSha:String?=null,val betaNotes:String="",
+ val price:String="Free",val free:Boolean=true)
 
 sealed interface Dl { object Idle:Dl; data class Queued(val pos:Int):Dl
  data class Running(val pct:Int,val paused:Boolean=false,val speedBps:Long=0,val etaSec:Long=-1,
@@ -260,7 +261,9 @@ fun parseCatalog(json:String):List<StoreApp>{
    if(o.isNull("videoUrl"))"" else o.optString("videoUrl"),o.optString("shotsNote"),perms,
    beta?.optString("versionName")?:"",beta?.optInt("versionCode",0)?:0,
    beta?.optString("downloadUrl")?:"",beta?.optLong("sizeBytes",0)?:0,
-   beta?.optString("sha256")?.ifBlank{null},beta?.optString("notes")?:"")}
+   beta?.optString("sha256")?.ifBlank{null},beta?.optString("notes")?:"",
+   o.optString("price","Free").ifBlank{"Free"},
+   o.optBoolean("free",o.optString("price","Free").equals("Free",true)))}
  return out}
 
 fun iconFor(a:StoreApp):ImageVector=when(a.id){
@@ -480,11 +483,12 @@ class MainActivity:ComponentActivity(){
    ExistingPeriodicWorkPolicy.KEEP,req)
   if(bootPrefs.getBoolean("nightWifi",false))scheduleNightDownloads(this)
   val startTab=intent?.getIntExtra("tab",0)?:0
+  val startAppId=intent?.getStringExtra("appId")?:""
   setContent{MaterialTheme(colorScheme=darkColorScheme(background=Bg,surface=Card,onBackground=Ink,onSurface=Ink)){
    val baseDensity=LocalDensity.current
    val density=if(largeTextState.value)
     Density(baseDensity.density,baseDensity.fontScale*1.25f) else baseDensity
-   CompositionLocalProvider(LocalDensity provides density){StoreRoot(startTab)}}}}}
+   CompositionLocalProvider(LocalDensity provides density){StoreRoot(startTab,startAppId)}}}}}
 
 // ---- remote image with memory+disk cache + shimmer placeholder ----
 val imgCache=mutableMapOf<String,Bitmap>()
@@ -523,7 +527,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
   tween(if(batterySaverState.value)1 else 380),label="enter")
  Box(Modifier.alpha(a).offset(y=((1f-a)*18).dp)){content()}}
 
-@Composable fun StoreRoot(startTab:Int=0){
+@Composable fun StoreRoot(startTab:Int=0,startAppId:String=""){
  val ctx=LocalContext.current; val scope=rememberCoroutineScope()
  val prefs=remember{ctx.getSharedPreferences("r2store",Context.MODE_PRIVATE)}
  var apps by remember{mutableStateOf<List<StoreApp>>(emptyList())}
@@ -537,6 +541,9 @@ val imgCache=mutableMapOf<String,Bitmap>()
  var offline by remember{mutableStateOf(false)}
  var catalogFromCache by remember{mutableStateOf(false)}
  var showPublish by remember{mutableStateOf(false)}
+ var showDeveloper by remember{mutableStateOf(false)}
+ var showTour by remember{mutableStateOf(!prefs.getBoolean("tourSeen",false))}
+ var startAppHandled by remember{mutableStateOf(false)}
  var showCompare by remember{mutableStateOf(false)}
  var wifiOnly by remember{mutableStateOf(prefs.getBoolean("wifiOnly",false))}
  var largeText by remember{mutableStateOf(prefs.getBoolean("largeText",false))}
@@ -615,12 +622,22 @@ val imgCache=mutableMapOf<String,Bitmap>()
   offline=!isOnline(ctx)
   checkUpdates(false)}
  LaunchedEffect(tab,detail){refresh++}
+ LaunchedEffect(apps){if(startAppId.isNotBlank()&&!startAppHandled&&apps.isNotEmpty()){
+  startAppHandled=true;apps.firstOrNull{it.id==startAppId}?.let{detail=it}}}
  // Keep the home-screen widget count in step with the catalog check.
  LaunchedEffect(apps,refresh){
   if(apps.isNotEmpty()){
    val n=apps.count{val v=installedVcOf(ctx,it.pkg);v>=0&&it.versionCode>v}+
     (if(storeVcSeen>STORE_VC)1 else 0)
-   withContext(Dispatchers.IO){updateStoreWidget(ctx,n)}}}
+   withContext(Dispatchers.IO){updateStoreWidget(ctx,n)
+    val quick=apps.firstOrNull{val v=installedVcOf(ctx,it.pkg);v>=0&&it.versionCode>v}
+     ?:apps.firstOrNull{installedVcOf(ctx,it.pkg)<0}
+     ?:apps.firstOrNull{it.featured}?:apps.firstOrNull()
+    if(quick!=null){val qv=installedVcOf(ctx,quick.pkg)
+     updateQuickWidget(ctx,quick.id,quick.name,when{
+      qv in 0 until quick.versionCode->"Update available: "+quick.versionName+" — tap to update"
+      qv<0->"Free • "+quick.versionName+" — tap to install"
+      else->"Installed and up to date — tap to open"})}}}
  // Surface partial downloads saved before an app restart, ready to resume.
  var partialScanDone by remember{mutableStateOf(false)}
  LaunchedEffect(apps){
@@ -835,12 +852,15 @@ val imgCache=mutableMapOf<String,Bitmap>()
  val updates=apps.filter{val v=installedVc(it.pkg);v>=0&&it.versionCode>v}
  Box(Modifier.fillMaxSize().background(Bg)){
   if(!storeUnlocked){StoreLockScreen{storeUnlocked=true}}
-  else AnimatedContent(targetState=detail?.id?:collection?.let{"col:"+it}?:("tab"+tab),
+  else AnimatedContent(targetState=if(showDeveloper)"developer" else detail?.id?:collection?.let{"col:"+it}?:("tab"+tab),
    transitionSpec={val ms=if(batterySaverState.value)60 else 320
     slideInHorizontally(tween(ms)){it/6}+fadeIn(tween(ms)) togetherWith
     slideOutHorizontally(tween(ms)){-it/6}+fadeOut(tween(ms))},label="screen"){key->
    Box(Modifier.fillMaxSize()){
-   if(collection!=null&&detail==null&&!showCompare&&!showPublish){
+   if(showDeveloper){DeveloperScreen(apps,{showDeveloper=false},
+     {detail=it;showDeveloper=false},{installedVc(it.pkg)},downloads,
+     {act(it)},wishlist,{toggleWish(it)},localCounts)}
+   else if(collection!=null&&detail==null&&!showCompare&&!showPublish){
     CollectionScreen(collection!!,apps,{collection=null},{detail=it},
      {installedVc(it.pkg)},downloads,{act(it)},wishlist,{toggleWish(it)},localCounts)}
    else if(showCompare){CompareScreen(apps,{showCompare=false},{detail=it;showCompare=false},
@@ -857,7 +877,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
        versionName=betaApp.betaVersionName.ifBlank{betaApp.versionName},
        versionCode=if(betaApp.betaVersionCode>0)betaApp.betaVersionCode else betaApp.versionCode,
        sizeBytes=if(betaApp.betaSizeBytes>0)betaApp.betaSizeBytes else betaApp.sizeBytes,
-       url=betaApp.betaUrl,sha=betaApp.betaSha))})
+       url=betaApp.betaUrl,sha=betaApp.betaSha))},{showDeveloper=true})
    }else{
     when(tab){
      0->HomeScreen(apps,cat,{cat=it},{detail=it},{installedVc(it.pkg)},downloads,{act(it)},{tab=1},
@@ -896,9 +916,10 @@ val imgCache=mutableMapOf<String,Bitmap>()
          prefs.edit().putBoolean("largeText",on).apply()},
         highContrast,{on->highContrast=on;highContrastState.value=on
          prefs.edit().putBoolean("highContrast",on).apply()},
-        {a,f->safetyFor=a to f},storePinEnabled,{on->storePinEnabled=on})
+        {a,f->safetyFor=a to f},storePinEnabled,{on->storePinEnabled=on},
+        {detail=it},{showDeveloper=true},{showTour=true})
     }}}}
-  if(storeUnlocked&&detail==null&&collection==null&&!showPublish&&!showCompare)
+  if(storeUnlocked&&detail==null&&collection==null&&!showPublish&&!showCompare&&!showDeveloper)
    Dock(tab,updates.size){tab=it}
   if(storageWarnFor!=null){val a=storageWarnFor!!
    val free=freeSpaceBytes(ctx);val need=a.sizeBytes+50_000_000L
@@ -951,6 +972,8 @@ val imgCache=mutableMapOf<String,Bitmap>()
      if(queue.size>4)Text("+ ${queue.size-4} more waiting",color=Dim,fontSize=12.sp)
      Text("One download at a time. A safety check is shown before each install.",
       color=Dim,fontSize=11.sp,modifier=Modifier.padding(top=4.dp))}}}
+  if(storeUnlocked&&showTour)TourOverlay{showTour=false
+   prefs.edit().putBoolean("tourSeen",true).apply()}
   if(qrText!=null)QrDialog(qrTitle,qrText!!){qrText=null}
   if(safetyFor!=null){val (sa,sf)=safetyFor!!
    SafetyDialog(sa,sf,{safetyFor=null;processQueue()},
@@ -1091,7 +1114,8 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
      Icon(Icons.Filled.Star,"Favourite developer",tint=Color(0xFFFFD60A),
       modifier=Modifier.size(15.dp))}}
    Text(a.sub,color=Dim,fontSize=13.sp)
-   Text("${ratingText(a)}  •  ${downloadsText(a,local)}  •  ${fmtSize(a.sizeBytes)}",color=Dim,fontSize=12.sp)}
+   Row(verticalAlignment=Alignment.CenterVertically){FreeBadge(a)
+    Text("  ${ratingText(a)}  •  ${downloadsText(a,local)}  •  ${fmtSize(a.sizeBytes)}",color=Dim,fontSize=12.sp)}}
   IconButton(onClick=onWish,modifier=Modifier.size(36.dp)){
    Icon(if(wished)Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
     if(wished)"Saved to Wishlist" else "Save to Wishlist",
@@ -1178,6 +1202,8 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
      OutlinedButton(onClick={onOpen(featured)},shape=RoundedCornerShape(20.dp)){Text("Details",color=Ink)}}}}}}}
   if(apps.isNotEmpty())item{BundleCard(apps,installed,onInstallAll)}
   if(apps.isNotEmpty())item{AppNewsCard(apps,onOpen)}
+  if(apps.isNotEmpty())item{RecommendedSection(apps,installed,downloads,
+   onOpen,onAction,wishlist,onWish,localCounts)}
   if(apps.isNotEmpty())item{
    Text("Collections",color=Ink,fontSize=20.sp,fontWeight=FontWeight.Bold,
     modifier=Modifier.padding(20.dp,16.dp,20.dp,2.dp))
@@ -1549,7 +1575,9 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  largeText:Boolean=false,onLargeText:(Boolean)->Unit={},
  highContrast:Boolean=false,onHighContrast:(Boolean)->Unit={},
  onOfflineInstall:(StoreApp,File)->Unit={_,_->},
- storePinEnabled:Boolean=false,onStorePinEnabled:(Boolean)->Unit={}){
+ storePinEnabled:Boolean=false,onStorePinEnabled:(Boolean)->Unit={},
+ onOpenApp:(StoreApp)->Unit={},onOpenDeveloper:()->Unit={},
+ onReplayTour:()->Unit={}){
  LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=110.dp)){
   item{Header();OfflineBanner(offline,fromCache)
   Column(Modifier.padding(20.dp).clip(RoundedCornerShape(24.dp)).background(Card).padding(20.dp)){
@@ -1581,6 +1609,10 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   item{CheckRow(checking,lastChecked,onCheck)}
   if(storeUpdate)item{StoreUpdateBanner(storeVn,selfDl,onSelfUpdate)}
   item{LocalProfileCard()}
+  item{DeveloperEntryCard(onOpenDeveloper)}
+  item{HealthCheckCard(apps,onOpenApp)}
+  item{DownloadCalendarCard()}
+  item{QuickWidgetCard()}
   item{FavouriteDevCard(apps)}
   item{InstalledSizeGraphCard(apps)}
   item{DownloadedFilesCard(apps,onOfflineInstall)}
@@ -1638,6 +1670,18 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   item{StatisticsCard(apps,wishlistCount)}
   item{MultiDeviceCard(apps,onQueueApps)}
   item{HelpCard()}
+  item{Column(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(24.dp))
+    .background(Card).padding(20.dp)){
+   Row(verticalAlignment=Alignment.CenterVertically){
+    Icon(Icons.Filled.Explore,"App tour",tint=Accent,modifier=Modifier.size(20.dp))
+    Text("  App tour",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp)}
+   Text("Replay the first-run guide: dock, installs, safety check, updates and Profile tools.",
+    color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))
+   Spacer(Modifier.height(12.dp))
+   Button(onClick=onReplayTour,modifier=Modifier.pressScale(),
+    colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
+    shape=RoundedCornerShape(18.dp)){
+    Text("Replay tour",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}}}
   item{Text("R2 Store v"+STORE_VN,color=Dim,fontSize=12.sp,
     modifier=Modifier.padding(horizontal=20.dp,vertical=6.dp))}}}
 
@@ -1647,23 +1691,21 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  installedOf:(StoreApp)->Int={-1},downloadsMap:Map<String,Dl> = emptyMap(),
  onActionApp:(StoreApp)->Unit={},wishlistSet:Set<String> = emptySet(),
  onWishApp:(StoreApp)->Unit={},localCountsMap:Map<String,Int> = emptyMap(),
- onBetaAction:(StoreApp)->Unit={}){
+ onBetaAction:(StoreApp)->Unit={},onDeveloper:()->Unit={}){
  val ctx=LocalContext.current
  val prefs=remember{ctx.getSharedPreferences("r2store",Context.MODE_PRIVATE)}
  var myRating by remember(a.id){mutableStateOf(prefs.getInt("rating_"+a.id,0))}
  var myReview by remember(a.id){mutableStateOf(prefs.getString("review_"+a.id,"")!!)}
  var reviewDraft by remember(a.id){mutableStateOf(myReview)}
- var fullShot by remember{mutableStateOf<String?>(null)}
+ var viewerIndex by remember{mutableStateOf<Int?>(null)}
+ val trailerImages=(listOf(a.banner)+a.shots).filter{it.isNotBlank()}
  val scope=rememberCoroutineScope()
  var aggText by remember(a.id){mutableStateOf("")}
  LaunchedEffect(a.id){if(backendReady()){
   val agg=withContext(Dispatchers.IO){backendFetchAggregates(a.id)}
   if(agg!=null)aggText="Server rating: "+agg.optDouble("rating",0.0)+
    "  •  Server downloads: "+agg.optLong("downloads",0)}}
- if(fullShot!=null)Dialog(onDismissRequest={fullShot=null}){
-  Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Card)
-   .clickable{fullShot=null}){
-   RemoteImage(fullShot!!,Modifier.fillMaxWidth().height(560.dp),ContentScale.Fit)}}
+ if(viewerIndex!=null)ScreenshotViewer(trailerImages,viewerIndex!!){viewerIndex=null}
  LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=40.dp)){
   item{
    Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically){
@@ -1677,15 +1719,31 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     IconButton(onClick=onQr){Icon(Icons.Filled.QrCode2,"QR code",tint=Ink)}
     IconButton(onClick=onShare){Icon(Icons.Filled.Share,"Share",tint=Ink)}}
    if(a.banner.isNotBlank())
-    RemoteImage(a.banner,Modifier.fillMaxWidth().padding(horizontal=20.dp).height(180.dp)
-     .clip(RoundedCornerShape(24.dp)))
+    Box(Modifier.fillMaxWidth().padding(horizontal=20.dp).height(240.dp)
+     .clip(RoundedCornerShape(26.dp)).border(1.dp,Color(0x22FFFFFF),RoundedCornerShape(26.dp))
+     .pressScale().clickable{viewerIndex=0}){
+     RemoteImage(a.banner,Modifier.fillMaxSize())
+     Box(Modifier.fillMaxSize().background(
+      Brush.verticalGradient(listOf(Color.Transparent,Color(0xCC000000)))))
+     Row(Modifier.align(Alignment.BottomStart).padding(16.dp),
+      verticalAlignment=Alignment.CenterVertically){
+      FreeBadge(a);Spacer(Modifier.width(8.dp))
+      Text(a.name+"  •  "+a.versionName,color=Ink,fontSize=15.sp,
+       fontWeight=FontWeight.Bold)}
+     Row(Modifier.align(Alignment.BottomEnd).padding(16.dp),
+      verticalAlignment=Alignment.CenterVertically){
+      Icon(Icons.Filled.Fullscreen,"Open fullscreen",tint=Ink,
+       modifier=Modifier.size(18.dp))
+      Text("  Trailer",color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold)}}
    Column(Modifier.padding(horizontal=20.dp)){
     Spacer(Modifier.height(16.dp))
     Row(verticalAlignment=Alignment.CenterVertically){AppIcon(a,76);Spacer(Modifier.width(16.dp))
      Column{Text(a.name,color=Ink,fontSize=26.sp,fontWeight=FontWeight.Bold)
       Text(a.sub,color=Dim)
       Row(verticalAlignment=Alignment.CenterVertically){
-       Text("by ${a.dev}",color=Accent,fontSize=13.sp)
+       Text("by ${a.dev}",color=Accent,fontSize=13.sp,
+        modifier=Modifier.clickable{onDeveloper()})
+       Spacer(Modifier.width(8.dp));FreeBadge(a)
        if(a.devVerified){Spacer(Modifier.width(8.dp));VerifiedBadge()}
        if(a.dev=="Gyan"){Spacer(Modifier.width(4.dp))
         IconButton(onClick={val on=!favDevState.value;favDevState.value=on
@@ -1784,9 +1842,13 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     modifier=Modifier.padding(horizontal=20.dp,vertical=2.dp))
    LazyRow(contentPadding=PaddingValues(horizontal=20.dp),
     horizontalArrangement=Arrangement.spacedBy(12.dp)){
-    items(a.shots){s->RemoteImage(s,Modifier.width(150.dp).height(280.dp)
-     .clip(RoundedCornerShape(20.dp)).pressScale().clickable{fullShot=s})}}}
+    itemsIndexed(a.shots){i,s->RemoteImage(s,Modifier.width(150.dp).height(280.dp)
+     .clip(RoundedCornerShape(20.dp)).pressScale()
+     .clickable{viewerIndex=i+(if(a.banner.isNotBlank())1 else 0)})}}
+   Text("Tap a screenshot to view fullscreen, then swipe between them.",
+    color=Dim,fontSize=12.sp,modifier=Modifier.padding(horizontal=20.dp,vertical=6.dp))}
   item{BetaDetailCard(a,installed,dl){onBetaAction(a)}}
+  item{AppNoteCard(a)}
   item{Column(Modifier.padding(horizontal=20.dp)){
     Text("Video preview",color=Ink,fontSize=18.sp,fontWeight=FontWeight.Bold,
      modifier=Modifier.padding(top=22.dp,bottom=8.dp))
@@ -2379,12 +2441,13 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
 @Composable fun BackupCard(apps:List<StoreApp>,wishlist:Set<String>,
  onQueueApps:(List<StoreApp>)->Unit,onRestoreWishlist:(Set<String>)->Unit){
  val ctx=LocalContext.current
+ val prefs=remember{ctx.getSharedPreferences("r2store",Context.MODE_PRIVATE)}
  var importText by remember{mutableStateOf("")}
  var result by remember{mutableStateOf("")}
  var missing by remember{mutableStateOf<List<StoreApp>>(emptyList())}
  fun exportJson():String{
   val root=JSONObject()
-  root.put("type","r2store-backup");root.put("version",1)
+  root.put("type","r2store-backup");root.put("version",2)
   root.put("exportedAt",SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH)
    .format(Date()))
   root.put("profileName",profileNameState.value)
@@ -2396,6 +2459,31 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   root.put("installed",installed)
   val wish=JSONArray();wishlist.sorted().forEach{wish.put(it)}
   root.put("wishlist",wish)
+  // Settings export: explicit allowlist only. PIN hashes, PIN salts,
+  // Supabase URL/key and any other secret are never exported.
+  val set=JSONObject()
+  set.put("accent",prefs.getString("accent","Blue"))
+  set.put("profileName",profileNameState.value)
+  set.put("profileColor",profileColorState.value)
+  set.put("iconPack",iconPackState.value)
+  set.put("largeText",prefs.getBoolean("largeText",false))
+  set.put("highContrast",prefs.getBoolean("highContrast",false))
+  set.put("wifiOnly",prefs.getBoolean("wifiOnly",false))
+  set.put("autoUpdate",prefs.getBoolean("autoUpdate",false))
+  set.put("batterySaver",batterySaverState.value)
+  set.put("betaChannel",betaChannelState.value)
+  set.put("favDev_Gyan",favDevState.value)
+  set.put("nightWifi",prefs.getBoolean("nightWifi",false))
+  set.put("recents",prefs.getString("recents",""))
+  root.put("settings",set)
+  val notes=JSONObject();val ratings=JSONObject();val reviews=JSONObject()
+  apps.forEach{a->
+   prefs.getString("note_"+a.id,"")?.takeIf{it.isNotBlank()}
+    ?.let{notes.put(a.id,it)}
+   val r=prefs.getInt("rating_"+a.id,0);if(r>0)ratings.put(a.id,r)
+   prefs.getString("review_"+a.id,"")?.takeIf{it.isNotBlank()}
+    ?.let{reviews.put(a.id,it)}}
+  root.put("notes",notes);root.put("ratings",ratings);root.put("reviews",reviews)
   return root.toString(1)}
  fun doImport(text:String){
   try{val root=JSONObject(text.trim())
@@ -2416,6 +2504,49 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
    missing=apps.filter{it.id in ids&&installedVcOf(ctx,it.pkg)<it.versionCode}
    val restoredWish=wishIds.filter{it in catalogIds}.toSet()
    if(restoredWish.isNotEmpty())onRestoreWishlist(restoredWish)
+   // Restore settings (allowlist; secrets are never in the file).
+   var settingsNote=""
+   val set=root.optJSONObject("settings")
+   if(set!=null){val ed=prefs.edit()
+    fun putS(k:String){if(set.has(k)&&!set.isNull(k))
+     ed.putString(k,set.optString(k))}
+    fun putB(k:String){if(set.has(k))ed.putBoolean(k,set.optBoolean(k))}
+    listOf("accent","profileName","profileColor","iconPack","recents")
+     .forEach{putS(it)}
+    listOf("largeText","highContrast","wifiOnly","autoUpdate",
+     "batterySaver","betaChannel","favDev_Gyan","nightWifi").forEach{putB(it)}
+    ed.apply()
+    ACCENTS.firstOrNull{it.first==set.optString("accent")}
+     ?.let{accentState.value=it.second}
+    if(set.optString("profileName").isNotBlank())
+     profileNameState.value=set.optString("profileName")
+    if(set.optString("profileColor").isNotBlank())
+     profileColorState.value=set.optString("profileColor")
+    if(set.optString("iconPack").isNotBlank())
+     iconPackState.value=set.optString("iconPack")
+    largeTextState.value=set.optBoolean("largeText",largeTextState.value)
+    highContrastState.value=set.optBoolean("highContrast",highContrastState.value)
+    batterySaverState.value=set.optBoolean("batterySaver",batterySaverState.value)
+    betaChannelState.value=set.optBoolean("betaChannel",betaChannelState.value)
+    favDevState.value=set.optBoolean("favDev_Gyan",favDevState.value)
+    settingsNote=" Settings restored (theme, toggles, profile); "+
+     "Wi-Fi-only and auto-update toggles apply fully after reopening R2 Store."}
+   var notesRestored=0
+   val notes=root.optJSONObject("notes")
+   if(notes!=null){val ed=prefs.edit()
+    notes.keys().forEach{id->if(id in catalogIds){
+     ed.putString("note_"+id,notes.optString(id));notesRestored++}}
+    ed.apply()}
+   val ratings=root.optJSONObject("ratings")
+   if(ratings!=null){val ed=prefs.edit()
+    ratings.keys().forEach{id->if(id in catalogIds)
+     ed.putInt("rating_"+id,ratings.optInt(id).coerceIn(0,5))}
+    ed.apply()}
+   val reviews=root.optJSONObject("reviews")
+   if(reviews!=null){val ed=prefs.edit()
+    reviews.keys().forEach{id->if(id in catalogIds)
+     ed.putString("review_"+id,reviews.optString(id))}
+    ed.apply()}
    val name=root.optString("profileName")
    result="Backup read"+(if(name.isNotBlank())" (profile: $name)" else "")+
     ": "+ids.size+" installed app(s) listed, "+
@@ -2424,7 +2555,9 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     else missing.size.toString()+" app(s) missing or out of date here: "+
      missing.joinToString(", "){it.name}+". Queue them below to install one by one.")+
     (if(unknown.isNotEmpty())" Not in the current catalog, so skipped: "+
-     unknown.joinToString(", ")+"." else "")
+     unknown.joinToString(", ")+"." else "")+
+    settingsNote+
+    (if(notesRestored>0)" "+notesRestored+" app note(s) restored." else "")
   }catch(e:Exception){
    missing=emptyList()
    result="Could not read that backup: "+(e.message?:"invalid JSON")+
@@ -2446,23 +2579,32 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   .background(Card).padding(20.dp)){
   Row(verticalAlignment=Alignment.CenterVertically){
    Icon(Icons.Filled.Backup,"Backup",tint=Accent,modifier=Modifier.size(20.dp))
-   Text("  Backup installed apps",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp)}
-  Text("Export a JSON list of your installed catalog apps, wishlist and profile name, then import it on another phone to see what is missing and queue those installs. The backup contains no passwords, PIN, API keys or account details.",
+   Text("  Backup & settings export",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp)}
+  Text("Export one JSON file with your store settings (theme accent, toggles, profile, icon pack), wishlist, app notes, ratings, reviews and installed catalog apps. Import it on another phone to restore everything and queue missing installs. The backup never contains PINs, PIN hashes, API keys, Supabase keys or account details.",
    color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))
   Spacer(Modifier.height(12.dp))
   Row{
-   Button(onClick={saveLauncher.launch("r2store-backup.json")},
+   Button(onClick={saveLauncher.launch("r2store-settings-backup.json")},
     modifier=Modifier.pressScale(),
     colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
     shape=RoundedCornerShape(18.dp)){
     Text("Save backup file",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
    Spacer(Modifier.width(10.dp))
-   OutlinedButton(onClick={ctx.startActivity(Intent.createChooser(
-      Intent(Intent.ACTION_SEND).setType("application/json")
-       .putExtra(Intent.EXTRA_TEXT,exportJson()),"Share R2 Store backup"))},
+   OutlinedButton(onClick={try{
+      val f=File(ctx.cacheDir,"r2store-settings-backup.json")
+      f.writeText(exportJson())
+      val uri=FileProvider.getUriForFile(ctx,"com.gyan.r2store.files",f)
+      ctx.startActivity(Intent.createChooser(
+       Intent(Intent.ACTION_SEND).setType("application/json")
+        .putExtra(Intent.EXTRA_STREAM,uri)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+       "Share R2 Store settings backup"))
+     }catch(e:Exception){Toast.makeText(ctx,
+      "Could not share backup file: "+(e.message?:"error"),
+      Toast.LENGTH_LONG).show()}},
     shape=RoundedCornerShape(18.dp)){
-    Icon(Icons.Filled.Share,"Share backup",tint=Ink,modifier=Modifier.size(16.dp))
-    Text("  Share backup",color=Ink,fontSize=13.sp)}}
+    Icon(Icons.Filled.Share,"Share backup file",tint=Ink,modifier=Modifier.size(16.dp))
+    Text("  Share backup file",color=Ink,fontSize=13.sp)}}
   Spacer(Modifier.height(14.dp))
   Text("Restore from backup",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
   OutlinedTextField(value=importText,onValueChange={importText=it},
