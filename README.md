@@ -1,5 +1,39 @@
 # R2 Store
 
-Apps by Gyan. Catalog: catalog.json (edit the "apps" list to publish or update an app; the in-app Developer publish panel generates an entry).
+Apps by Gyan. Catalog: catalog.json (edit the "apps" list to publish or update an app; the in-app Developer publish panel generates an entry). English UI, black liquid glass, expanding capsule dock, category tab-switch.
 
-v1.2.0: developer publish panel (JSON generator, no credentials stored), on-device rating/review, honest download counts (catalog starting value + this device), wishlist, offline catalog/image cache, glass accent colours, in-app QR share (ZXing, no external service), safety check before install (size, SHA-256, signing certificate). Delta (partial) updates are not available; updates download the full APK. English UI.
+v1.3.0 (versionCode 4) adds:
+
+- Related apps on each detail page (same category first, then other apps; tap to open).
+- Top charts on Home, ranked by catalog starting download counts + downloads on this device. Honest label: there is no server download count yet, so it is not a worldwide chart.
+- Download queue: queue several installs; downloads run one by one with a queue card (downloading / waiting position, cancel a queued item). A safety check dialog is shown before every install, and the queue waits for it.
+- Storage cleaner in Profile: lists downloaded files in the store download folder with sizes, delete one or all, total reclaimable shown. Deleting files does not uninstall apps.
+- Developer verified badge: catalog field `devVerified` (true for Gyan's apps), shown on cards, Top charts, Featured and detail. It means the app is published by the store owner (Gyan) in this catalog.
+- App video preview: catalog field `videoUrl` (null for current apps). The detail page plays it with a VideoView only when a URL is present; otherwise it honestly shows "No video preview yet".
+- Auto-update opt-in (Updates and Profile): when on, R2 Store checks on launch and every 12 hours, queues update downloads, and shows the safety dialog for each. Android cannot silent-install without a privileged system permission, so the user confirms every install.
+- Local profile account in Profile: name + avatar colour/initial, saved on the device. Profile/wishlist sync across devices is NOT CONFIGURED (no account backend).
+- Backend-ready rating/download client (see below), labelled NOT CONFIGURED until a server exists. No fake server data.
+
+v1.2.0: developer publish panel (JSON generator, no credentials stored), on-device rating/review, honest download counts (catalog starting value + this device), wishlist, offline catalog/image cache, glass accent colours, in-app QR share (ZXing, no external service), safety check before install (size, SHA-256, signing certificate). Delta (partial) updates are not available; updates download the full APK.
+
+## Reviews/downloads backend (NOT CONFIGURED)
+
+The catalog has a top-level config:
+
+```json
+"backend": { "enabled": false, "baseUrl": "", "note": "..." }
+```
+
+The app already contains the client. It does nothing while `enabled` is false or `baseUrl` is empty. When both are set (https), it will:
+
+- `POST {baseUrl}/apps/{appId}/ratings` with `{"stars": 1-5, "review": "..."}`
+- `POST {baseUrl}/apps/{appId}/downloads` with `{"appId": "..."}` after a verified download
+- `GET {baseUrl}/apps/{appId}/aggregates` expecting `{"rating": 4.5, "downloads": 123}`
+
+Free backend options researched (all need Gyan's own account; nothing is created automatically):
+
+1. **Supabase free tier** — Postgres database + auto REST API. Steps: create a free Supabase project under your own account, create `ratings` and `downloads` tables, enable Row Level Security with insert/select policies for anonymous app traffic, then put the project REST URL in `backend.baseUrl` and set `enabled: true`. Note: the Supabase anon key is a public client key, but it must be added deliberately; never put a service-role key in the app or repo. The current client sends no auth header, so either allow anonymous inserts via RLS or add a small Edge Function that validates requests.
+2. **Firebase free (Spark) tier** — Firestore + Cloud Functions (Functions may need the Blaze plan for outbound/network features; Firestore itself has a free quota). Steps: create a Firebase project under your own Google account, create Firestore collections, write security rules, and expose the three endpoints above via Cloud Functions or a Firestore REST mapping, then set `backend.baseUrl`.
+3. **A tiny self-hosted server** (any always-on machine) implementing the three endpoints above over https.
+
+Until one of these exists and `backend.enabled` is true with a real `baseUrl`, ratings, reviews, profile and wishlist stay on the device only, and the UI says so. No credentials, API keys or tokens belong in this repo or in the APK.
