@@ -327,7 +327,7 @@ fun androidName(api:Int):String=when(api){
    tint=if(ok)Green else Color(0xFFFF453A),modifier=Modifier.size(18.dp))
   Column(Modifier.padding(start=8.dp)){
    Text(label,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=13.sp)
-   Text(value,color=Dim,fontSize=12.sp)}}}}
+   Text(value,color=Dim,fontSize=12.sp)}}}
 
 // ---- 5. Total update size (Updates tab) ----
 @Composable fun UpdateSizeCard(updates:List<StoreApp>){
