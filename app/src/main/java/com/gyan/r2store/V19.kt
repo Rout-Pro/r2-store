@@ -299,6 +299,11 @@ fun postWishlistNotification(ctx:Context,wishUpdates:List<StoreApp>){
 
 // ---- 7. Store changelog page (Profile / Updates) ----
 val STORE_CHANGELOG=listOf(
+ "2.2.0" to "Update calendar with expected dates estimated from release "+
+  "history (not a promise), download priority reorder in the queue, "+
+  "home-screen search widget, icon badge for updates where the launcher "+
+  "supports it, offline catalog date, support link, privacy policy and "+
+  "terms pages, uninstall shortcut on app pages, and clear cache.",
  "2.1.0" to "Pinch zoom in the fullscreen screenshot viewer (pan and "+
   "double-tap to reset), Pause all / Resume all downloads in the "+
   "download queue, update-check interval setting (6h / 12h / 24h / "+
@@ -363,7 +368,7 @@ val STORE_CHANGELOG=listOf(
     fontSize=16.sp,modifier=Modifier.weight(1f))
    Text("v"+STORE_VN,color=Accent,fontSize=13.sp,
     fontWeight=FontWeight.SemiBold)}
-  Text("Store changelog, v1.0 to v2.1. You are on v"+STORE_VN+
+  Text("Store changelog, v1.0 to v2.2. You are on v"+STORE_VN+
    " (versionCode "+STORE_VC+").",
    color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))
   Spacer(Modifier.height(10.dp))
@@ -379,7 +384,7 @@ val STORE_CHANGELOG=listOf(
   OutlinedButton(onClick={expanded=!expanded},
    shape=RoundedCornerShape(18.dp)){
    Text(if(expanded)"Show less"
-    else "Show full changelog (v1.0 - v2.1)",color=Ink,fontSize=13.sp)}}}
+    else "Show full changelog (v1.0 - v2.2)",color=Ink,fontSize=13.sp)}}}
 
 // ---- 8. Quick Settings tile (opens Updates) ----
 class StoreTileService:TileService(){
