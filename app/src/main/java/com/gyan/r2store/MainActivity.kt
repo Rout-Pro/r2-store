@@ -534,8 +534,8 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
 
 @Composable fun HomeScreen(apps:List<StoreApp>,cat:String,onCat:(String)->Unit,onOpen:(StoreApp)->Unit,
  installed:(StoreApp)->Int,downloads:Map<String,Dl>,onAction:(StoreApp)->Unit,onSearch:()->Unit,
- offline:Boolean=false,fromCache:Boolean=false,wishlist:Set<String>=emptySet(),
- onWish:(StoreApp)->Unit={},localCounts:Map<String,Int>=emptyMap()){
+ offline:Boolean=false,fromCache:Boolean=false,wishlist:Set<String> = emptySet(),
+ onWish:(StoreApp)->Unit={},localCounts:Map<String,Int> = emptyMap()){
  val featured=apps.firstOrNull{it.featured}?:apps.firstOrNull()
  val list=apps.filter{cat=="All"||it.cat==cat}
  LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=110.dp)){
@@ -575,8 +575,8 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
 @Composable fun SearchScreen(apps:List<StoreApp>,query:String,onQuery:(String)->Unit,onOpen:(StoreApp)->Unit,
  recents:List<String>,onPick:(String)->Unit,onClearRecents:()->Unit,
  installed:(StoreApp)->Int,downloads:Map<String,Dl>,onAction:(StoreApp)->Unit,
- offline:Boolean=false,wishlist:Set<String>=emptySet(),onWish:(StoreApp)->Unit={},
- localCounts:Map<String,Int>=emptyMap()){
+ offline:Boolean=false,wishlist:Set<String> = emptySet(),onWish:(StoreApp)->Unit={},
+ localCounts:Map<String,Int> = emptyMap()){
  val list=apps.filter{query.isBlank()||(it.name+" "+it.sub+" "+it.cat).contains(query,true)}
  val suggestions=if(query.isBlank())emptyList() else
   (apps.map{it.name}+apps.map{it.cat}.distinct())
@@ -602,8 +602,8 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
 
 @Composable fun AppsScreen(apps:List<StoreApp>,cat:String,onCat:(String)->Unit,onOpen:(StoreApp)->Unit,
  installed:(StoreApp)->Int,downloads:Map<String,Dl>,onAction:(StoreApp)->Unit,ctx:Context,
- offline:Boolean=false,wishlist:Set<String>=emptySet(),onWish:(StoreApp)->Unit={},
- localCounts:Map<String,Int>=emptyMap()){
+ offline:Boolean=false,wishlist:Set<String> = emptySet(),onWish:(StoreApp)->Unit={},
+ localCounts:Map<String,Int> = emptyMap()){
  var mode by remember{mutableStateOf("All Apps")}
  val mine=apps.filter{installed(it)>=0}
  val wished=apps.filter{it.id in wishlist}
@@ -651,8 +651,8 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
 @Composable fun UpdatesScreen(updates:List<StoreApp>,onOpen:(StoreApp)->Unit,
  onUpdate:(StoreApp)->Unit,downloads:Map<String,Dl>,
  checking:Boolean,lastChecked:Long,offline:Boolean=false,
- wishlist:Set<String>=emptySet(),onWish:(StoreApp)->Unit={},
- localCounts:Map<String,Int>=emptyMap(),onCheck:()->Unit){
+ wishlist:Set<String> = emptySet(),onWish:(StoreApp)->Unit={},
+ localCounts:Map<String,Int> = emptyMap(),onCheck:()->Unit){
  LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=110.dp)){
   item{Header();OfflineBanner(offline,false)
    Text("Updates",color=Ink,fontSize=20.sp,fontWeight=FontWeight.Bold,
@@ -842,7 +842,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
      Text("Your review (on this device)",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
      if(myRating>0)Text("★".repeat(myRating),color=Color(0xFFFFD60A),fontSize=15.sp)
      Text(myReview,color=Dim,fontSize=14.sp,modifier=Modifier.padding(top=4.dp))}
-    Text("Package: ${a.pkg}",color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=20.dp))}}}}
+    Text("Package: ${a.pkg}",color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=20.dp))}}}
 
 @Composable fun Stat(label:String,value:String){Column(horizontalAlignment=Alignment.CenterHorizontally){
  Text(value,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
