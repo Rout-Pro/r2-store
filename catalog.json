@@ -1,5 +1,5 @@
 {
- "version": 7,
+ "version": 8,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -55,7 +55,8 @@
      "notes": "Frosted Look 10 docks, Plasma Core voice bar, browser tabs."
     }
    ],
-   "shotsNote": "Preview screenshots from the approved Iris HTML preview."
+   "shotsNote": "Preview screenshots from the approved Iris HTML preview.",
+   "beta": null
   },
   {
    "id": "r2ble",
@@ -94,7 +95,8 @@
      "notes": "First release: scanner, GATT inspector, diagnostics, advertiser."
     }
    ],
-   "shotsNote": "First screenshot is a real photo of R2 BLE on the owner's phone (status bar and paired-device list cropped out for privacy). The other images are branded PREVIEW graphics, not real screenshots."
+   "shotsNote": "First screenshot is a real photo of R2 BLE on the owner's phone (status bar and paired-device list cropped out for privacy). The other images are branded PREVIEW graphics, not real screenshots.",
+   "beta": null
   },
   {
    "id": "r2pro",
@@ -133,7 +135,8 @@
      "notes": "Catalog, player, downloads, profiles, membership."
     }
    ],
-   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available."
+   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
+   "beta": null
   },
   {
    "id": "agentx",
@@ -172,7 +175,8 @@
      "notes": "Gemini streaming, workflow builder, on-device AI, sync."
     }
    ],
-   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available."
+   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
+   "beta": null
   },
   {
    "id": "rout",
@@ -206,7 +210,8 @@
      "notes": "First release."
     }
    ],
-   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available."
+   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
+   "beta": null
   },
   {
    "id": "max",
@@ -240,11 +245,12 @@
      "notes": "First release."
     }
    ],
-   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available."
+   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
+   "beta": null
   }
  ],
- "storeVersionCode": 7,
- "storeVersionName": "1.6.0",
+ "storeVersionCode": 8,
+ "storeVersionName": "1.7.0",
  "storeDownloadUrl": "https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk",
  "storeSizeBytes": 11481755,
  "storeSha256": "bc135ce0c6e986fd24617847fdba9ee8d56403f04dfdb55fdcb33c44730b5805"
