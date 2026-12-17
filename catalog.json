@@ -259,9 +259,9 @@
    "free": true
   }
  ],
- "storeVersionCode": 8,
- "storeVersionName": "1.7.0",
+ "storeVersionCode": 9,
+ "storeVersionName": "1.8.0",
  "storeDownloadUrl": "https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk",
- "storeSizeBytes": 11514595,
- "storeSha256": "348fea50ccbf6858e3977068c11420a571f97fab653d34a7c0b4756e1e710b70"
+ "storeSizeBytes": 11582171,
+ "storeSha256": "703e10290360e5be90b5c6b2fece0fa08fbaafc0a14b341229ca79ef1e43ddfa"
 }
