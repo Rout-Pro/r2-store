@@ -291,7 +291,7 @@ val ICON_PACKS=listOf("Glass","Mono","Accent","Outline")
 data class Faq(val q:String,val a:String,val keys:List<String>)
 val FAQS=listOf(
  Faq("How do I install an app?",
-  "Open the app page and tap Install. R2 Store downloads the APK, shows a safety "+
+  "Open the app page and tap Install once. R2 Store downloads the APK, runs the safety "+
   "check (size, SHA-256, signature, permissions), then Android installs it. The "+
   "first time, Android asks you to allow installs from R2 Store once.",
   listOf("install","download","apk","allow","unknown")),
@@ -301,8 +301,8 @@ val FAQS=listOf(
   listOf("allow","permission","unknown","blocked","settings")),
  Faq("How do updates work?",
   "The store checks the catalog every 12 hours and on launch. Updates appear in the "+
-  "Updates tab and can notify you. Auto-update can queue downloads, but you always "+
-  "confirm each install in the safety check.",
+  "Updates tab and can notify you. Auto-update downloads updates, and Android always "+
+  "asks you to confirm each install.",
   listOf("update","new version","upgrade")),
  Faq("Is my rating sent to a server?",
   "Only if the owner has set up the Supabase backend in Profile. Until then ratings, "+
