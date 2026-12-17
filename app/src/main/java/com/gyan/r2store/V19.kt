@@ -299,6 +299,7 @@ fun postWishlistNotification(ctx:Context,wishUpdates:List<StoreApp>){
 
 // ---- 7. Store changelog page (Profile / Updates) ----
 val STORE_CHANGELOG=listOf(
+ "2.5.1" to "New black minimal red R2 Store icon (red bag mark on black) with a matching black and red splash screen and header logo. Everything from 2.5.0 stays the same.",
  "2.5.0" to "Download queue popup removed. Download progress now shows on the island / status bar notification (R2 icon, percent, app name, Pause and Cancel). One tap on Install or Update is enough: after the download the safety check runs automatically and Android opens the install screen by itself. Fixed installs that were blocked by a version-name mismatch (Iris) and zip apps (AGENT X). R2 Store updates are clearly shown on Home, Updates, Profile and the header. New OP R2 bag launcher icon and a morphing splash screen (pill expands to full screen, R2 Store logo, Apps by Gyan).",
  "2.4.0" to "Ultra-polished UI: fixed header with a smaller professional search bar, compact announcement, clean App of the day with no cropped banner, lighter cards with softer borders, small category chips, cleaner dock (label only on the selected tab), smoother scrolling, uniform rounded app icons, small professional buttons and consistent spacing.",
  "2.3.1" to "Fixed top bar: the R2 Store header and the search bar now stay pinned at the top while you scroll, with a smaller, more professional compact search bar. Applied on Home, Search, Apps, Updates and Profile.",
