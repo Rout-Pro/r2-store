@@ -1941,7 +1941,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   item{Column(Modifier.padding(horizontal=20.dp,vertical=10.dp)){
    AnimatedDeveloperCredit()
    Text("R2 Store v"+STORE_VN+"  •  Apps by Gyan",color=Dim,fontSize=12.sp,
-    modifier=Modifier.padding(top=4.dp))}}}
+    modifier=Modifier.padding(top=4.dp))}}}}
 
 @Composable fun DetailScreen(a:StoreApp,installed:Int,dl:Dl,onBack:()->Unit,onAction:()->Unit,onShare:()->Unit,
  wished:Boolean=false,onWish:()->Unit={},local:Int=0,onQr:()->Unit={},
