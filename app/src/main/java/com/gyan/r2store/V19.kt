@@ -281,7 +281,7 @@ fun postWishlistNotification(ctx:Context,wishUpdates:List<StoreApp>){
  val intent=Intent(ctx,MainActivity::class.java)
   .putExtra("tab",0).putExtra("appId",first.id)
   .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
- val pi=PendingIntent.getActivity(ctx,11,intent,
+ val pi=PendingIntent.getActivity(ctx,45,intent,
   PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
  val lines=wishUpdates.take(4).map{
   it.name+" "+it.versionName+" is now available"+
