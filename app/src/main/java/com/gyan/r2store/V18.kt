@@ -542,4 +542,4 @@ private data class Rec18(val app:StoreApp,val score:Int,val reason:String)
       colors=ButtonDefaults.buttonColors(containerColor=Ink,
        contentColor=Color.Black),shape=RoundedCornerShape(18.dp)){
       Text(if(step<steps.size-1)"Next" else "Start using R2 Store",
-       fontWeight=FontWeight.SemiBold,fontSize=13.sp)}}}}}}
+       fontWeight=FontWeight.SemiBold,fontSize=13.sp)}}}}}
