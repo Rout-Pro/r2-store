@@ -6,8 +6,8 @@
   "note": "Reviews/downloads backend NOT CONFIGURED until the owner sets up Supabase in the app (Profile > Supabase backend setup: step-by-step guide, tables/RLS SQL, project URL + publishable anon key entered in app only). No credentials belong in this file, the repo or chat. Never paste a service_role key in the app."
  },
  "announcement": {
-  "title": "R2 Store 2.3 is here",
-  "body": "Cleaner Play-Store-style app pages: full-width Install, Uninstall and Open after installing, heart-only wishlist, safety and permissions on their own page, What's new moved up, small two-row related apps, professional grouped Profile, and scroll/keyboard fixes.",
+  "title": "R2 Store 2.3.1 is here",
+  "body": "The R2 Store header and search bar now stay fixed at the top while you scroll, and the search bar is smaller and more professional.",
   "appId": "iris"
  },
  "apps": [
