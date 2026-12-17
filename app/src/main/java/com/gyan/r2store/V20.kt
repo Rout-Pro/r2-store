@@ -38,6 +38,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -132,13 +133,12 @@ var announcementTitle=""; var announcementBody=""; var announcementAppId=""
  if(dismissed)return
  val target=apps.firstOrNull{it.id==announcementAppId}
  Column(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=6.dp)
-  .clip(RoundedCornerShape(24.dp))
-  .background(Brush.linearGradient(listOf(Accent.copy(alpha=0.28f),Card)))
-  .border(1.dp,Accent.copy(alpha=0.55f),RoundedCornerShape(24.dp))
-  .padding(18.dp)){
+  .clip(RoundedCornerShape(20.dp))
+  .background(Brush.linearGradient(listOf(Accent.copy(alpha=0.16f),Card)))
+  .padding(14.dp)){
   Row(verticalAlignment=Alignment.CenterVertically){
    Icon(Icons.Filled.Campaign,"Developer announcement",tint=Accent,
-    modifier=Modifier.size(20.dp))
+    modifier=Modifier.size(17.dp))
    Text("  From the developer",color=Accent,fontSize=12.sp,
     fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
    IconButton(onClick={dismissed=true
@@ -147,16 +147,17 @@ var announcementTitle=""; var announcementBody=""; var announcementAppId=""
     Icon(Icons.Filled.Close,"Dismiss announcement",tint=Dim,
      modifier=Modifier.size(18.dp))}}
   if(announcementTitle.isNotBlank())
-   Text(announcementTitle,color=Ink,fontWeight=FontWeight.Bold,fontSize=17.sp,
+   Text(announcementTitle,color=Ink,fontWeight=FontWeight.Bold,fontSize=15.sp,
     modifier=Modifier.padding(top=4.dp))
   if(announcementBody.isNotBlank())
-   Text(announcementBody,color=Dim,fontSize=13.sp,
-    modifier=Modifier.padding(top=4.dp))
-  if(target!=null){Spacer(Modifier.height(10.dp))
+   Text(announcementBody,color=Dim,fontSize=12.sp,maxLines=3,
+    overflow=TextOverflow.Ellipsis,modifier=Modifier.padding(top=3.dp))
+  if(target!=null){Spacer(Modifier.height(8.dp))
    Button(onClick={onOpen(target)},modifier=Modifier.pressScale(),
     colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
-    shape=RoundedCornerShape(18.dp)){
-    Text("Open "+target.name,fontWeight=FontWeight.SemiBold,fontSize=13.sp)}}}}
+    shape=RoundedCornerShape(16.dp),
+    contentPadding=PaddingValues(horizontal=14.dp,vertical=6.dp)){
+    Text("Open "+target.name,fontWeight=FontWeight.SemiBold,fontSize=12.sp)}}}}
 
 // ---- 1. App of the day (big daily pick, offset from Featured) ----
 @Composable fun AppOfDaySection(apps:List<StoreApp>,installed:(StoreApp)->Int,
@@ -166,45 +167,45 @@ var announcementTitle=""; var announcementBody=""; var announcementAppId=""
  val day=Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
  // Offset by half the catalog so it differs from the Featured rotation.
  val pick=apps[(day-1+apps.size/2)%apps.size]
- Text("App of the day",color=Ink,fontSize=20.sp,fontWeight=FontWeight.Bold,
+ Text("App of the day",color=Ink,fontSize=18.sp,fontWeight=FontWeight.Bold,
   modifier=Modifier.padding(20.dp,16.dp,20.dp,2.dp))
  Text("One app in the spotlight each day. Tomorrow a different app is picked.",
   color=Dim,fontSize=12.sp,modifier=Modifier.padding(horizontal=20.dp,vertical=2.dp))
  Spacer(Modifier.height(6.dp))
- Column(Modifier.padding(horizontal=20.dp).clip(RoundedCornerShape(26.dp))
-  .background(Card).border(1.dp,Line,RoundedCornerShape(26.dp))){
+ Column(Modifier.padding(horizontal=20.dp).clip(RoundedCornerShape(22.dp))
+  .background(Card)){
   if(pick.banner.isNotBlank())
-   Box(Modifier.fillMaxWidth().aspectRatio(1200f/630f).pressScale()
-    .clickable{onOpen(pick)}){
-    RemoteImage(pick.banner,Modifier.fillMaxSize())
-    Box(Modifier.fillMaxSize().background(
-     Brush.verticalGradient(listOf(Color.Transparent,Color(0xCC000000)))))
-    Row(Modifier.align(Alignment.TopStart).padding(14.dp),
+   Box(Modifier.fillMaxWidth().aspectRatio(1200f/630f).background(Color.Black)
+    .pressScale().clickable{onOpen(pick)}){
+    // Fit, never Crop: the whole banner is always visible, nothing cut.
+    RemoteImage(pick.banner,Modifier.fillMaxSize(),ContentScale.Fit)
+    Row(Modifier.align(Alignment.TopStart).padding(10.dp),
      verticalAlignment=Alignment.CenterVertically){
-     Box(Modifier.clip(RoundedCornerShape(12.dp)).background(Accent)
-      .padding(horizontal=10.dp,vertical=4.dp)){
-      Text("APP OF THE DAY",color=Color.Black,fontSize=11.sp,
+     Box(Modifier.clip(RoundedCornerShape(10.dp)).background(Accent)
+      .padding(horizontal=8.dp,vertical=3.dp)){
+      Text("APP OF THE DAY",color=Color.Black,fontSize=10.sp,
        fontWeight=FontWeight.Bold)}}}
-  Column(Modifier.padding(20.dp)){
+  Column(Modifier.padding(16.dp)){
    Row(verticalAlignment=Alignment.CenterVertically){
-    AppIcon(pick,60);Spacer(Modifier.width(14.dp))
+    AppIcon(pick,52);Spacer(Modifier.width(12.dp))
     Column(Modifier.weight(1f)){
      Row(verticalAlignment=Alignment.CenterVertically){
-      Text(pick.name,color=Ink,fontSize=24.sp,fontWeight=FontWeight.Bold)
+      Text(pick.name,color=Ink,fontSize=20.sp,fontWeight=FontWeight.Bold)
       if(pick.devVerified){Spacer(Modifier.width(7.dp));VerifiedBadge(compact=true)}}
      Text(pick.sub,color=Dim,fontSize=13.sp)
      Text(ratingText(pick)+"  •  "+
       downloadsText(pick,localCounts[pick.id]?:0)+"  •  "+
       fmtSize(pick.sizeBytes),color=Dim,fontSize=12.sp,
       modifier=Modifier.padding(top=3.dp))}}
-   Text(pick.about,color=Dim,fontSize=14.sp,
-    modifier=Modifier.padding(top=12.dp))
-   Spacer(Modifier.height(14.dp))
+   Text(pick.about,color=Dim,fontSize=13.sp,maxLines=3,
+    overflow=TextOverflow.Ellipsis,modifier=Modifier.padding(top=10.dp))
+   Spacer(Modifier.height(12.dp))
    Row{ActionButton(pick,installed(pick),downloads[pick.id]?:Dl.Idle){
      onAction(pick)}
     Spacer(Modifier.width(10.dp))
-    OutlinedButton(onClick={onOpen(pick)},shape=RoundedCornerShape(20.dp)){
-     Text("Details",color=Ink)}}}}}
+    OutlinedButton(onClick={onOpen(pick)},shape=RoundedCornerShape(16.dp),
+     contentPadding=PaddingValues(horizontal=14.dp,vertical=6.dp)){
+     Text("Details",color=Ink,fontSize=13.sp)}}}}}
 
 // ---- 2. Download history search ----
 @Composable fun HistorySearchCard(){
