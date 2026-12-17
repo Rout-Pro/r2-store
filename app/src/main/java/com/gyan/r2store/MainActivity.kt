@@ -573,7 +573,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
     val data=c.inputStream.use{it.readBytes()}
     if(data.size>8_000_000)throw Exception("image too large")
     val tmp=File(f.parentFile,f.name+".tmp");tmp.writeBytes(data)
-    f.delete();tmp.renameTo(f);data}}
+    f.delete();tmp.renameTo(f);data}
    val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true}
    BitmapFactory.decodeByteArray(bytes,0,bytes.size,bounds)
    var sample=1
