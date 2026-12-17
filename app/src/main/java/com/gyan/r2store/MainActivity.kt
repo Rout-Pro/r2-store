@@ -778,7 +778,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
      Spacer(Modifier.width(10.dp))
      OutlinedButton(onClick=onShare,shape=RoundedCornerShape(20.dp)){
       Icon(Icons.Filled.Share,"Share",tint=Ink,modifier=Modifier.size(18.dp))
-      Text("  Share",color=Ink)}}}
+      Text("  Share",color=Ink)}}
     Spacer(Modifier.height(16.dp))
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Card).padding(16.dp)){
      Row(verticalAlignment=Alignment.CenterVertically){
