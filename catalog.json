@@ -1,5 +1,5 @@
 {
- "version": 10,
+ "version": 11,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -351,9 +351,9 @@
    ]
   }
  ],
- "storeVersionCode": 10,
- "storeVersionName": "1.9.0",
+ "storeVersionCode": 11,
+ "storeVersionName": "2.0.0",
  "storeDownloadUrl": "https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk",
- "storeSizeBytes": 11605127,
- "storeSha256": "a2ed38cb483ff6fc75f7eab66fa59b981839f5c966db01dc65ff6189bfbb858b"
+ "storeSizeBytes": 11654599,
+ "storeSha256": "40d1bd849f6b1bd748314ad04c6f5b29d77cb42d75291ec1488a7b619ea5cb8e"
 }
