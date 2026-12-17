@@ -842,7 +842,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
      Text("Your review (on this device)",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
      if(myRating>0)Text("★".repeat(myRating),color=Color(0xFFFFD60A),fontSize=15.sp)
      Text(myReview,color=Dim,fontSize=14.sp,modifier=Modifier.padding(top=4.dp))}
-    Text("Package: ${a.pkg}",color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=20.dp))}}}
+    Text("Package: ${a.pkg}",color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=20.dp))}}}}
 
 @Composable fun Stat(label:String,value:String){Column(horizontalAlignment=Alignment.CenterHorizontally){
  Text(value,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
