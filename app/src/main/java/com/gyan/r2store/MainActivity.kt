@@ -96,8 +96,8 @@ import java.util.zip.ZipInputStream
 
 const val CATALOG_URL="https://raw.githubusercontent.com/Rout-Pro/r2-store/main/catalog.json"
 const val STORE_LINK="https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk"
-const val STORE_VC=11
-const val STORE_VN="2.0.0"
+const val STORE_VC=12
+const val STORE_VN="2.1.0"
 
 data class Hist(val version:String,val date:String,val notes:String)
 data class StoreApp(val id:String,val name:String,val dev:String,val cat:String,val sub:String,
@@ -112,7 +112,8 @@ data class StoreApp(val id:String,val name:String,val dev:String,val cat:String,
  val ageRating:String="Everyone",val dsCollected:String="",
  val dsShared:String="",val dsNote:String="",
  val languages:List<String> = emptyList(),val minSdk:Int=0,
- val archs:List<String> = emptyList())
+ val archs:List<String> = emptyList(),
+ val tags:List<String> = emptyList())
 
 sealed interface Dl { object Idle:Dl; data class Queued(val pos:Int):Dl
  data class Running(val pct:Int,val paused:Boolean=false,val speedBps:Long=0,val etaSec:Long=-1,
@@ -131,8 +132,10 @@ val Ink:Color get()=when{lightThemeState.value->Color(0xFF111116)
 val OnInk:Color get()=if(lightThemeState.value)Color(0xFFFFFFFF) else Color(0xFF000000)
 val Dim:Color get()=when{lightThemeState.value->Color(0xFF5A5A66)
  highContrastState.value->Color(0xFFD8D8E2);else->Color(0xFF9A9AA3)}
-val Line:Color get()=if(lightThemeState.value)Color(0x1F000000) else Line
-val LineStrong:Color get()=if(lightThemeState.value)Color(0x33000000) else LineStrong
+// Dark values mirror the light alphas in white. (Was `else Line` /
+ // `else LineStrong`: infinite recursion = crash in dark theme.)
+val Line:Color get()=if(lightThemeState.value)Color(0x1F000000) else Color(0x1FFFFFFF)
+val LineStrong:Color get()=if(lightThemeState.value)Color(0x33000000) else Color(0x33FFFFFF)
 val accentState=mutableStateOf(Color(0xFF0A84FF))
 val Accent:Color get()=accentState.value
 val ACCENTS=listOf("Blue" to Color(0xFF0A84FF),"Purple" to Color(0xFFBF5AF2),
@@ -273,6 +276,8 @@ fun parseCatalog(json:String):List<StoreApp>{
   if(la!=null)for(j in 0 until la.length())langs+=la.optString(j)
   val archs=mutableListOf<String>(); val aa=o.optJSONArray("architectures")
   if(aa!=null)for(j in 0 until aa.length())archs+=aa.optString(j)
+  val tags=mutableListOf<String>(); val ta=o.optJSONArray("tags")
+  if(ta!=null)for(j in 0 until ta.length())tags+=ta.optString(j)
   out+=StoreApp(o.getString("id"),o.getString("name"),o.optString("dev","Gyan"),o.getString("cat"),
    o.getString("sub"),o.getString("about"),o.optString("whatsNew"),o.getString("package"),
    o.getString("versionName"),o.getInt("versionCode"),o.getLong("sizeBytes"),o.getString("downloadUrl"),
@@ -288,7 +293,7 @@ fun parseCatalog(json:String):List<StoreApp>{
    o.optBoolean("free",o.optString("price","Free").equals("Free",true)),
    o.optString("ageRating","Everyone").ifBlank{"Everyone"},
    ds?.optString("collected")?:"",ds?.optString("shared")?:"",
-   ds?.optString("note")?:"",langs,o.optInt("minSdk",0),archs)}
+   ds?.optString("note")?:"",langs,o.optInt("minSdk",0),archs,tags)}
  return out}
 
 fun iconFor(a:StoreApp):ImageVector=when(a.id){
@@ -442,13 +447,18 @@ object CrashLog{
 // Update notification with what's-new text from the catalog.
 fun postUpdateNotification(ctx:Context,updates:List<StoreApp>,
  newApps:List<StoreApp>,storeNew:Boolean,storeVn:String){
+ // Per-type notification preferences (Profile, v2.1.0).
+ val showStore=storeNew&&notifPrefEnabled(ctx,"notifStore")
+ val shownNew=if(notifPrefEnabled(ctx,"notifNewApps"))newApps else emptyList()
+ val shownUpdates=if(notifPrefEnabled(ctx,"notifUpdates"))updates else emptyList()
+ val showWhatsNew=notifPrefEnabled(ctx,"notifChangelog")
  val lines=mutableListOf<String>()
- if(storeNew)lines+="R2 Store $storeVn is available (you are on v$STORE_VN)."
- newApps.take(3).forEach{lines+="New app: ${it.name} ${it.versionName}"+
-  if(it.whatsNew.isNotBlank())" — "+it.whatsNew.take(140) else ""}
- updates.take(4).forEach{lines+="${it.name} ${it.versionName} update"+
-  if(it.whatsNew.isNotBlank())" — What's new: "+it.whatsNew.take(160) else ""}
- val extra=(newApps.size-3).coerceAtLeast(0)+(updates.size-4).coerceAtLeast(0)
+ if(showStore)lines+="R2 Store $storeVn is available (you are on v$STORE_VN)."
+ shownNew.take(3).forEach{lines+="New app: ${it.name} ${it.versionName}"+
+  if(showWhatsNew&&it.whatsNew.isNotBlank())" — "+it.whatsNew.take(140) else ""}
+ shownUpdates.take(4).forEach{lines+="${it.name} ${it.versionName} update"+
+  if(showWhatsNew&&it.whatsNew.isNotBlank())" — What's new: "+it.whatsNew.take(160) else ""}
+ val extra=(shownNew.size-3).coerceAtLeast(0)+(shownUpdates.size-4).coerceAtLeast(0)
  if(extra>0)lines+="…and $extra more in R2 Store."
  if(lines.isEmpty())return
  val text=lines.joinToString("\n")
@@ -460,8 +470,8 @@ fun postUpdateNotification(ctx:Context,updates:List<StoreApp>,
  val pi=PendingIntent.getActivity(ctx,7,intent,
   PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
  val title=when{
-  updates.isNotEmpty()->updates.size.toString()+" app update(s) available"
-  newApps.isNotEmpty()->"New app in R2 Store"
+  shownUpdates.isNotEmpty()->shownUpdates.size.toString()+" app update(s) available"
+  shownNew.isNotEmpty()->"New app in R2 Store"
   else->"R2 Store update available"}
  nm.notify(42,NotificationCompat.Builder(ctx,"updates")
   .setSmallIcon(android.R.drawable.stat_sys_download_done)
@@ -494,7 +504,7 @@ class UpdateWorker(ctx:Context,params:WorkerParameters):CoroutineWorker(ctx,para
    // the last check (installed or not).
    val wishIds=prefs.getStringSet("wishlist",emptySet())?:emptySet()
    val wishBumped=bumped.filter{it.id in wishIds}
-   if(wishBumped.isNotEmpty())
+   if(wishBumped.isNotEmpty()&&notifPrefEnabled(applicationContext,"notifWishlist"))
     postWishlistNotification(applicationContext,wishBumped)
    Result.success()
   }catch(e:Exception){Result.retry()}}}
@@ -503,17 +513,14 @@ class MainActivity:ComponentActivity(){
  override fun onCreate(s:Bundle?){super.onCreate(s)
   CrashLog.install(this)
   val bootPrefs=getSharedPreferences("r2store",Context.MODE_PRIVATE)
-  largeTextState.value=bootPrefs.getBoolean("largeText",false)
+  loadV21Prefs(this)
   batterySaverState.value=bootPrefs.getBoolean("batterySaver",false)
   betaChannelState.value=bootPrefs.getBoolean("betaChannel",false)
   iconPackState.value=bootPrefs.getString("iconPack","Glass")!!
   highContrastState.value=bootPrefs.getBoolean("highContrast",false)
   perfModeState.value=bootPrefs.getBoolean("perfMode",false)
   applyThemeMode(this,bootPrefs.getString("themeMode","Dark")!!)
-  val req=PeriodicWorkRequestBuilder<UpdateWorker>(12,TimeUnit.HOURS)
-   .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build()
-  WorkManager.getInstance(this).enqueueUniquePeriodicWork("r2store-updates",
-   ExistingPeriodicWorkPolicy.KEEP,req)
+  scheduleUpdateChecks(this,updateIntervalState.value,false)
   if(bootPrefs.getBoolean("nightWifi",false))scheduleNightDownloads(this)
   val startTab=(intent?.getIntExtra("tab",-1)?.takeIf{it>=0}
    ?:intent?.getStringExtra("tab")?.toIntOrNull()?:0).coerceIn(0,4)
@@ -523,8 +530,8 @@ class MainActivity:ComponentActivity(){
    lightColorScheme(background=Bg,surface=Card,onBackground=Ink,onSurface=Ink)
    else darkColorScheme(background=Bg,surface=Card,onBackground=Ink,onSurface=Ink)){
    val baseDensity=LocalDensity.current
-   val density=if(largeTextState.value)
-    Density(baseDensity.density,baseDensity.fontScale*1.25f) else baseDensity
+   val density=Density(baseDensity.density,
+    baseDensity.fontScale*fontScaleState.value)
    CompositionLocalProvider(LocalDensity provides density){StoreRoot(startTab,startAppId,startAppsMode)}}}}}
 
 // ---- remote image with memory+disk cache + shimmer placeholder ----
@@ -626,6 +633,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
  var autoUpdate by remember{mutableStateOf(prefs.getBoolean("autoUpdate",false))}
  val jobs=remember{mutableMapOf<String,Job>()}
  val paused=remember{mutableStateMapOf<String,Boolean>()}
+ var allPaused by remember{mutableStateOf(false)}
 
  val notifLauncher=rememberLauncherForActivityResult(
   ActivityResultContracts.RequestPermission()){}
@@ -845,12 +853,12 @@ val imgCache=mutableMapOf<String,Bitmap>()
    Toast.makeText(ctx,dailyBlock,Toast.LENGTH_LONG).show();return}
   if(jobs[a.id]?.isActive==true||a.id in queue){
    Toast.makeText(ctx,a.name+" is already downloading or queued",Toast.LENGTH_SHORT).show();return}
-  if(activeDl==null&&safetyFor==null)downloadNow(a)
+  if(activeDl==null&&safetyFor==null&&!allPaused)downloadNow(a)
   else{queue+=a.id;refreshQueuePositions()
    Toast.makeText(ctx,a.name+" queued (#${queue.size}). Downloads run one by one.",
     Toast.LENGTH_SHORT).show()}}
  processQueue={
-  if(activeDl==null&&safetyFor==null){
+  if(activeDl==null&&safetyFor==null&&!allPaused){
    val nextId=queue.firstOrNull()
    if(nextId!=null){queue.removeAt(0);refreshQueuePositions()
     val next=apps.firstOrNull{it.id==nextId}?:selfApp?.takeIf{it.id==nextId}
@@ -867,6 +875,15 @@ val imgCache=mutableMapOf<String,Bitmap>()
   actionFor(a,installedVc(a.pkg),downloads[a.id]?:Dl.Idle,ctx,
    {enqueueDownload(a)},{paused[a.id]=!(paused[a.id]?:false)},{jobs[a.id]?.cancel()},
    {(downloads[a.id] as? Dl.Done)?.let{safetyFor=a to it.file}})}
+
+ fun pauseAllDownloads(){allPaused=true
+  activeDl?.let{paused[it]=true}
+  Toast.makeText(ctx,"All downloads paused. The queue is held until you resume.",
+   Toast.LENGTH_SHORT).show()}
+ fun resumeAllDownloads(){allPaused=false
+  activeDl?.let{paused[it]=false}
+  Toast.makeText(ctx,"Downloads resumed",Toast.LENGTH_SHORT).show()
+  processQueue()}
 
  fun shareApp(a:StoreApp){
   val text="Get ${a.name} ${a.versionName} on R2 Store (apps by Gyan):\n$STORE_LINK"
@@ -946,7 +963,8 @@ val imgCache=mutableMapOf<String,Bitmap>()
        versionName=betaApp.betaVersionName.ifBlank{betaApp.versionName},
        versionCode=if(betaApp.betaVersionCode>0)betaApp.betaVersionCode else betaApp.versionCode,
        sizeBytes=if(betaApp.betaSizeBytes>0)betaApp.betaSizeBytes else betaApp.sizeBytes,
-       url=betaApp.betaUrl,sha=betaApp.betaSha))},{showDeveloper=true})
+       url=betaApp.betaUrl,sha=betaApp.betaSha))},{showDeveloper=true},
+     {tag->detail=null;query=tag;tab=1})
    }else{
     when(tab){
      0->HomeScreen(apps,cat,{cat=it},{openApp(it)},{installedVc(it.pkg)},downloads,{act(it)},{tab=1},
@@ -983,12 +1001,14 @@ val imgCache=mutableMapOf<String,Bitmap>()
         {ids->wishlist=wishlist+ids
          prefs.edit().putStringSet("wishlist",wishlist).apply()},
         recents.size,{clearRecents()},
-        largeText,{on->largeText=on;largeTextState.value=on
-         prefs.edit().putBoolean("largeText",on).apply()},
+        largeText,{on->largeText=on
+         setFontSize(ctx,if(on)"Large" else "Default")},
         highContrast,{on->highContrast=on;highContrastState.value=on
          prefs.edit().putBoolean("highContrast",on).apply()},
         {a,f->safetyFor=a to f},storePinEnabled,{on->storePinEnabled=on},
-        {openApp(it)},{showDeveloper=true},{showTour=true})
+        {openApp(it)},{showDeveloper=true},{showTour=true},
+        {wifiOnly=false;autoUpdate=false;largeText=false;highContrast=false
+         accentName="Blue"})
     }}}}
   if(storeUnlocked&&detail==null&&collection==null&&!showPublish&&!showCompare&&!showDeveloper)
    Dock(tab,updates.size){tab=it}
@@ -1041,8 +1061,24 @@ val imgCache=mutableMapOf<String,Bitmap>()
        TextButton(onClick={cancelQueued(qa)}){
         Text("Cancel",color=Color(0xFFFF453A),fontSize=13.sp)}}}
      if(queue.size>4)Text("+ ${queue.size-4} more waiting",color=Dim,fontSize=12.sp)
-     Text("One download at a time. A safety check is shown before each install.",
-      color=Dim,fontSize=11.sp,modifier=Modifier.padding(top=4.dp))}}}
+     Text(if(allPaused)"All downloads paused: the active download is held "+
+       "and the queue will not start until you resume."
+      else "One download at a time. A safety check is shown before each install.",
+      color=Dim,fontSize=11.sp,modifier=Modifier.padding(top=4.dp))
+     Spacer(Modifier.height(8.dp))
+     if(allPaused)Button(onClick={resumeAllDownloads()},
+       modifier=Modifier.pressScale(),
+       colors=ButtonDefaults.buttonColors(containerColor=Green,
+        contentColor=Color.Black),shape=RoundedCornerShape(18.dp)){
+       Icon(Icons.Filled.PlayArrow,"Resume all downloads",
+        modifier=Modifier.size(18.dp))
+       Text("  Resume all downloads",fontWeight=FontWeight.SemiBold,
+        fontSize=13.sp)}
+     else OutlinedButton(onClick={pauseAllDownloads()},
+       shape=RoundedCornerShape(18.dp)){
+       Icon(Icons.Filled.Pause,"Pause all downloads",tint=Ink,
+        modifier=Modifier.size(18.dp))
+       Text("  Pause all downloads",color=Ink,fontSize=13.sp)}}}
   if(storeUnlocked&&showTour)TourOverlay{showTour=false
    prefs.edit().putBoolean("tourSeen",true).apply()}
   if(qrText!=null)QrDialog(qrTitle,qrText!!){qrText=null}
@@ -1277,6 +1313,8 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
      OutlinedButton(onClick={onOpen(featured)},shape=RoundedCornerShape(20.dp)){Text("Details",color=Ink)}}}}}}}
   if(recentApps.isNotEmpty())item{RecentlyViewedSection(recentApps,onOpen,
    onClearRecent,installed,downloads,onAction,wishlist,onWish,localCounts)}
+  if(apps.isNotEmpty())item{RecentlyUpdatedSection(apps,installed,downloads,
+   onOpen,onAction,wishlist,onWish,localCounts)}
   if(apps.isNotEmpty())item{BundleCard(apps,installed,onInstallAll)}
   if(apps.isNotEmpty())item{AppNewsCard(apps,onOpen)}
   if(apps.isNotEmpty())item{RecommendedSection(apps,installed,downloads,
@@ -1393,7 +1431,8 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    "Voice search is not available on this phone (no speech recognizer found). Type your search instead.",
    Toast.LENGTH_LONG).show()}}
  val suggestions=if(query.isBlank())emptyList() else
-  (apps.map{it.name}+apps.map{it.cat}.distinct())
+  (apps.map{it.name}+apps.map{it.cat}.distinct()+
+   apps.flatMap{it.tags}.distinct())
    .filter{it.contains(query,true)&&!it.equals(query,true)}.distinct().take(6)
  LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=110.dp)){
   item{Header();OfflineBanner(offline,false);SearchPill(query,onQuery,onMic={startVoiceSearch()})
@@ -1492,7 +1531,9 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   .background(Card).padding(16.dp),verticalAlignment=Alignment.CenterVertically){
   Column(Modifier.weight(1f)){
    Text("Update check",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
-   Text(lastCheckedText(lastChecked)+"  •  auto-checks every 12 hours",color=Dim,fontSize=12.sp)}
+   Text(lastCheckedText(lastChecked)+"  •  auto-checks "+
+    intervalLabel(updateIntervalState.value)+
+    " (change in Profile)",color=Dim,fontSize=12.sp)}
   Button(onClick=onCheck,enabled=!checking,modifier=Modifier.pressScale(),
    colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
    shape=RoundedCornerShape(18.dp)){
@@ -1504,7 +1545,8 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   Row(verticalAlignment=Alignment.CenterVertically){
    Column(Modifier.weight(1f)){
     Text("Auto-update",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
-    Text("When on, R2 Store checks on launch (and every 12 hours) and queues update downloads one by one.",
+    Text("When on, R2 Store checks on launch (background check: "+
+     intervalLabel(updateIntervalState.value)+") and queues update downloads one by one.",
      color=Dim,fontSize=12.sp)}
    Switch(checked=autoUpdate,onCheckedChange=onAutoUpdate,
     colors=SwitchDefaults.colors(checkedThumbColor=Color.Black,checkedTrackColor=Green))}
@@ -1668,7 +1710,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  onOfflineInstall:(StoreApp,File)->Unit={_,_->},
  storePinEnabled:Boolean=false,onStorePinEnabled:(Boolean)->Unit={},
  onOpenApp:(StoreApp)->Unit={},onOpenDeveloper:()->Unit={},
- onReplayTour:()->Unit={}){
+ onReplayTour:()->Unit={},onResetSettings:()->Unit={}){
  LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=110.dp)){
   item{Header();OfflineBanner(offline,fromCache)
   Column(Modifier.padding(20.dp).clip(RoundedCornerShape(24.dp)).background(Card).padding(20.dp)){
@@ -1700,6 +1742,9 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   item{CheckRow(checking,lastChecked,onCheck)}
   if(storeUpdate)item{StoreUpdateBanner(storeVn,selfDl,onSelfUpdate)}
   item{AppearanceCard()}
+  item{FontSizeCard()}
+  item{UpdateIntervalCard()}
+  item{NotificationPrefsCard()}
   item{QrScanCard(apps,onOpenApp)}
   item{WishlistReminderCard(apps,wishlist)}
   item{HistorySearchCard()}
@@ -1710,6 +1755,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   item{QuickWidgetCard()}
   item{FavouriteDevCard(apps)}
   item{InstalledSizeGraphCard(apps)}
+  item{SizeCompareCard(apps,onOpenApp)}
   item{DownloadedFilesCard(apps,onOfflineInstall)}
   item{UpdateHistoryCard()}
   item{NightScheduleCard()}
@@ -1768,6 +1814,8 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   item{HelpCard()}
   item{FeedbackCard()}
   item{StoreChangelogCard()}
+  item{AboutCard(apps)}
+  item{ResetSettingsCard(onResetSettings)}
   item{Column(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(24.dp))
     .background(Card).padding(20.dp)){
    Row(verticalAlignment=Alignment.CenterVertically){
@@ -1789,7 +1837,8 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  installedOf:(StoreApp)->Int={-1},downloadsMap:Map<String,Dl> = emptyMap(),
  onActionApp:(StoreApp)->Unit={},wishlistSet:Set<String> = emptySet(),
  onWishApp:(StoreApp)->Unit={},localCountsMap:Map<String,Int> = emptyMap(),
- onBetaAction:(StoreApp)->Unit={},onDeveloper:()->Unit={}){
+ onBetaAction:(StoreApp)->Unit={},onDeveloper:()->Unit={},
+ onTag:(String)->Unit={}){
  val ctx=LocalContext.current
  val prefs=remember{ctx.getSharedPreferences("r2store",Context.MODE_PRIVATE)}
  var myRating by remember(a.id){mutableStateOf(prefs.getInt("rating_"+a.id,0))}
@@ -1943,8 +1992,9 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     itemsIndexed(a.shots){i,s->RemoteImage(s,Modifier.width(150.dp).height(280.dp)
      .clip(RoundedCornerShape(20.dp)).pressScale()
      .clickable{viewerIndex=i+(if(a.banner.isNotBlank())1 else 0)})}}
-   Text("Tap a screenshot to view fullscreen, then swipe between them.",
+   Text("Tap a screenshot to view fullscreen. Pinch to zoom, double-tap to reset, swipe for more.",
     color=Dim,fontSize=12.sp,modifier=Modifier.padding(horizontal=20.dp,vertical=6.dp))}
+  item{TagsSection(a,onTag)}
   item{CompatibilityCard(a,installed)}
   item{DataSafetyCard(a)}
   item{BetaDetailCard(a,installed,dl){onBetaAction(a)}}
@@ -2153,6 +2203,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  var dsShared by remember{mutableStateOf("")}
  var dsNote by remember{mutableStateOf("")}
  var languages by remember{mutableStateOf("English")}
+ var tags by remember{mutableStateOf("")}
  var minSdk by remember{mutableStateOf("26")}
  var archs by remember{mutableStateOf("arm64-v8a")}
  var generated by remember{mutableStateOf("")}
@@ -2190,6 +2241,9 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   val langArr=JSONArray();languages.split(",").map{it.trim()}
    .filter{it.isNotBlank()}.forEach{langArr.put(it)}
   o.put("languages",langArr)
+  val tagArr=JSONArray();tags.split(",").map{it.trim().lowercase()}
+   .filter{it.isNotBlank()}.distinct().forEach{tagArr.put(it)}
+  o.put("tags",tagArr)
   o.put("minSdk",minSdk.toIntOrNull()?:0)
   val archArr=JSONArray();archs.split(",").map{it.trim()}
    .filter{it.isNotBlank()}.forEach{archArr.put(it)}
@@ -2250,6 +2304,8 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
      "Optional extra note for the Data safety section.",singleLine=false)
     PublishField("Languages",languages,{languages=it},
      "Comma-separated, for example English, Hindi (voice)")
+    PublishField("Tags",tags,{tags=it},
+     "Comma-separated search tags, for example voice, assistant, ai. Search matches tags and they show as tappable chips on the app page.")
     Row{Box(Modifier.weight(1f)){PublishField("Minimum Android API",minSdk,{minSdk=it},
       "26 = Android 8.0, 28 = Android 9, 24 = Android 7.0")}
      Spacer(Modifier.width(12.dp))
@@ -2419,9 +2475,10 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  Column(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(24.dp))
   .background(Card).padding(20.dp)){
   Text("New app & update notifications",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp)
-  Text("R2 Store checks the catalog about every 12 hours on this phone and notifies you when a new app is added, an app gets a new version, or R2 Store itself has an update. The notification includes the what's-new text from the catalog. Tapping it opens Updates. The home-screen widget (long-press your home screen, Widgets, R2 Store) shows the update count and also opens Updates. This works locally with no server.",
+  Text("R2 Store checks the catalog in the background ("+
+   intervalLabel(updateIntervalState.value)+", change it in Profile) and notifies you when a new app is added, an app gets a new version, or R2 Store itself has an update. Which of these you get is set in Notification preferences above. Tapping a notification opens Updates. The home-screen widget (long-press your home screen, Widgets, R2 Store) shows the update count and also opens Updates. This works locally with no server.",
    color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))
-  Text("Instant server push (Firebase Cloud Messaging): NOT CONFIGURED. No Firebase project or push server exists yet, so notifications can arrive up to about 12 hours after a release, not instantly.",
+  Text("Instant server push (Firebase Cloud Messaging): NOT CONFIGURED. No Firebase project or push server exists yet, so notifications arrive on the background-check schedule above, not instantly.",
    color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))}}
 
 @Composable fun CopySqlButton(label:String,sql:String){
@@ -2611,6 +2668,9 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   set.put("betaChannel",betaChannelState.value)
   set.put("favDev_Gyan",favDevState.value)
   set.put("nightWifi",prefs.getBoolean("nightWifi",false))
+  set.put("fontSize",fontSizeNameState.value)
+  set.put("updateInterval",updateIntervalState.value)
+  NOTIF_TYPES.forEach{(k,_,_)->set.put(k,prefs.getBoolean(k,true))}
   set.put("recents",prefs.getString("recents",""))
   root.put("settings",set)
   val notes=JSONObject();val ratings=JSONObject();val reviews=JSONObject()
@@ -2648,10 +2708,11 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     fun putS(k:String){if(set.has(k)&&!set.isNull(k))
      ed.putString(k,set.optString(k))}
     fun putB(k:String){if(set.has(k))ed.putBoolean(k,set.optBoolean(k))}
-    listOf("accent","profileName","profileColor","iconPack","recents")
-     .forEach{putS(it)}
+    listOf("accent","profileName","profileColor","iconPack","recents",
+     "fontSize","updateInterval").forEach{putS(it)}
     listOf("largeText","highContrast","wifiOnly","autoUpdate",
      "batterySaver","betaChannel","favDev_Gyan","nightWifi").forEach{putB(it)}
+    NOTIF_TYPES.forEach{(k,_,_)->putB(k)}
     ed.apply()
     ACCENTS.firstOrNull{it.first==set.optString("accent")}
      ?.let{accentState.value=it.second}
@@ -2662,6 +2723,14 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     if(set.optString("iconPack").isNotBlank())
      iconPackState.value=set.optString("iconPack")
     largeTextState.value=set.optBoolean("largeText",largeTextState.value)
+    if(set.optString("fontSize").isNotBlank())
+     setFontSize(ctx,set.optString("fontSize"))
+    else if(set.has("largeText"))
+     setFontSize(ctx,if(largeTextState.value)"Large" else "Default")
+    if(set.optString("updateInterval").isNotBlank())
+     applyUpdateInterval(ctx,set.optString("updateInterval"))
+    NOTIF_TYPES.forEach{(k,_,_)->if(set.has(k))
+     notifPrefsState[k]=set.optBoolean(k,true)}
     highContrastState.value=set.optBoolean("highContrast",highContrastState.value)
     batterySaverState.value=set.optBoolean("batterySaver",batterySaverState.value)
     betaChannelState.value=set.optBoolean("betaChannel",betaChannelState.value)
@@ -2780,9 +2849,9 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   Row(verticalAlignment=Alignment.CenterVertically){
    Column(Modifier.weight(1f)){
     Text("Large text",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
-    Text("Makes text across R2 Store about 25% larger, on top of your phone font size.",
+    Text("Makes text across R2 Store about 25% larger (same as Font size: Large in Profile), on top of your phone font size.",
      color=Dim,fontSize=13.sp)}
-   Switch(checked=largeText,onCheckedChange=onLargeText,
+   Switch(checked=largeTextState.value,onCheckedChange=onLargeText,
     colors=SwitchDefaults.colors(checkedThumbColor=Color.Black,checkedTrackColor=Green))}
   Spacer(Modifier.height(8.dp))
   Row(verticalAlignment=Alignment.CenterVertically){
