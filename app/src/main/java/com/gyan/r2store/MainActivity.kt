@@ -30,6 +30,7 @@ import android.widget.MediaController
 import android.widget.Toast
 import android.widget.VideoView
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -265,7 +266,9 @@ fun parseCatalog(json:String):List<StoreApp>{
   announcementAppId=an?.optString("appId")?:""
  }catch(e:Exception){announcementTitle="";announcementBody="";announcementAppId=""}
  val arr=JSONObject(json).getJSONArray("apps"); val out=mutableListOf<StoreApp>()
- for(i in 0 until arr.length()){val o=arr.getJSONObject(i)
+ for(i in 0 until arr.length()){try{val o=arr.getJSONObject(i)
+  val rawId=o.getString("id")
+  if(!rawId.matches(Regex("[A-Za-z0-9_-]{1,64}")))continue
   val shots=mutableListOf<String>(); val sa=o.optJSONArray("screenshots")
   if(sa!=null)for(j in 0 until sa.length())shots+=sa.optString(j)
   val hist=mutableListOf<Hist>(); val ha=o.optJSONArray("history")
@@ -296,7 +299,8 @@ fun parseCatalog(json:String):List<StoreApp>{
    o.optBoolean("free",o.optString("price","Free").equals("Free",true)),
    o.optString("ageRating","Everyone").ifBlank{"Everyone"},
    ds?.optString("collected")?:"",ds?.optString("shared")?:"",
-   ds?.optString("note")?:"",langs,o.optInt("minSdk",0),archs,tags,o.optString("supportUrl"))}
+   ds?.optString("note")?:"",langs,o.optInt("minSdk",0),archs,tags,o.optString("supportUrl"))
+  }catch(e:Exception){/* skip one malformed catalog entry, keep the rest */}}
  return out}
 
 fun iconFor(a:StoreApp):ImageVector=when(a.id){
@@ -367,12 +371,16 @@ fun fetchCatalogCached(ctx:Context):Pair<List<StoreApp>,Int>{
  c.connectTimeout=8000;c.readTimeout=8000;c.setRequestProperty("User-Agent","R2Store/1.6")
  if(c.responseCode!=200)throw Exception("Server ${c.responseCode}")
  val json=c.inputStream.bufferedReader().readText()
- try{File(ctx.filesDir,"catalog_cache.json").writeText(json)}catch(e:Exception){}
+ val parsed=parseCatalog(json)
+ if(parsed.isEmpty())throw Exception("Catalog was empty or invalid")
+ try{val tmp=File(ctx.filesDir,"catalog_cache.tmp");tmp.writeText(json)
+  val dest=File(ctx.filesDir,"catalog_cache.json");dest.delete();tmp.renameTo(dest)
+ }catch(e:Exception){}
  val now=System.currentTimeMillis()
  ctx.getSharedPreferences("r2store",Context.MODE_PRIVATE).edit()
   .putLong("catalogFetchedAt",now).apply()
  catalogFetchedAtState.value=now;catalogSourceState.value="Live catalog from GitHub"
- return parseCatalog(json) to JSONObject(json).optInt("storeVersionCode",STORE_VC)}
+ return parsed to JSONObject(json).optInt("storeVersionCode",STORE_VC)}
 fun isOnline(ctx:Context):Boolean=try{
  val cm=ctx.getSystemService(ConnectivityManager::class.java)
  val n=cm.activeNetwork; val caps=if(n==null)null else cm.getNetworkCapabilities(n)
@@ -428,8 +436,10 @@ fun installedVcOf(ctx:Context,pkg:String):Int=try{
 // Local crash log: written only on this phone, never sent automatically.
 // The user can view, share or delete it in Profile.
 object CrashLog{
+ @Volatile var installed=false
  fun file(ctx:Context)=File(ctx.filesDir,"crash_log.txt")
  fun install(ctx:Context){
+  if(installed)return;installed=true
   val appCtx=ctx.applicationContext
   val previous=Thread.getDefaultUncaughtExceptionHandler()
   Thread.setDefaultUncaughtExceptionHandler{thread,error->
@@ -517,7 +527,12 @@ class UpdateWorker(ctx:Context,params:WorkerParameters):CoroutineWorker(ctx,para
    Result.success()
   }catch(e:Exception){Result.retry()}}}
 
+val navRequestState=mutableStateOf<Pair<Int,String>?>(null)
 class MainActivity:ComponentActivity(){
+ override fun onNewIntent(intent:Intent){super.onNewIntent(intent);setIntent(intent)
+  val t=(intent.getIntExtra("tab",-1).takeIf{it>=0}
+   ?:intent.getStringExtra("tab")?.toIntOrNull()?:0).coerceIn(0,4)
+  navRequestState.value=t to (intent.getStringExtra("appId")?:"")}
  override fun onCreate(s:Bundle?){super.onCreate(s)
   CrashLog.install(this)
   val bootPrefs=getSharedPreferences("r2store",Context.MODE_PRIVATE)
@@ -547,35 +562,39 @@ val imgCache=mutableMapOf<String,Bitmap>()
 @Composable fun RemoteImage(url:String,modifier:Modifier,contentScale:ContentScale=ContentScale.Crop){
  val ctx=LocalContext.current
  var bmp by remember(url){mutableStateOf(imgCache[url])}
+ var imgFailed by remember(url){mutableStateOf(false)}
  LaunchedEffect(url){if(bmp==null&&url.isNotBlank())withContext(Dispatchers.IO){
   try{val f=File(File(ctx.filesDir,"imgs").apply{mkdirs()},
     MessageDigest.getInstance("MD5").digest(url.toByteArray()).joinToString(""){"%02x".format(it)}+".img")
-   val bytes=if(f.exists()&&f.length()>0)f.readBytes() else{
+   val cached=if(f.exists()&&f.length() in 1..8_000_000)f.readBytes() else null
+   val bytes=cached?:run{
     val c=URL(url).openConnection() as HttpURLConnection;c.connectTimeout=8000;c.readTimeout=12000
     if(c.responseCode!=200)throw Exception("img ${c.responseCode}")
-    c.inputStream.readBytes().also{f.writeBytes(it)}}
+    val data=c.inputStream.use{it.readBytes()}
+    if(data.size>8_000_000)throw Exception("image too large")
+    val tmp=File(f.parentFile,f.name+".tmp");tmp.writeBytes(data)
+    f.delete();tmp.renameTo(f);data}}
    val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true}
    BitmapFactory.decodeByteArray(bytes,0,bytes.size,bounds)
    var sample=1
    while(bounds.outWidth/sample>1080||bounds.outHeight/sample>1080)sample*=2
    val opts=BitmapFactory.Options().apply{inSampleSize=sample}
-   BitmapFactory.decodeByteArray(bytes,0,bytes.size,opts)?.let{b->
-    if(imgCache.size>40)imgCache.clear()
-    imgCache[url]=b;withContext(Dispatchers.Main){bmp=b}}
-  }catch(e:Exception){}}}
+   val decoded=BitmapFactory.decodeByteArray(bytes,0,bytes.size,opts)
+   if(decoded==null){f.delete();throw Exception("bad image")}
+   if(imgCache.size>40)imgCache.clear()
+   imgCache[url]=decoded;withContext(Dispatchers.Main){bmp=decoded}
+  }catch(e:Exception){withContext(Dispatchers.Main){imgFailed=true}}}}
  if(bmp!=null)Image(bmp!!.asImageBitmap(),null,modifier,contentScale=contentScale)
- else if(animationsOff()){Box(modifier.background(Card2))}
+ else if(animationsOff()||imgFailed){Box(modifier.background(Card2))}
  else{val t=rememberInfiniteTransition(label="sh")
   val x by t.animateFloat(0f,1f,infiniteRepeatable(tween(1100),RepeatMode.Reverse),label="shx")
   Box(modifier.background(Brush.linearGradient(
    listOf(Card,Card2.copy(alpha=0.55f+0.45f*x),Card))))}}
 
-@Composable fun Modifier.pressScale():Modifier{
- val src=remember{MutableInteractionSource()}
- val pressed by src.collectIsPressedAsState()
- val s by animateFloatAsState(
-  if(pressed&&!animationsOff())0.96f else 1f,tween(120),label="press")
- return this.scale(s)}
+@Composable fun Modifier.pressScale():Modifier=this
+// Press feedback comes from Material ripple/state layers; an earlier
+// scale modifier never received the press interaction, so it was removed
+// instead of pretending to animate.
 
 @Composable fun EnterAnim(index:Int,content:@Composable ()->Unit){
  var shown by remember{mutableStateOf(false)}
@@ -643,6 +662,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
    Toast.LENGTH_SHORT).show()}
  val downloads=remember{mutableStateMapOf<String,Dl>()}
  val queue=remember{mutableStateListOf<String>()}
+ val queueRequests=remember{mutableMapOf<String,StoreApp>()}
  var activeDl by remember{mutableStateOf<String?>(null)}
  var autoUpdate by remember{mutableStateOf(prefs.getBoolean("autoUpdate",false))}
  val jobs=remember{mutableMapOf<String,Job>()}
@@ -735,7 +755,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
 
  var processQueue:()->Unit={}
  fun refreshQueuePositions(){queue.forEachIndexed{i,id->downloads[id]=Dl.Queued(i+1)}}
- fun cancelQueued(a:StoreApp){if(queue.remove(a.id)){downloads[a.id]=Dl.Idle
+ fun cancelQueued(a:StoreApp){if(queue.remove(a.id)){queueRequests.remove(a.id);downloads[a.id]=Dl.Idle
    refreshQueuePositions()
    Toast.makeText(ctx,a.name+" removed from download queue",Toast.LENGTH_SHORT).show()}}
  fun moveQueued(a:StoreApp,delta:Int){
@@ -798,6 +818,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
      dailyRecordedUpTo=done
      val buf=ByteArray(64*1024)
      var lastT=System.currentTimeMillis(); var lastBytes=done; var speed=0.0
+     var lastUiT=0L
      conn.inputStream.use{input->
       FileOutputStream(part,append).use{out->
        while(true){
@@ -815,8 +836,10 @@ val imgCache=mutableMapOf<String,Bitmap>()
           dailyRecordedUpTo=done}}
         val pct=(done*100/total).toInt().coerceIn(0,100)
         val eta=if(speed>0)((total-done)/speed).toLong() else -1
-        withContext(Dispatchers.Main){
-         downloads[a.id]=Dl.Running(pct,false,speed.toLong(),eta,resumedFrom)}}}}}
+        val nowUi=System.currentTimeMillis()
+        if(nowUi-lastUiT>=250||pct>=100){lastUiT=nowUi
+         withContext(Dispatchers.Main){
+          downloads[a.id]=Dl.Running(pct,false,speed.toLong(),eta,resumedFrom)}}}}}}
     if(dailyRecordedUpTo>=0&&done>dailyRecordedUpTo)
      recordDailyBytes(ctx,done-dailyRecordedUpTo)
     if(a.sizeBytes>0&&done!=a.sizeBytes)
@@ -830,9 +853,16 @@ val imgCache=mutableMapOf<String,Bitmap>()
     val apk=File(dir,a.id+".apk")
     if(a.archive=="zip"){var found=false
      ZipInputStream(part.inputStream()).use{z->var e=z.nextEntry
-      while(e!=null){if(e.name.endsWith(".apk",true)){apk.outputStream().use{z.copyTo(it)};found=true;break};e=z.nextEntry}}
-     part.delete();if(!found)throw Exception("No APK inside the downloaded zip")
-    }else{apk.delete();part.renameTo(apk)}
+      while(e!=null){if(e.name.endsWith(".apk",true)){
+       apk.outputStream().use{out->val buf=ByteArray(64*1024);var copied=0L
+        while(true){val n=z.read(buf);if(n<0)break;copied+=n
+         if(copied>600_000_000L)throw Exception("APK inside zip is too large")
+         out.write(buf,0,n)}};found=true;break};e=z.nextEntry}}
+     part.delete();if(!found||!apk.exists()||apk.length()<=0)
+      throw Exception("No APK inside the downloaded zip")
+    }else{apk.delete()
+     if(!part.renameTo(apk)||!apk.exists()||apk.length()<=0)
+      throw Exception("Downloaded file could not be saved. Tap Retry.")}
     prefs.edit().remove("partialMeta_"+a.id).remove("partialBytes_"+a.id).apply()
     backendPostDownload(a.id)
     HistoryLog.add(ctx,"Downloaded",a.name,
@@ -882,17 +912,21 @@ val imgCache=mutableMapOf<String,Bitmap>()
   if(jobs[a.id]?.isActive==true||a.id in queue){
    Toast.makeText(ctx,a.name+" is already downloading or queued",Toast.LENGTH_SHORT).show();return}
   if(activeDl==null&&safetyFor==null&&!allPaused)downloadNow(a)
-  else{queue+=a.id;refreshQueuePositions()
+  else{queue+=a.id;queueRequests[a.id]=a;refreshQueuePositions()
    Toast.makeText(ctx,a.name+" queued (#${queue.size}). Downloads run one by one.",
     Toast.LENGTH_SHORT).show()}}
  processQueue={
   if(activeDl==null&&safetyFor==null&&!allPaused){
    val nextId=queue.firstOrNull()
    if(nextId!=null){queue.removeAt(0);refreshQueuePositions()
-    val next=apps.firstOrNull{it.id==nextId}?:selfApp?.takeIf{it.id==nextId}
+    val next=queueRequests.remove(nextId)
+     ?:apps.firstOrNull{it.id==nextId}?:selfApp?.takeIf{it.id==nextId}
     if(next!=null)downloadNow(next) else processQueue()}}}
- LaunchedEffect(apps,autoUpdate){
-  if(autoUpdate&&apps.isNotEmpty()){
+ var autoUpdateKey by remember{mutableStateOf("")}
+ LaunchedEffect(apps,autoUpdate,storeUnlocked){
+  val key=apps.joinToString(","){it.id+"="+it.versionCode}
+  if(autoUpdate&&storeUnlocked&&apps.isNotEmpty()&&key!=autoUpdateKey){
+   autoUpdateKey=key
    val pending=apps.filter{val v=installedVc(it.pkg)
     v>=0&&it.versionCode>v&&downloads[it.id] !is Dl.Done}
    if(pending.isNotEmpty()){pending.forEach{enqueueDownload(it)}
@@ -961,7 +995,23 @@ val imgCache=mutableMapOf<String,Bitmap>()
   "Update to R2 Store "+catalogStoreVn,"com.gyan.r2store",catalogStoreVn,
   catalogStoreVc,catalogStoreSize,catalogStoreUrl,"apk",catalogStoreSha,false,"",
   emptyList(),null,0,emptyList(),true,"","")
- fun startSelfUpdate(){val a=selfUpdateApp();selfApp=a;enqueueDownload(a)}
+ fun startSelfUpdate(){val a=selfUpdateApp();selfApp=a
+  val done=downloads[a.id] as? Dl.Done
+  if(done!=null&&done.file.exists())safetyFor=a to done.file
+  else enqueueDownload(a)}
+ LaunchedEffect(navRequestState.value){
+  navRequestState.value?.let{(t,appId)->navRequestState.value=null
+   detail=null;collection=null;showCompare=false;showPublish=false
+   showDeveloper=false;tab=t
+   if(appId.isNotBlank())apps.firstOrNull{it.id==appId}?.let{openApp(it)}}}
+ BackHandler(enabled=storeUnlocked&&(detail!=null||collection!=null||
+  showCompare||showPublish||showDeveloper||tab!=0)){
+  when{showDeveloper->showDeveloper=false
+   detail!=null->detail=null
+   showCompare->showCompare=false
+   showPublish->showPublish=false
+   collection!=null->collection=null
+   else->tab=0}}
  val storeUpdateAvailable=storeVcSeen>STORE_VC
  val updates=apps.filter{val v=installedVc(it.pkg);v>=0&&it.versionCode>v}
  Box(Modifier.fillMaxSize().background(Bg)){
@@ -980,7 +1030,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
    else if(showCompare){CompareScreen(apps,{showCompare=false},{openApp(it);showCompare=false},
      {installedVc(it.pkg)},downloads,{act(it)},localCounts)}
    else if(showPublish){PublishScreen({showPublish=false})}
-   else if(detail!=null){val d=detail!!
+   else if(detail!=null){val d=apps.firstOrNull{it.id==detail!!.id}?:detail!!
     val related=(apps.filter{it.id!=d.id&&it.cat==d.cat}+
      apps.filter{it.id!=d.id&&it.cat!=d.cat})
     DetailScreen(d,installedVc(d.pkg),downloads[d.id]?:Dl.Idle,{detail=null},{act(d)},{shareApp(d)},
@@ -1071,7 +1121,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
        shape=RoundedCornerShape(18.dp)){
        Text(if(insufficient)"Download anyway" else "Continue download",
         fontWeight=FontWeight.SemiBold)}}}}}
-  if(!showPublish&&!showCompare&&(activeDl!=null||queue.isNotEmpty())){
+  if(storeUnlocked&&!showPublish&&!showCompare&&(activeDl!=null||queue.isNotEmpty())){
    val activeApp=apps.firstOrNull{it.id==activeDl}?:selfApp?.takeIf{it.id==activeDl}
    Box(Modifier.fillMaxSize().padding(start=14.dp,end=14.dp,
     bottom=if(detail==null)104.dp else 16.dp),contentAlignment=Alignment.BottomCenter){
@@ -1079,8 +1129,11 @@ val imgCache=mutableMapOf<String,Bitmap>()
      .border(1.dp,LineStrong,RoundedCornerShape(24.dp)).padding(14.dp)){
      Text("Download queue",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
      if(activeApp!=null){val dl=downloads[activeApp.id]
-      Text("Downloading: ${activeApp.name}"+if(dl is Dl.Running)" — ${dl.pct}%" else "",
-       color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=4.dp))}
+      Row(verticalAlignment=Alignment.CenterVertically){
+       Text("Downloading: ${activeApp.name}"+if(dl is Dl.Running)" — ${dl.pct}%" else "",
+        color=Dim,fontSize=13.sp,modifier=Modifier.weight(1f).padding(top=4.dp))
+       TextButton(onClick={jobs[activeApp.id]?.cancel()}){
+        Text("Cancel download",color=Color(0xFFFF453A),fontSize=12.sp)}}}
      queue.take(4).forEachIndexed{i,id->
       val qa=apps.firstOrNull{it.id==id}?:selfApp?.takeIf{it.id==id}
       if(qa!=null)Row(Modifier.fillMaxWidth().padding(top=4.dp),
@@ -1120,14 +1173,14 @@ val imgCache=mutableMapOf<String,Bitmap>()
        Text("  Pause all downloads",color=Ink,fontSize=13.sp)}}}
   if(storeUnlocked&&showTour)TourOverlay{showTour=false
    prefs.edit().putBoolean("tourSeen",true).apply()}
-  if(qrText!=null)QrDialog(qrTitle,qrText!!){qrText=null}
-  if(safetyFor!=null){val (sa,sf)=safetyFor!!
+  if(storeUnlocked&&qrText!=null)QrDialog(qrTitle,qrText!!){qrText=null}
+  if(storeUnlocked&&safetyFor!=null){val (sa,sf)=safetyFor!!
    SafetyDialog(sa,sf,{safetyFor=null;processQueue()},
     {HistoryLog.add(ctx,"Install confirmed",sa.name,
       "versionCode "+installedVcOf(ctx,sa.pkg),sa.versionName)
      if(pinEnabled){pinPromptFor=sf;safetyFor=null}
      else{safetyFor=null;install(sf);processQueue()}})}
-  if(pinPromptFor!=null)PinPromptDialog(
+  if(storeUnlocked&&pinPromptFor!=null)PinPromptDialog(
    onCancel={pinPromptFor=null;processQueue()},
    onOk={val f=pinPromptFor!!;pinPromptFor=null;install(f);processQueue()})
  }}}
@@ -1474,7 +1527,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    apps.flatMap{it.tags}.distinct())
    .filter{it.contains(query,true)&&!it.equals(query,true)}.distinct().take(6)
  LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=110.dp)){
-  item{Header();OfflineBanner(offline,false);SearchPill(query,onQuery,onMic={startVoiceSearch()})
+  item{Header();OfflineBanner(offline,false);SearchPill(query,{onQuery(it.take(80))},onMic={startVoiceSearch()})
    Text("Filters",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=14.sp,
     modifier=Modifier.padding(20.dp,4.dp,20.dp,0.dp))
    LazyRow(contentPadding=PaddingValues(horizontal=20.dp,vertical=5.dp),
@@ -1934,13 +1987,13 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
      Row(Modifier.align(Alignment.BottomStart).padding(16.dp),
       verticalAlignment=Alignment.CenterVertically){
       FreeBadge(a);Spacer(Modifier.width(8.dp))
-      Text(a.name+"  •  "+a.versionName,color=Ink,fontSize=15.sp,
+      Text(a.name+"  •  "+a.versionName,color=Color.White,fontSize=15.sp,
        fontWeight=FontWeight.Bold)}
      Row(Modifier.align(Alignment.BottomEnd).padding(16.dp),
       verticalAlignment=Alignment.CenterVertically){
-      Icon(Icons.Filled.Fullscreen,"Open fullscreen",tint=Ink,
+      Icon(Icons.Filled.Fullscreen,"Open fullscreen",tint=Color.White,
        modifier=Modifier.size(18.dp))
-      Text("  Trailer",color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold)}}
+      Text("  Trailer",color=Color.White,fontSize=12.sp,fontWeight=FontWeight.SemiBold)}}
    Column(Modifier.padding(horizontal=20.dp)){
     Spacer(Modifier.height(16.dp))
     Row(verticalAlignment=Alignment.CenterVertically){AppIcon(a,76);Spacer(Modifier.width(16.dp))
@@ -2168,9 +2221,15 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
 
 @Composable fun SafetyDialog(a:StoreApp,file:File,onCancel:()->Unit,onInstall:()->Unit){
  var safety by remember(file){mutableStateOf<Safety?>(null)}
+ var safetyError by remember(file){mutableStateOf("")}
+ var overrideOk by remember(file){mutableStateOf(false)}
  val ctx=LocalContext.current
- LaunchedEffect(file,ctx){if(safety==null)safety=withContext(Dispatchers.IO){
-  try{safetyCheck(ctx,a,file)}catch(e:Exception){null}}}
+ LaunchedEffect(file,ctx){if(safety==null&&safetyError.isBlank()){
+  val r=withContext(Dispatchers.IO){
+   try{safetyCheck(ctx,a,file)}catch(e:Exception){null}}
+  if(r==null)safetyError="The downloaded file could not be checked. "+
+   "It may have been deleted or is damaged. Cancel and download again."
+  else safety=r}}
  Dialog(onDismissRequest=onCancel){
   Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Card)
    .border(1.dp,Line,RoundedCornerShape(26.dp)).padding(22.dp)
@@ -2181,11 +2240,15 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
    Text("${a.name} ${a.versionName} is downloaded. Check the result before installing.",
     color=Dim,fontSize=13.sp,modifier=Modifier.padding(vertical=8.dp))
    val sf=safety
-   if(sf==null)Row(verticalAlignment=Alignment.CenterVertically){
+   if(safetyError.isNotBlank())Text(safetyError,color=Color(0xFFFF453A),
+    fontSize=13.sp)
+   else if(sf==null)Row(verticalAlignment=Alignment.CenterVertically){
     CircularProgressIndicator(color=Accent,modifier=Modifier.size(20.dp))
     Text("  Checking file size, SHA-256 and signature…",color=Dim,fontSize=13.sp)}
    else{
-    val passed=sf.sizeOk&&(sf.shaOk!=false)
+    val pkgOk=sf.pkg==a.pkg
+    val verOk=sf.version==a.versionName
+    val passed=sf.sizeOk&&sf.shaOk==true&&pkgOk&&verOk
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
      .background(if(passed)Color(0xFF0E2A18) else Color(0xFF2A1214)).padding(12.dp),
      verticalAlignment=Alignment.CenterVertically){
@@ -2201,8 +2264,8 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     SafetyLine("SHA-256 (catalog)",sf.shaExpected?:"Not listed in catalog")
     SafetyLine("SHA-256 result",when(sf.shaOk){true->"Match";false->"MISMATCH"
      else->"Cannot verify — no hash in catalog"})
-    SafetyLine("Package in file",sf.pkg)
-    SafetyLine("Version in file",sf.version)
+    SafetyLine("Package in file",sf.pkg+if(pkgOk)" — match" else " — MISMATCH, expected "+a.pkg)
+    SafetyLine("Version in file",sf.version+if(verOk)" — match" else " — MISMATCH, expected "+a.versionName)
     SafetyLine("Signing certificate SHA-256",sf.signer)
     Spacer(Modifier.height(8.dp))
     Text("Permissions this app asks for (read from the downloaded APK)",
@@ -2217,13 +2280,20 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
       sf.permissions.joinToString(", "),
      color=Dim,fontSize=11.sp,modifier=Modifier.padding(top=6.dp))
     Text("Android will still show its own install confirmation. If the package or version above is not what you expected, cancel.",
-     color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=8.dp))}
+     color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=8.dp))
+    if(!passed)Row(verticalAlignment=Alignment.CenterVertically,
+     modifier=Modifier.padding(top=10.dp)){
+     Checkbox(checked=overrideOk,onCheckedChange={overrideOk=it})
+     Text("I understand this check did not pass and I still want to install.",
+      color=Ink,fontSize=13.sp,modifier=Modifier.weight(1f))}}
    Spacer(Modifier.height(16.dp))
    Row{
     OutlinedButton(onClick=onCancel,shape=RoundedCornerShape(18.dp)){
      Text("Cancel",color=Ink)}
     Spacer(Modifier.width(10.dp))
-    Button(onClick=onInstall,enabled=safety!=null,
+    Button(onClick=onInstall,enabled=safety!=null&&
+     (safety!!.sizeOk&&safety!!.shaOk==true&&safety!!.pkg==a.pkg&&
+      safety!!.version==a.versionName||overrideOk),
      colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
      shape=RoundedCornerShape(18.dp)){
      Text("Install",fontWeight=FontWeight.SemiBold)}}}}}
@@ -2507,6 +2577,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  val prefs=remember{ctx.getSharedPreferences("r2store",Context.MODE_PRIVATE)}
  var pin by remember{mutableStateOf("")}
  var error by remember{mutableStateOf("")}
+ var attempts by remember{mutableStateOf(0)}
  Dialog(onDismissRequest=onCancel){
   Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Card)
    .border(1.dp,Line,RoundedCornerShape(26.dp)).padding(22.dp)){
@@ -2525,8 +2596,9 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     Button(onClick={
       val salt=prefs.getString("pinSalt","")?:""
       val hash=prefs.getString("pinHash","")?:""
-      if(salt.isNotBlank()&&pinHash(salt,pin)==hash)onOk()
-      else{error="Wrong PIN. Install blocked.";pin=""}},
+      if(attempts>=5)error="Too many wrong attempts. Cancel and try again later."
+      else if(salt.isNotBlank()&&pinHash(salt,pin)==hash)onOk()
+      else{attempts++;error="Wrong PIN. Install blocked. Attempt "+attempts+" of 5.";pin=""}},
      colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
      shape=RoundedCornerShape(18.dp)){
      Text("Unlock & install",fontWeight=FontWeight.SemiBold)}}}}}
@@ -3080,7 +3152,7 @@ class NightDownloadWorker(ctx:Context,params:WorkerParameters):
     if(dailyLimitBlockMessage(applicationContext,a.name,a.sizeBytes)!=null)continue
     if(freeSpaceBytes(applicationContext)<a.sizeBytes+50_000_000L)continue
     try{
-     val part=File(dir,a.id+".part")
+     val part=File(dir,a.id+".night.part")
      var conn=URL(a.url).openConnection() as HttpURLConnection
      conn.instanceFollowRedirects=true;conn.connectTimeout=15000
      conn.readTimeout=60000;conn.setRequestProperty("User-Agent","R2Store/1.6")
@@ -3122,7 +3194,7 @@ class NightDownloadWorker(ctx:Context,params:WorkerParameters):
      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
     val pi=PendingIntent.getActivity(applicationContext,9,intent,
      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-    nm.notify(43,NotificationCompat.Builder(applicationContext,"updates")
+    nm.notify(46,NotificationCompat.Builder(applicationContext,"updates")
      .setSmallIcon(android.R.drawable.stat_sys_download_done)
      .setContentTitle("Night downloads ready")
      .setContentText(downloaded.toString()+" app(s) downloaded on Wi-Fi. "+
@@ -3397,6 +3469,7 @@ fun appSizeInfo(ctx:Context,a:StoreApp):Pair<Long,String>{
  val prefs=remember{ctx.getSharedPreferences("r2store",Context.MODE_PRIVATE)}
  var pin by remember{mutableStateOf("")}
  var error by remember{mutableStateOf("")}
+ var attempts by remember{mutableStateOf(0)}
  Column(Modifier.fillMaxSize().background(Bg).padding(28.dp),
   horizontalAlignment=Alignment.CenterHorizontally,
   verticalArrangement=Arrangement.Center){
@@ -3416,8 +3489,9 @@ fun appSizeInfo(ctx:Context,a:StoreApp):Pair<Long,String>{
   Button(onClick={
     val salt=prefs.getString("storePinSalt","")?:""
     val hash=prefs.getString("storePinHash","")?:""
-    if(salt.isNotBlank()&&pinHash(salt,pin)==hash)onUnlock()
-    else{error="Wrong PIN. Try again.";pin=""}},
+    if(attempts>=5)error="Too many wrong attempts. Close R2 Store and reopen it to try again."
+    else if(salt.isNotBlank()&&pinHash(salt,pin)==hash)onUnlock()
+    else{attempts++;error="Wrong PIN. Try again. Attempt "+attempts+" of 5.";pin=""}},
    modifier=Modifier.fillMaxWidth().pressScale(),
    colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
    shape=RoundedCornerShape(20.dp)){
