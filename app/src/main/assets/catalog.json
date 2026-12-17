@@ -402,7 +402,7 @@
  "storeVersionCode": 18,
  "storeVersionName": "2.5.1",
  "storeDownloadUrl": "https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk",
- "storeSizeBytes": 11828247,
- "storeSha256": "1ca65f32c1654edb8fbb52f385553b13541e5f72d3fbb04793db56adbe64c23a",
+ "storeSizeBytes": 11791475,
+ "storeSha256": "5941c8ff2ad0d12cd3924f1965f27dfc789b10f2630cc605cf8eb9dacb287eaa",
  "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
 }
