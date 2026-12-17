@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_description">Shows how many R2 Store app updates are available. Tap to open Updates.</string>
+    <string name="widget_search_description">Search apps in R2 Store. Tap to open search.</string>
     <string name="widget_quick_description">Shows the next free app to install or update. Tap to open its install page in R2 Store.</string>
     <string name="shortcut_updates">Updates</string>
     <string name="shortcut_updates_long">Check for app updates</string>
