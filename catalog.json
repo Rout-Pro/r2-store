@@ -1,13 +1,13 @@
 {
- "version": 13,
+ "version": 14,
  "backend": {
   "enabled": false,
   "baseUrl": "",
   "note": "Reviews/downloads backend NOT CONFIGURED until the owner sets up Supabase in the app (Profile > Supabase backend setup: step-by-step guide, tables/RLS SQL, project URL + publishable anon key entered in app only). No credentials belong in this file, the repo or chat. Never paste a service_role key in the app."
  },
  "announcement": {
-  "title": "R2 Store 2.2 is here",
-  "body": "Update calendar with expected dates, download priority reorder, search widget, icon badge for updates, offline catalog date, support link, privacy and terms pages, uninstall shortcut and clear cache are now in R2 Store.",
+  "title": "R2 Store 2.3 is here",
+  "body": "Cleaner Play-Store-style app pages: full-width Install, Uninstall and Open after installing, heart-only wishlist, safety and permissions on their own page, What's new moved up, small two-row related apps, professional grouped Profile, and scroll/keyboard fixes.",
   "appId": "iris"
  },
  "apps": [
@@ -399,10 +399,10 @@
    "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
   }
  ],
- "storeVersionCode": 13,
- "storeVersionName": "2.2.0",
+ "storeVersionCode": 14,
+ "storeVersionName": "2.3.0",
  "storeDownloadUrl": "https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk",
- "storeSizeBytes": 11722127,
- "storeSha256": "27bdaa590eae96cb9e678436ecedb5137792478738f77e2bff0a389fa556b115",
+ "storeSizeBytes": 11738511,
+ "storeSha256": "c7557a96f2f0437a53440c745ce2704a610aa215dbc77858a21f016ab2a368ce",
  "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
 }
