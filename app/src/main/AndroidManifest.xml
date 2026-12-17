@@ -32,6 +32,11 @@
    <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
    <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quick_info"/>
   </receiver>
+  <receiver android:name=".SearchWidget" android:exported="false"
+   android:label="R2 Store search">
+   <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+   <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_search_info"/>
+  </receiver>
   <provider android:name="androidx.core.content.FileProvider" android:authorities="com.gyan.r2store.files" android:exported="false" android:grantUriPermissions="true">
    <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/>
   </provider>
