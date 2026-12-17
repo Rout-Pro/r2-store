@@ -42,7 +42,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 // Original R2 splash, inspired only by the general idea Gyan showed:
-// a small blue-green pill rises from the bottom, morphs and expands to
+// a small red pill rises from the bottom, morphs and expands to
 // fill the screen, then the R2 bag logo + "R2 Store / Apps by Gyan"
 // appear in the centre and home loads. Short (~1.4s), tap to skip,
 // no branding or artwork copied from the reference app.
@@ -79,7 +79,7 @@ fun SplashGate(content: @Composable () -> Unit) {
    .width(pillW).height(pillH)
    .clip(RoundedCornerShape(corner))
    .background(Brush.linearGradient(listOf(
-    Color(0xFF0A2A5E), Color(0xFF04121F), Color(0xFF06382B)))))
+    Color(0xFFFF2A2A), Color(0xFF5E0000), Color(0xFF000000)))))
   if (logo.value > 0f) {
    Column(Modifier.align(Alignment.Center)
     .alpha(logo.value)
@@ -90,7 +90,7 @@ fun SplashGate(content: @Composable () -> Unit) {
     Text("R2 Store", color = Color.White, fontSize = 34.sp,
      fontWeight = FontWeight.Bold)
     Spacer(Modifier.height(4.dp))
-    Text("Apps by Gyan", color = Color(0xFFBFE3FF), fontSize = 15.sp,
+    Text("Apps by Gyan", color = Color(0xFFFF9D9D), fontSize = 15.sp,
      fontWeight = FontWeight.Medium)
    }
   }
@@ -104,32 +104,22 @@ fun R2BagLogo(sizeDp: Int) {
   Canvas(Modifier.fillMaxSize()) {
    val u = size.minDimension / 108f
    // handle
-   drawArc(color = Color.White,
+   drawArc(color = Color(0xFFFF2A2A),
     startAngle = 180f, sweepAngle = 180f, useCenter = false,
     topLeft = Offset(43f * u, 29f * u),
     size = Size(22f * u, 22f * u),
     style = Stroke(width = 5f * u, cap = StrokeCap.Round))
-   drawLine(Color.White, Offset(43f * u, 40f * u),
+   drawLine(Color(0xFFFF2A2A), Offset(43f * u, 40f * u),
     Offset(43f * u, 47f * u), strokeWidth = 5f * u, cap = StrokeCap.Round)
-   drawLine(Color.White, Offset(65f * u, 40f * u),
+   drawLine(Color(0xFFFF2A2A), Offset(65f * u, 40f * u),
     Offset(65f * u, 47f * u), strokeWidth = 5f * u, cap = StrokeCap.Round)
-   // bag halves
-   drawRoundRect(color = Color(0xFF0A84FF),
+   // bag: one flat red shape, black R2
+   drawRoundRect(color = Color(0xFFFF2A2A),
     topLeft = Offset(32f * u, 44f * u),
     size = Size(44f * u, 40f * u),
     cornerRadius = CornerRadius(10f * u, 10f * u))
-   drawRect(color = Color(0xFF12B981),
-    topLeft = Offset(54f * u, 44f * u),
-    size = Size(12f * u, 40f * u))
-   drawRoundRect(color = Color(0xFF12B981),
-    topLeft = Offset(54f * u, 44f * u),
-    size = Size(22f * u, 40f * u),
-    cornerRadius = CornerRadius(10f * u, 10f * u))
-   drawRect(color = Color(0xFF12B981),
-    topLeft = Offset(54f * u, 44f * u),
-    size = Size(12f * u, 40f * u))
   }
-  Text("R2", color = Color.White, fontWeight = FontWeight.Bold,
+  Text("R2", color = Color.Black, fontWeight = FontWeight.Bold,
    fontSize = (sizeDp * 0.30f).sp,
    modifier = Modifier.align(Alignment.Center)
     .offset(y = (sizeDp * 0.10f).dp))
