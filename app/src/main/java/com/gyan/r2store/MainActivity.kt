@@ -96,8 +96,8 @@ import java.util.zip.ZipInputStream
 
 const val CATALOG_URL="https://raw.githubusercontent.com/Rout-Pro/r2-store/main/catalog.json"
 const val STORE_LINK="https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk"
-const val STORE_VC=7
-const val STORE_VN="1.6.0"
+const val STORE_VC=8
+const val STORE_VN="1.7.0"
 
 data class Hist(val version:String,val date:String,val notes:String)
 data class StoreApp(val id:String,val name:String,val dev:String,val cat:String,val sub:String,
@@ -105,7 +105,9 @@ data class StoreApp(val id:String,val name:String,val dev:String,val cat:String,
  val sizeBytes:Long,val url:String,val archive:String,val sha:String?,val featured:Boolean,
  val banner:String,val shots:List<String>,val rating:Double?,val downloads:Long,val history:List<Hist>,
  val devVerified:Boolean=false,val videoUrl:String="",val shotsNote:String="",
- val permissions:List<String> = emptyList())
+ val permissions:List<String> = emptyList(),
+ val betaVersionName:String="",val betaVersionCode:Int=0,val betaUrl:String="",
+ val betaSizeBytes:Long=0,val betaSha:String?=null,val betaNotes:String="")
 
 sealed interface Dl { object Idle:Dl; data class Queued(val pos:Int):Dl
  data class Running(val pct:Int,val paused:Boolean=false,val speedBps:Long=0,val etaSec:Long=-1,
@@ -127,6 +129,9 @@ val ACCENTS=listOf("Blue" to Color(0xFF0A84FF),"Purple" to Color(0xFFBF5AF2),
 val Green=Color(0xFF30D158)
 val Glass:Color get()=if(highContrastState.value)Color(0xF20A0A0E) else Color(0xE61A1A20)
 val profileNameState=mutableStateOf("Gyan")
+val batterySaverState=mutableStateOf(false)
+val betaChannelState=mutableStateOf(false)
+val iconPackState=mutableStateOf("Glass")
 val favDevState=mutableStateOf(false)
 val profileColorState=mutableStateOf("Blue")
 fun profileColor():Color=ACCENTS.firstOrNull{it.first==profileColorState.value}?.second?:Accent
@@ -242,6 +247,7 @@ fun parseCatalog(json:String):List<StoreApp>{
   val hist=mutableListOf<Hist>(); val ha=o.optJSONArray("history")
   if(ha!=null)for(j in 0 until ha.length()){val h=ha.getJSONObject(j)
    hist+=Hist(h.optString("version"),h.optString("date"),h.optString("notes"))}
+  val beta=if(o.isNull("beta"))null else o.optJSONObject("beta")
   val perms=mutableListOf<String>(); val pa=o.optJSONArray("permissions")
   if(pa!=null)for(j in 0 until pa.length())perms+=pa.optString(j)
   out+=StoreApp(o.getString("id"),o.getString("name"),o.optString("dev","Gyan"),o.getString("cat"),
@@ -251,7 +257,10 @@ fun parseCatalog(json:String):List<StoreApp>{
    o.optString("bannerUrl"),shots,
    if(o.isNull("rating"))null else o.optDouble("rating").takeIf{it>0},
    o.optLong("downloads",0),hist,o.optBoolean("devVerified",false),
-   if(o.isNull("videoUrl"))"" else o.optString("videoUrl"),o.optString("shotsNote"),perms)}
+   if(o.isNull("videoUrl"))"" else o.optString("videoUrl"),o.optString("shotsNote"),perms,
+   beta?.optString("versionName")?:"",beta?.optInt("versionCode",0)?:0,
+   beta?.optString("downloadUrl")?:"",beta?.optLong("sizeBytes",0)?:0,
+   beta?.optString("sha256")?.ifBlank{null},beta?.optString("notes")?:"")}
  return out}
 
 fun iconFor(a:StoreApp):ImageVector=when(a.id){
@@ -461,6 +470,9 @@ class MainActivity:ComponentActivity(){
   CrashLog.install(this)
   val bootPrefs=getSharedPreferences("r2store",Context.MODE_PRIVATE)
   largeTextState.value=bootPrefs.getBoolean("largeText",false)
+  batterySaverState.value=bootPrefs.getBoolean("batterySaver",false)
+  betaChannelState.value=bootPrefs.getBoolean("betaChannel",false)
+  iconPackState.value=bootPrefs.getString("iconPack","Glass")!!
   highContrastState.value=bootPrefs.getBoolean("highContrast",false)
   val req=PeriodicWorkRequestBuilder<UpdateWorker>(12,TimeUnit.HOURS)
    .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build()
@@ -490,6 +502,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
     imgCache[url]=b;withContext(Dispatchers.Main){bmp=b}}
   }catch(e:Exception){}}}
  if(bmp!=null)Image(bmp!!.asImageBitmap(),null,modifier,contentScale=contentScale)
+ else if(batterySaverState.value){Box(modifier.background(Card2))}
  else{val t=rememberInfiniteTransition(label="sh")
   val x by t.animateFloat(0f,1f,infiniteRepeatable(tween(1100),RepeatMode.Reverse),label="shx")
   Box(modifier.background(Brush.linearGradient(
@@ -498,13 +511,16 @@ val imgCache=mutableMapOf<String,Bitmap>()
 @Composable fun Modifier.pressScale():Modifier{
  val src=remember{MutableInteractionSource()}
  val pressed by src.collectIsPressedAsState()
- val s by animateFloatAsState(if(pressed)0.96f else 1f,tween(120),label="press")
+ val s by animateFloatAsState(
+  if(pressed&&!batterySaverState.value)0.96f else 1f,tween(120),label="press")
  return this.scale(s)}
 
 @Composable fun EnterAnim(index:Int,content:@Composable ()->Unit){
  var shown by remember{mutableStateOf(false)}
- LaunchedEffect(Unit){delay((index.coerceAtMost(10)*55).toLong());shown=true}
- val a by animateFloatAsState(if(shown)1f else 0f,tween(380),label="enter")
+ LaunchedEffect(Unit){if(!batterySaverState.value)
+  delay((index.coerceAtMost(10)*55).toLong());shown=true}
+ val a by animateFloatAsState(if(shown)1f else 0f,
+  tween(if(batterySaverState.value)1 else 380),label="enter")
  Box(Modifier.alpha(a).offset(y=((1f-a)*18).dp)){content()}}
 
 @Composable fun StoreRoot(startTab:Int=0){
@@ -820,8 +836,9 @@ val imgCache=mutableMapOf<String,Bitmap>()
  Box(Modifier.fillMaxSize().background(Bg)){
   if(!storeUnlocked){StoreLockScreen{storeUnlocked=true}}
   else AnimatedContent(targetState=detail?.id?:collection?.let{"col:"+it}?:("tab"+tab),
-   transitionSpec={slideInHorizontally(tween(320)){it/6}+fadeIn(tween(320)) togetherWith
-    slideOutHorizontally(tween(320)){-it/6}+fadeOut(tween(220))},label="screen"){key->
+   transitionSpec={val ms=if(batterySaverState.value)60 else 320
+    slideInHorizontally(tween(ms)){it/6}+fadeIn(tween(ms)) togetherWith
+    slideOutHorizontally(tween(ms)){-it/6}+fadeOut(tween(ms))},label="screen"){key->
    Box(Modifier.fillMaxSize()){
    if(collection!=null&&detail==null&&!showCompare&&!showPublish){
     CollectionScreen(collection!!,apps,{collection=null},{detail=it},
@@ -835,7 +852,12 @@ val imgCache=mutableMapOf<String,Bitmap>()
     DetailScreen(d,installedVc(d.pkg),downloads[d.id]?:Dl.Idle,{detail=null},{act(d)},{shareApp(d)},
      d.id in wishlist,{toggleWish(d)},localCounts[d.id]?:0,
      {qrTitle="Get "+d.name+" on R2 Store";qrText=STORE_LINK+"#app="+d.id},
-     related,{detail=it},{installedVc(it.pkg)},downloads,{act(it)},wishlist,{toggleWish(it)},localCounts)
+     related,{detail=it},{installedVc(it.pkg)},downloads,{act(it)},wishlist,{toggleWish(it)},localCounts,
+     {betaApp->enqueueDownload(betaApp.copy(
+       versionName=betaApp.betaVersionName.ifBlank{betaApp.versionName},
+       versionCode=if(betaApp.betaVersionCode>0)betaApp.betaVersionCode else betaApp.versionCode,
+       sizeBytes=if(betaApp.betaSizeBytes>0)betaApp.betaSizeBytes else betaApp.sizeBytes,
+       url=betaApp.betaUrl,sha=betaApp.betaSha))})
    }else{
     when(tab){
      0->HomeScreen(apps,cat,{cat=it},{detail=it},{installedVc(it.pkg)},downloads,{act(it)},{tab=1},
@@ -1010,9 +1032,21 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
  Segmented(listOf("All","AI","Tools","Entertainment","Create"),cat,onCat)
 
 @Composable fun AppIcon(a:StoreApp,size:Int=56){
- Box(Modifier.size(size.dp).clip(RoundedCornerShape((size/4).dp))
-  .background(Brush.linearGradient(colorsFor(a))),contentAlignment=Alignment.Center){
-  Icon(iconFor(a),a.name,tint=Color.White,modifier=Modifier.size((size/2).dp))}}
+ val pack=iconPackState.value
+ val shape=when(pack){"Mono"->CircleShape;"Outline"->RoundedCornerShape((size/3).dp)
+  else->RoundedCornerShape((size/4).dp)}
+ val bg=when(pack){
+  "Mono"->Brush.linearGradient(listOf(Color(0xFF2C2C34),Color(0xFF17171D)))
+  "Accent"->Brush.linearGradient(listOf(Accent,Accent.copy(alpha=0.55f)))
+  "Outline"->Brush.linearGradient(listOf(Card,Card))
+  else->Brush.linearGradient(colorsFor(a))}
+ Box(Modifier.size(size.dp).clip(shape).background(bg)
+  .then(if(pack=="Outline")Modifier.border(1.5.dp,Accent,shape) else Modifier),
+  contentAlignment=Alignment.Center){
+  Icon(iconFor(a),a.name,
+   tint=when(pack){"Mono"->Ink;"Accent"->Color.Black;"Outline"->Accent
+    else->Color.White},
+   modifier=Modifier.size((size/2).dp))}}
 
 @Composable fun ActionButton(a:StoreApp,installed:Int,dl:Dl,onAction:()->Unit){
  val label=when(dl){is Dl.Queued->"Queued #${dl.pos}"
@@ -1143,6 +1177,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
      Spacer(Modifier.width(10.dp))
      OutlinedButton(onClick={onOpen(featured)},shape=RoundedCornerShape(20.dp)){Text("Details",color=Ink)}}}}}}}
   if(apps.isNotEmpty())item{BundleCard(apps,installed,onInstallAll)}
+  if(apps.isNotEmpty())item{AppNewsCard(apps,onOpen)}
   if(apps.isNotEmpty())item{
    Text("Collections",color=Ink,fontSize=20.sp,fontWeight=FontWeight.Bold,
     modifier=Modifier.padding(20.dp,16.dp,20.dp,2.dp))
@@ -1595,6 +1630,14 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     colors=ButtonDefaults.buttonColors(containerColor=Accent,contentColor=Color.Black),
     shape=RoundedCornerShape(20.dp)){
     Text("Open publish panel",fontWeight=FontWeight.SemiBold)}}}
+  item{AppRequestCard()}
+  item{BetaChannelCard(apps)}
+  item{SpeedTestCard()}
+  item{BatterySaverCard()}
+  item{IconPackCard(apps)}
+  item{StatisticsCard(apps,wishlistCount)}
+  item{MultiDeviceCard(apps,onQueueApps)}
+  item{HelpCard()}
   item{Text("R2 Store v"+STORE_VN,color=Dim,fontSize=12.sp,
     modifier=Modifier.padding(horizontal=20.dp,vertical=6.dp))}}}
 
@@ -1603,7 +1646,8 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  related:List<StoreApp> = emptyList(),onOpenRelated:(StoreApp)->Unit={},
  installedOf:(StoreApp)->Int={-1},downloadsMap:Map<String,Dl> = emptyMap(),
  onActionApp:(StoreApp)->Unit={},wishlistSet:Set<String> = emptySet(),
- onWishApp:(StoreApp)->Unit={},localCountsMap:Map<String,Int> = emptyMap()){
+ onWishApp:(StoreApp)->Unit={},localCountsMap:Map<String,Int> = emptyMap(),
+ onBetaAction:(StoreApp)->Unit={}){
  val ctx=LocalContext.current
  val prefs=remember{ctx.getSharedPreferences("r2store",Context.MODE_PRIVATE)}
  var myRating by remember(a.id){mutableStateOf(prefs.getInt("rating_"+a.id,0))}
@@ -1691,6 +1735,23 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
      shape=RoundedCornerShape(20.dp)){
      Icon(Icons.Filled.Image,"Share card image",tint=Ink,modifier=Modifier.size(18.dp))
      Text("  Share card image",color=Ink)}
+    Spacer(Modifier.height(10.dp))
+    OutlinedButton(onClick={val cols=colorsFor(a)
+       shareCardImage(ctx,a.name,"A gift for you  •  "+a.sub+"  •  by "+a.dev,
+        a.versionName,fmtSize(a.sizeBytes),STORE_LINK+"#app="+a.id,
+        a.name.trim().firstOrNull()?.uppercase()?:"R",
+        listOf(android.graphics.Color.argb(255,
+          (cols[0].red*255).toInt(),(cols[0].green*255).toInt(),(cols[0].blue*255).toInt()),
+         android.graphics.Color.argb(255,
+          (cols[1].red*255).toInt(),(cols[1].green*255).toInt(),(cols[1].blue*255).toInt())))},
+     shape=RoundedCornerShape(20.dp)){
+     Icon(Icons.Filled.CardGiftcard,"Gift this app",tint=Color(0xFFFF375F),
+      modifier=Modifier.size(18.dp))
+     Text("  Gift this app",color=Ink)}
+    Text("Gift sends a card image with the R2 Store link. Your friend installs "+
+     "R2 Store first, then installs "+a.name+" inside it. The app itself is free; "+
+     "there is no payment or gift server.",
+     color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=8.dp))
     Spacer(Modifier.height(16.dp))
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Card).padding(16.dp)){
      Row(verticalAlignment=Alignment.CenterVertically){
@@ -1725,6 +1786,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     horizontalArrangement=Arrangement.spacedBy(12.dp)){
     items(a.shots){s->RemoteImage(s,Modifier.width(150.dp).height(280.dp)
      .clip(RoundedCornerShape(20.dp)).pressScale().clickable{fullShot=s})}}}
+  item{BetaDetailCard(a,installed,dl){onBetaAction(a)}}
   item{Column(Modifier.padding(horizontal=20.dp)){
     Text("Video preview",color=Ink,fontSize=18.sp,fontWeight=FontWeight.Bold,
      modifier=Modifier.padding(top=22.dp,bottom=8.dp))
