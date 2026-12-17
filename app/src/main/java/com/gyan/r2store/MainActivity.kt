@@ -68,6 +68,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -97,8 +100,8 @@ import java.util.zip.ZipInputStream
 
 const val CATALOG_URL="https://raw.githubusercontent.com/Rout-Pro/r2-store/main/catalog.json"
 const val STORE_LINK="https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk"
-const val STORE_VC=14
-const val STORE_VN="2.3.0"
+const val STORE_VC=15
+const val STORE_VN="2.3.1"
 
 data class Hist(val version:String,val date:String,val notes:String)
 data class StoreApp(val id:String,val name:String,val dev:String,val cat:String,val sub:String,
@@ -1219,32 +1222,45 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
      AnimatedVisibility(sel){Text("  $label",color=OnInk,fontWeight=FontWeight.SemiBold,fontSize=14.sp)}
     }}}}}
 
+// Fixed (sticky) top bar: stays pinned while the list scrolls under it.
+// Opaque background + hairline divider so scrolled content never shows
+// through or doubles up behind the header/search bar.
+@Composable fun FixedTopBar(search:(@Composable ()->Unit)?=null){
+ Column(Modifier.fillMaxWidth().background(Bg)){
+  Header()
+  if(search!=null)search()
+  Spacer(Modifier.height(4.dp))
+  Box(Modifier.fillMaxWidth().height(1.dp).background(Line))}}
+
 @Composable fun Header(){
- Row(Modifier.fillMaxWidth().padding(20.dp,18.dp,20.dp,6.dp),verticalAlignment=Alignment.CenterVertically){
-  Box(Modifier.size(44.dp).clip(RoundedCornerShape(13.dp)).background(Card2)
-   .border(1.dp,Line,RoundedCornerShape(13.dp)),contentAlignment=Alignment.Center){
-   Text("R2",fontWeight=FontWeight.Bold,fontSize=17.sp,color=Ink)}
-  Spacer(Modifier.width(12.dp))
-  Column{Text("R2 Store",fontSize=22.sp,fontWeight=FontWeight.Bold,color=Ink)
-   Text("Apps by Gyan",color=Dim,fontSize=13.sp)}
+ Row(Modifier.fillMaxWidth().padding(20.dp,14.dp,20.dp,4.dp),verticalAlignment=Alignment.CenterVertically){
+  Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Card2)
+   .border(1.dp,Line,RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){
+   Text("R2",fontWeight=FontWeight.Bold,fontSize=15.sp,color=Ink)}
+  Spacer(Modifier.width(11.dp))
+  Column{Text("R2 Store",fontSize=20.sp,fontWeight=FontWeight.Bold,color=Ink)
+   Text("Apps by Gyan",color=Dim,fontSize=12.sp)}
   Spacer(Modifier.weight(1f))
-  Box(Modifier.size(40.dp).clip(CircleShape)
+  Box(Modifier.size(36.dp).clip(CircleShape)
    .background(Brush.linearGradient(listOf(profileColor(),Color(0xFFBF5AF2)))),
    contentAlignment=Alignment.Center){
    Text(profileInitial(),color=Color.White,fontWeight=FontWeight.SemiBold)}}}
 
 @Composable fun SearchPill(query:String,onQuery:(String)->Unit,enabled:Boolean=true,onClick:()->Unit={},onMic:(()->Unit)?=null){
- Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=10.dp).clip(RoundedCornerShape(26.dp))
-  .background(Card).border(1.dp,Line,RoundedCornerShape(26.dp))
-  .clickable(enabled=!enabled){onClick()}.padding(horizontal=16.dp),verticalAlignment=Alignment.CenterVertically){
-  Icon(Icons.Filled.Search,"Search",tint=Dim,modifier=Modifier.size(20.dp))
-  if(enabled)TextField(value=query,onValueChange=onQuery,placeholder={Text("Search apps",color=Dim)},
-   colors=TextFieldDefaults.colors(focusedContainerColor=Color.Transparent,unfocusedContainerColor=Color.Transparent,
-    focusedIndicatorColor=Color.Transparent,unfocusedIndicatorColor=Color.Transparent,
-    focusedTextColor=Ink,unfocusedTextColor=Ink),singleLine=true,modifier=Modifier.weight(1f))
-  else Text("  Search apps",color=Dim,modifier=Modifier.padding(vertical=16.dp))
-  if(onMic!=null)IconButton(onClick=onMic){
-   Icon(Icons.Filled.Mic,"Voice search",tint=Accent,modifier=Modifier.size(22.dp))}}}
+ Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=6.dp).height(44.dp)
+  .clip(RoundedCornerShape(22.dp))
+  .background(Card).border(1.dp,Line,RoundedCornerShape(22.dp))
+  .clickable(enabled=!enabled){onClick()}.padding(horizontal=14.dp),verticalAlignment=Alignment.CenterVertically){
+  Icon(Icons.Filled.Search,"Search",tint=Dim,modifier=Modifier.size(18.dp))
+  Spacer(Modifier.width(8.dp))
+  if(enabled)Box(Modifier.weight(1f),contentAlignment=Alignment.CenterStart){
+   if(query.isEmpty())Text("Search apps",color=Dim,fontSize=14.sp)
+   BasicTextField(value=query,onValueChange=onQuery,singleLine=true,
+    textStyle=TextStyle(color=Ink,fontSize=14.sp),
+    cursorBrush=SolidColor(Accent),modifier=Modifier.fillMaxWidth())}
+  else Text("Search apps",color=Dim,fontSize=14.sp,modifier=Modifier.weight(1f))
+  if(onMic!=null)IconButton(onClick=onMic,modifier=Modifier.size(36.dp)){
+   Icon(Icons.Filled.Mic,"Voice search",tint=Accent,modifier=Modifier.size(20.dp))}}}
 
 @Composable fun Segmented(options:List<String>,sel:String,onSel:(String)->Unit){
  Row(Modifier.padding(horizontal=20.dp,vertical=8.dp).clip(RoundedCornerShape(24.dp)).background(Glass)
@@ -1364,6 +1380,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    Text(if(pending.isEmpty())"All installed" else "Install all ("+pending.size+")",
     fontWeight=FontWeight.SemiBold,fontSize=13.sp)}}}
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable fun HomeScreen(apps:List<StoreApp>,cat:String,onCat:(String)->Unit,onOpen:(StoreApp)->Unit,
  installed:(StoreApp)->Int,downloads:Map<String,Dl>,onAction:(StoreApp)->Unit,onSearch:()->Unit,
  offline:Boolean=false,fromCache:Boolean=false,wishlist:Set<String> = emptySet(),
@@ -1380,9 +1397,9 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
   else featuredPool[(dayOfYear-1)%featuredPool.size]
  val list=apps.filter{cat=="All"||it.cat==cat}
  LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=110.dp)){
-  item{Header();OfflineBanner(offline,fromCache)
+  stickyHeader{FixedTopBar{SearchPill("",{},enabled=false,onClick=onSearch)}}
+  item{Spacer(Modifier.height(6.dp));OfflineBanner(offline,fromCache)
    if(storeUpdate)StoreUpdateBanner(storeVn,selfDl,onSelfUpdate)
-   SearchPill("",{},enabled=false,onClick=onSearch)
    AnnouncementBanner(apps,onOpen)}
   if(apps.isNotEmpty())item{AppOfDaySection(apps,installed,downloads,
    onOpen,onAction,localCounts)}
@@ -1491,6 +1508,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
   Text(text,color=if(selected)OnInk else Ink,fontSize=13.sp,
    fontWeight=if(selected)FontWeight.SemiBold else FontWeight.Normal)}}
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable fun SearchScreen(apps:List<StoreApp>,query:String,onQuery:(String)->Unit,onOpen:(StoreApp)->Unit,
  recents:List<String>,onPick:(String)->Unit,onClearRecents:()->Unit,
  installed:(StoreApp)->Int,downloads:Map<String,Dl>,onAction:(StoreApp)->Unit,
@@ -1534,7 +1552,8 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    apps.flatMap{it.tags}.distinct())
    .filter{it.contains(query,true)&&!it.equals(query,true)}.distinct().take(6)
  LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=110.dp)){
-  item{Header();OfflineBanner(offline,false);SearchPill(query,{onQuery(it.take(80))},onMic={startVoiceSearch()})
+  stickyHeader{FixedTopBar{SearchPill(query,{onQuery(it.take(80))},onMic={startVoiceSearch()})}}
+  item{Spacer(Modifier.height(6.dp));OfflineBanner(offline,false)
    Text("Filters",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=14.sp,
     modifier=Modifier.padding(20.dp,4.dp,20.dp,0.dp))
    LazyRow(contentPadding=PaddingValues(horizontal=20.dp,vertical=5.dp),
@@ -1580,6 +1599,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    else "No app found for \"$query\" with these filters.",
    color=Dim,modifier=Modifier.padding(20.dp))}}}
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable fun AppsScreen(apps:List<StoreApp>,cat:String,onCat:(String)->Unit,onOpen:(StoreApp)->Unit,
  installed:(StoreApp)->Int,downloads:Map<String,Dl>,onAction:(StoreApp)->Unit,ctx:Context,
  offline:Boolean=false,wishlist:Set<String> = emptySet(),onWish:(StoreApp)->Unit={},
@@ -1593,7 +1613,8 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
  val list=when(mode){"My Apps"->mine;"Wishlist"->wished
   else->apps.filter{cat=="All"||it.cat==cat}}
  LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=110.dp)){
-  item{Header();OfflineBanner(offline,false)
+  stickyHeader{FixedTopBar()}
+  item{Spacer(Modifier.height(6.dp));OfflineBanner(offline,false)
    Row(Modifier.padding(horizontal=20.dp,vertical=4.dp)){
     OutlinedButton(onClick=onCompare,shape=RoundedCornerShape(20.dp)){
      Icon(Icons.Filled.Compare,"Compare apps",tint=Ink,modifier=Modifier.size(18.dp))
@@ -1708,6 +1729,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
      if(playing)"Pause" else "Play",modifier=Modifier.size(18.dp))
     Text(if(playing)"  Pause" else "  Play preview",fontWeight=FontWeight.SemiBold)}}}}
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable fun UpdatesScreen(updates:List<StoreApp>,onOpen:(StoreApp)->Unit,
  onUpdate:(StoreApp)->Unit,downloads:Map<String,Dl>,
  checking:Boolean,lastChecked:Long,offline:Boolean=false,
@@ -1720,7 +1742,8 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  allApps:List<StoreApp> = emptyList(),onMoveQueued:(StoreApp,Int)->Unit={_,_->},
  onMoveQueuedTop:(StoreApp)->Unit={},onCheck:()->Unit){
  LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=110.dp)){
-  item{Header();OfflineBanner(offline,false)
+  stickyHeader{FixedTopBar()}
+  item{Spacer(Modifier.height(6.dp));OfflineBanner(offline,false)
    if(storeUpdate)StoreUpdateBanner(storeVn,selfDl,onSelfUpdate)
    Text("Updates",color=Ink,fontSize=20.sp,fontWeight=FontWeight.Bold,
    modifier=Modifier.padding(20.dp,10.dp,20.dp,4.dp));CheckRow(checking,lastChecked,onCheck)
@@ -1806,6 +1829,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
    shape=RoundedCornerShape(18.dp)){
    Text("Save profile",fontWeight=FontWeight.SemiBold)}}}
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable fun ProfileScreen(total:Int,updates:Int,checking:Boolean,lastChecked:Long,
  onCheck:()->Unit,onShareStore:()->Unit,offline:Boolean=false,fromCache:Boolean=false,
  accentName:String="Blue",onAccent:(String)->Unit={},onPublish:()->Unit={},
@@ -1825,7 +1849,8 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  onReplayTour:()->Unit={},onResetSettings:()->Unit={}){
  var openSection by remember{mutableStateOf("")}
  LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=110.dp)){
-  item{Header();OfflineBanner(offline,fromCache)
+  stickyHeader{FixedTopBar()}
+  item{Spacer(Modifier.height(6.dp));OfflineBanner(offline,fromCache)
   Column(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(24.dp)).background(Card).border(1.dp,Line,RoundedCornerShape(24.dp)).padding(18.dp)){
    Box(Modifier.size(64.dp).clip(CircleShape)
     .background(Brush.linearGradient(listOf(profileColor(),Color(0xFFBF5AF2)))),
