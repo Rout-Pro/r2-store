@@ -63,13 +63,13 @@ import java.util.Locale
     .padding(horizontal=16.dp,vertical=14.dp),
     verticalAlignment=Alignment.CenterVertically){
     Box(Modifier.clip(RoundedCornerShape(14.dp)).background(Glass)
-     .border(1.dp,Color(0x33FFFFFF),RoundedCornerShape(14.dp))
+     .border(1.dp,LineStrong,RoundedCornerShape(14.dp))
      .padding(horizontal=12.dp,vertical=6.dp)){
      Text("${pager.currentPage+1} / ${images.size}",color=Ink,
       fontSize=13.sp,fontWeight=FontWeight.SemiBold)}
     Spacer(Modifier.weight(1f))
     IconButton(onClick=onClose,modifier=Modifier.clip(CircleShape)
-     .background(Glass).border(1.dp,Color(0x33FFFFFF),CircleShape)){
+     .background(Glass).border(1.dp,LineStrong,CircleShape)){
      Icon(Icons.Filled.Close,"Close viewer",tint=Ink)}}
    Row(Modifier.fillMaxWidth().align(Alignment.BottomCenter)
     .padding(horizontal=16.dp,vertical=18.dp),
@@ -78,7 +78,7 @@ import java.util.Locale
       pager.animateScrollToPage((pager.currentPage-1).coerceAtLeast(0))}},
      enabled=pager.currentPage>0,
      modifier=Modifier.clip(CircleShape).background(Glass)
-      .border(1.dp,Color(0x33FFFFFF),CircleShape)){
+      .border(1.dp,LineStrong,CircleShape)){
      Icon(Icons.Filled.ArrowBack,"Previous screenshot",tint=Ink)}
     Spacer(Modifier.weight(1f))
     Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
@@ -91,7 +91,7 @@ import java.util.Locale
       pager.animateScrollToPage((pager.currentPage+1).coerceAtMost(images.size-1))}},
      enabled=pager.currentPage<images.size-1,
      modifier=Modifier.clip(CircleShape).background(Glass)
-      .border(1.dp,Color(0x33FFFFFF),CircleShape)){
+      .border(1.dp,LineStrong,CircleShape)){
      Icon(Icons.Filled.ArrowForward,"Next screenshot",tint=Ink)}}
    Text("Swipe to see more screenshots",color=Dim,fontSize=11.sp,
     modifier=Modifier.align(Alignment.BottomCenter).padding(bottom=76.dp))}}}
@@ -150,7 +150,7 @@ private data class Rec18(val app:StoreApp,val score:Int,val reason:String)
  val byDay=entries.groupBy{dayFmt.format(Date(it.time))}
  Column(Modifier.padding(horizontal=20.dp,vertical=6.dp)
   .clip(RoundedCornerShape(24.dp)).background(Card)
-  .border(1.dp,Color(0x14FFFFFF),RoundedCornerShape(24.dp)).padding(20.dp)){
+  .border(1.dp,Line,RoundedCornerShape(24.dp)).padding(20.dp)){
   Row(verticalAlignment=Alignment.CenterVertically){
    Icon(Icons.Filled.CalendarMonth,"Download calendar",tint=Accent,
     modifier=Modifier.size(20.dp))
@@ -171,16 +171,16 @@ private data class Rec18(val app:StoreApp,val score:Int,val reason:String)
      val sel=selectedDay==key
      Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
       .background(if(sel)Ink else Card2)
-      .border(1.dp,if(has)Accent else Color(0x14FFFFFF),RoundedCornerShape(12.dp))
+      .border(1.dp,if(has)Accent else Line,RoundedCornerShape(12.dp))
       .clickable{if(has)selectedDay=if(sel)null else key}
       .padding(vertical=7.dp),horizontalAlignment=Alignment.CenterHorizontally){
       Text(SimpleDateFormat("EEE",Locale.ENGLISH).format(cal.time),
-       color=if(sel)Color.Black else Dim,fontSize=9.sp)
+       color=if(sel)OnInk else Dim,fontSize=9.sp)
       Text(cal.get(Calendar.DAY_OF_MONTH).toString(),
-       color=if(sel)Color.Black else Ink,fontSize=13.sp,
+       color=if(sel)OnInk else Ink,fontSize=13.sp,
        fontWeight=FontWeight.SemiBold)
       Box(Modifier.size(5.dp).clip(CircleShape)
-       .background(if(has)(if(sel)Color.Black else Green)
+       .background(if(has)(if(sel)OnInk else Green)
         else Color.Transparent))}}}
    Spacer(Modifier.height(6.dp))}
   if(selectedDay!=null){
@@ -233,7 +233,7 @@ private data class Rec18(val app:StoreApp,val score:Int,val reason:String)
  }catch(e:Exception){0L}}
  Column(Modifier.padding(horizontal=20.dp,vertical=6.dp)
   .clip(RoundedCornerShape(24.dp)).background(Card)
-  .border(1.dp,Color(0x14FFFFFF),RoundedCornerShape(24.dp)).padding(20.dp)){
+  .border(1.dp,Line,RoundedCornerShape(24.dp)).padding(20.dp)){
   Row(verticalAlignment=Alignment.CenterVertically){
    Icon(Icons.Filled.HealthAndSafety,"App health check",tint=Accent,
     modifier=Modifier.size(20.dp))
@@ -248,7 +248,7 @@ private data class Rec18(val app:StoreApp,val score:Int,val reason:String)
      Toast.makeText(ctx,"Health check complete",Toast.LENGTH_SHORT).show()},
     modifier=Modifier.pressScale(),
     colors=ButtonDefaults.buttonColors(containerColor=Ink,
-     contentColor=Color.Black),shape=RoundedCornerShape(18.dp)){
+     contentColor=OnInk),shape=RoundedCornerShape(18.dp)){
     Icon(Icons.Filled.Refresh,"Run check",modifier=Modifier.size(16.dp))
     Text("  Run check",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
    Spacer(Modifier.width(12.dp))
@@ -301,7 +301,7 @@ private data class Rec18(val app:StoreApp,val score:Int,val reason:String)
  val ctx=LocalContext.current
  Column(Modifier.padding(horizontal=20.dp,vertical=6.dp)
   .clip(RoundedCornerShape(24.dp)).background(Card)
-  .border(1.dp,Color(0x14FFFFFF),RoundedCornerShape(24.dp)).padding(20.dp)){
+  .border(1.dp,Line,RoundedCornerShape(24.dp)).padding(20.dp)){
   Row(verticalAlignment=Alignment.CenterVertically){
    Icon(Icons.Filled.Widgets,"Quick install widget",tint=Accent,
     modifier=Modifier.size(20.dp))
@@ -329,7 +329,7 @@ private data class Rec18(val app:StoreApp,val score:Int,val reason:String)
       "then choose R2 Store Quick install.",Toast.LENGTH_LONG).show()}},
    modifier=Modifier.pressScale(),
    colors=ButtonDefaults.buttonColors(containerColor=Ink,
-    contentColor=Color.Black),shape=RoundedCornerShape(18.dp)){
+    contentColor=OnInk),shape=RoundedCornerShape(18.dp)){
    Text("Add widget to home screen",fontWeight=FontWeight.SemiBold,
     fontSize=13.sp)}}}
 
@@ -342,7 +342,7 @@ private data class Rec18(val app:StoreApp,val score:Int,val reason:String)
  var draft by remember(a.id){mutableStateOf(saved)}
  Column(Modifier.padding(horizontal=20.dp).padding(top=22.dp)
   .fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Card)
-  .border(1.dp,Color(0x14FFFFFF),RoundedCornerShape(20.dp)).padding(16.dp)){
+  .border(1.dp,Line,RoundedCornerShape(20.dp)).padding(16.dp)){
   Row(verticalAlignment=Alignment.CenterVertically){
    Icon(Icons.Filled.StickyNote2,"My note",tint=Accent,
     modifier=Modifier.size(20.dp))
@@ -360,7 +360,7 @@ private data class Rec18(val app:StoreApp,val score:Int,val reason:String)
    minLines=2,maxLines=5,
    colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Ink,
     unfocusedTextColor=Ink,focusedBorderColor=Accent,
-    unfocusedBorderColor=Color(0x33FFFFFF)))
+    unfocusedBorderColor=LineStrong))
   Spacer(Modifier.height(10.dp))
   Row{
    Button(onClick={saved=draft.trim()
@@ -370,7 +370,7 @@ private data class Rec18(val app:StoreApp,val score:Int,val reason:String)
       else "Note saved on this device",Toast.LENGTH_SHORT).show()},
     modifier=Modifier.pressScale(),
     colors=ButtonDefaults.buttonColors(containerColor=Ink,
-     contentColor=Color.Black),shape=RoundedCornerShape(18.dp)){
+     contentColor=OnInk),shape=RoundedCornerShape(18.dp)){
     Text("Save note",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
    if(saved.isNotBlank()||draft.isNotBlank()){
     Spacer(Modifier.width(10.dp))
@@ -406,7 +406,7 @@ private data class Rec18(val app:StoreApp,val score:Int,val reason:String)
    Column(Modifier.padding(horizontal=20.dp)
     .clip(RoundedCornerShape(26.dp))
     .background(Brush.linearGradient(listOf(Color(0xFF0B1B24),Card)))
-    .border(1.dp,Color(0x22FFFFFF),RoundedCornerShape(26.dp)).padding(22.dp)){
+    .border(1.dp,Line,RoundedCornerShape(26.dp)).padding(22.dp)){
     Box(Modifier.size(72.dp).clip(CircleShape)
      .background(Brush.linearGradient(listOf(Accent,Color(0xFFBF5AF2)))),
      contentAlignment=Alignment.Center){
@@ -462,7 +462,7 @@ private data class Rec18(val app:StoreApp,val score:Int,val reason:String)
 @Composable fun DeveloperEntryCard(onOpenDeveloper:()->Unit){
  Column(Modifier.padding(horizontal=20.dp,vertical=6.dp)
   .clip(RoundedCornerShape(24.dp)).background(Card)
-  .border(1.dp,Color(0x14FFFFFF),RoundedCornerShape(24.dp)).padding(20.dp)){
+  .border(1.dp,Line,RoundedCornerShape(24.dp)).padding(20.dp)){
   Row(verticalAlignment=Alignment.CenterVertically){
    Box(Modifier.size(48.dp).clip(CircleShape)
     .background(Brush.linearGradient(listOf(Accent,Color(0xFFBF5AF2)))),
@@ -477,7 +477,7 @@ private data class Rec18(val app:StoreApp,val score:Int,val reason:String)
   Spacer(Modifier.height(12.dp))
   Button(onClick=onOpenDeveloper,modifier=Modifier.pressScale(),
    colors=ButtonDefaults.buttonColors(containerColor=Ink,
-    contentColor=Color.Black),shape=RoundedCornerShape(18.dp)){
+    contentColor=OnInk),shape=RoundedCornerShape(18.dp)){
    Text("Open developer page",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}}}
 
 // ---- 10. First-run tour (skippable, replayable from Profile) ----
@@ -511,11 +511,11 @@ private data class Rec18(val app:StoreApp,val score:Int,val reason:String)
   Box(Modifier.fillMaxSize().background(Color(0xCC000000))
    .padding(20.dp),contentAlignment=Alignment.Center){
    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))
-    .background(Glass).border(1.dp,Color(0x33FFFFFF),RoundedCornerShape(28.dp))
+    .background(Glass).border(1.dp,LineStrong,RoundedCornerShape(28.dp))
     .padding(24.dp)){
     Row(verticalAlignment=Alignment.CenterVertically){
      Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp))
-      .background(Card2).border(1.dp,Color(0x22FFFFFF),RoundedCornerShape(16.dp)),
+      .background(Card2).border(1.dp,Line,RoundedCornerShape(16.dp)),
       contentAlignment=Alignment.Center){
       Icon(icon,title,tint=Accent,modifier=Modifier.size(26.dp))}
      Spacer(Modifier.weight(1f))
@@ -540,6 +540,6 @@ private data class Rec18(val app:StoreApp,val score:Int,val reason:String)
      Button(onClick={if(step<steps.size-1)step++ else onDone()},
       modifier=Modifier.pressScale(),
       colors=ButtonDefaults.buttonColors(containerColor=Ink,
-       contentColor=Color.Black),shape=RoundedCornerShape(18.dp)){
+       contentColor=OnInk),shape=RoundedCornerShape(18.dp)){
       Text(if(step<steps.size-1)"Next" else "Start using R2 Store",
        fontWeight=FontWeight.SemiBold,fontSize=13.sp)}}}}}}
