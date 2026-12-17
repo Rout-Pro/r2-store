@@ -100,8 +100,8 @@ import java.util.zip.ZipInputStream
 
 const val CATALOG_URL="https://raw.githubusercontent.com/Rout-Pro/r2-store/main/catalog.json"
 const val STORE_LINK="https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk"
-const val STORE_VC=16
-const val STORE_VN="2.4.0"
+const val STORE_VC=17
+const val STORE_VN="2.5.0"
 
 data class Hist(val version:String,val date:String,val notes:String)
 data class StoreApp(val id:String,val name:String,val dev:String,val cat:String,val sub:String,
@@ -409,18 +409,29 @@ fun qrBitmap(text:String,size:Int=640):Bitmap{
 data class Safety(val fileName:String,val actualSize:Long,val expectedSize:Long,
  val shaActual:String,val shaExpected:String?,val shaOk:Boolean?,val sizeOk:Boolean,
  val pkg:String,val version:String,val signer:String,
- val permissions:List<String> = emptyList())
+ val permissions:List<String> = emptyList(),val versionCode:Int=0)
+// Automatic install gate. Version is compared by versionCode, not by the
+// display versionName: catalog names like Iris "v42" never equal the APK
+// versionName ("1.0.11400"), which used to fail every Iris install.
+// A missing catalog SHA (Agent X zip) does not block; a wrong SHA does.
+// For zip downloads the catalog size is the zip size, not the APK inside.
+fun safetyPassed(a:StoreApp,sf:Safety):Boolean{
+ val verOk=if(sf.versionCode>0&&a.versionCode>0)sf.versionCode==a.versionCode
+  else sf.version.removePrefix("v")==a.versionName.removePrefix("v")
+ return sf.sizeOk&&sf.shaOk!=false&&sf.pkg==a.pkg&&verOk}
 fun safetyCheck(ctx:Context,a:StoreApp,file:File):Safety{
  val md=MessageDigest.getInstance("SHA-256")
  file.inputStream().use{val b=ByteArray(64*1024);while(true){val n=it.read(b);if(n<0)break;md.update(b,0,n)}}
  val hex=md.digest().joinToString(""){"%02x".format(it)}
- var pkg="Unknown";var ver="Unknown";var signer="Not available"
+ var pkg="Unknown";var ver="Unknown";var signer="Not available";var vc=0
  var perms:List<String> = emptyList()
  try{val flags=(if(Build.VERSION.SDK_INT>=28)PackageManager.GET_SIGNING_CERTIFICATES
    else @Suppress("DEPRECATION")PackageManager.GET_SIGNATURES) or
    PackageManager.GET_PERMISSIONS
   val pi=ctx.packageManager.getPackageArchiveInfo(file.absolutePath,flags)
   if(pi!=null){pkg=pi.packageName?:"Unknown";ver=pi.versionName?:"Unknown"
+   vc=if(Build.VERSION.SDK_INT>=28)pi.longVersionCode.toInt()
+    else @Suppress("DEPRECATION")pi.versionCode
    perms=pi.requestedPermissions?.toList()?:emptyList()
    val certs=if(Build.VERSION.SDK_INT>=28)pi.signingInfo?.apkContentsSigners
     else @Suppress("DEPRECATION")pi.signatures
@@ -429,7 +440,8 @@ fun safetyCheck(ctx:Context,a:StoreApp,file:File):Safety{
     .joinToString(":"){"%02X".format(it)}}}
  catch(e:Exception){}
  return Safety(file.name,file.length(),a.sizeBytes,hex,a.sha,
-  if(a.sha==null)null else hex==a.sha,a.sizeBytes<=0||file.length()==a.sizeBytes,pkg,ver,signer,perms)}
+  if(a.sha==null)null else hex==a.sha,
+  a.archive=="zip"||a.sizeBytes<=0||file.length()==a.sizeBytes,pkg,ver,signer,perms,vc)}
 
 fun installedVcOf(ctx:Context,pkg:String):Int=try{
  val pi=ctx.packageManager.getPackageInfo(pkg,0)
@@ -531,6 +543,7 @@ class UpdateWorker(ctx:Context,params:WorkerParameters):CoroutineWorker(ctx,para
   }catch(e:Exception){Result.retry()}}}
 
 val navRequestState=mutableStateOf<Pair<Int,String>?>(null)
+val storeUpdateState=mutableStateOf(false)
 class MainActivity:ComponentActivity(){
  override fun onNewIntent(intent:Intent){super.onNewIntent(intent);setIntent(intent)
   val t=(intent.getIntExtra("tab",-1).takeIf{it>=0}
@@ -747,16 +760,53 @@ val imgCache=mutableMapOf<String,Bitmap>()
        fmtSize(part.length())+" of "+fmtSize(a.sizeBytes)+
        ". Tap Retry to resume where the server allows it.")}}}}
 
- fun install(file:File){
-  if(Build.VERSION.SDK_INT>=26&&!ctx.packageManager.canRequestPackageInstalls()){
-   Toast.makeText(ctx,"Allow R2 Store to install apps, then tap Install again",Toast.LENGTH_LONG).show()
-   ctx.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+ctx.packageName)))
-   return}
-  val uri=FileProvider.getUriForFile(ctx,"com.gyan.r2store.files",file)
-  ctx.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/vnd.android.package-archive")
-   .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))}
-
  var processQueue:()->Unit={}
+ var pendingInstall by remember{mutableStateOf<File?>(null)}
+ fun install(file:File){
+  if(!file.exists()){
+   Toast.makeText(ctx,"Downloaded file is missing. Tap Install to download again.",Toast.LENGTH_LONG).show();return}
+  if(Build.VERSION.SDK_INT>=26&&!ctx.packageManager.canRequestPackageInstalls()){
+   // Remember the file: when the user returns after allowing installs,
+   // the installer opens by itself, no second Install tap needed.
+   pendingInstall=file
+   Toast.makeText(ctx,"Allow R2 Store to install apps. The install will open by itself when you come back.",Toast.LENGTH_LONG).show()
+   try{ctx.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+ctx.packageName)))}
+   catch(e:Exception){Toast.makeText(ctx,"Open Settings, Apps, R2 Store, Install unknown apps, and allow it.",Toast.LENGTH_LONG).show()}
+   return}
+  try{
+   val uri=FileProvider.getUriForFile(ctx,"com.gyan.r2store.files",file)
+   ctx.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/vnd.android.package-archive")
+    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+  }catch(e:Exception){
+   Toast.makeText(ctx,"Android could not open the installer: "+(e.message?:"unknown error"),Toast.LENGTH_LONG).show()}}
+ // Resume after the unknown-apps permission screen: continue the install.
+ val lifecycleOwner=ctx as? androidx.activity.ComponentActivity
+ DisposableEffect(lifecycleOwner){
+  val obs=androidx.lifecycle.LifecycleEventObserver{_,event->
+   if(event==androidx.lifecycle.Lifecycle.Event.ON_RESUME){
+    val f=pendingInstall
+    if(f!=null&&(Build.VERSION.SDK_INT<26||ctx.packageManager.canRequestPackageInstalls())){
+     pendingInstall=null;install(f)}}}
+  lifecycleOwner?.lifecycle?.addObserver(obs)
+  onDispose{lifecycleOwner?.lifecycle?.removeObserver(obs)}}
+ // One tap on Install/Update is enough: download, automatic safety check
+ // in the background, then Android's installer opens by itself. The
+ // safety dialog only appears when the check really fails.
+ fun autoInstall(a:StoreApp,file:File){
+  Toast.makeText(ctx,a.name+" downloaded. Opening install…",Toast.LENGTH_SHORT).show()
+  scope.launch(Dispatchers.IO){
+   val sf=try{safetyCheck(ctx,a,file)}catch(e:Exception){null}
+   withContext(Dispatchers.Main){
+    if(sf!=null&&safetyPassed(a,sf)){
+     HistoryLog.add(ctx,"Install opened",a.name,
+      "versionCode "+installedVcOf(ctx,a.pkg),a.versionName)
+     if(pinEnabled)pinPromptFor=file else install(file)
+     processQueue()
+    }else{
+     // Real mismatch: show exactly what failed, install stays blocked
+     // unless the user explicitly overrides in the dialog.
+     safetyFor=a to file}}}}
+
  fun refreshQueuePositions(){queue.forEachIndexed{i,id->downloads[id]=Dl.Queued(i+1)}}
  fun cancelQueued(a:StoreApp){if(queue.remove(a.id)){queueRequests.remove(a.id);downloads[a.id]=Dl.Idle
    refreshQueuePositions()
@@ -774,6 +824,11 @@ val imgCache=mutableMapOf<String,Bitmap>()
   if(jobs[a.id]?.isActive==true)return
   activeDl=a.id;downloads[a.id]=Dl.Running(0)
   paused[a.id]=false
+  // Island / status-bar progress with Pause and Cancel (no popup).
+  DownloadBridge.onPause={paused[a.id]=true}
+  DownloadBridge.onResume={paused[a.id]=false}
+  DownloadBridge.onCancel={jobs[a.id]?.cancel()}
+  DownloadBridge.start(ctx,a.id,a.name)
   jobs[a.id]=scope.launch(Dispatchers.IO){
    val dir=File(ctx.filesDir,"downloads").apply{mkdirs()}
    val part=File(dir,a.id+".part")
@@ -826,7 +881,9 @@ val imgCache=mutableMapOf<String,Bitmap>()
       FileOutputStream(part,append).use{out->
        while(true){
         while(paused[a.id]==true){withContext(Dispatchers.Main){
-          downloads[a.id]=Dl.Running((done*100/total).toInt().coerceIn(0,100),true,0,-1,resumedFrom)};delay(300)
+          val pp=(done*100/total).toInt().coerceIn(0,100)
+          downloads[a.id]=Dl.Running(pp,true,0,-1,resumedFrom)
+          DownloadBridge.update(ctx,pp,true)};delay(300)
          lastT=System.currentTimeMillis();lastBytes=done}
         if(!isActive)throw CancellationException()
         val n=input.read(buf);if(n<0)break;out.write(buf,0,n);done+=n
@@ -842,7 +899,8 @@ val imgCache=mutableMapOf<String,Bitmap>()
         val nowUi=System.currentTimeMillis()
         if(nowUi-lastUiT>=250||pct>=100){lastUiT=nowUi
          withContext(Dispatchers.Main){
-          downloads[a.id]=Dl.Running(pct,false,speed.toLong(),eta,resumedFrom)}}}}}}
+          downloads[a.id]=Dl.Running(pct,false,speed.toLong(),eta,resumedFrom)
+          DownloadBridge.update(ctx,pct,false)}}}}}}
     if(dailyRecordedUpTo>=0&&done>dailyRecordedUpTo)
      recordDailyBytes(ctx,done-dailyRecordedUpTo)
     if(a.sizeBytes>0&&done!=a.sizeBytes)
@@ -873,14 +931,15 @@ val imgCache=mutableMapOf<String,Bitmap>()
     withContext(Dispatchers.Main){activeDl=null;downloads[a.id]=Dl.Done(apk)
      val n=(prefs.getInt("dlcount_"+a.id,0))+1
      prefs.edit().putInt("dlcount_"+a.id,n).apply();localCounts[a.id]=n
-     safetyFor=a to apk}
+     DownloadBridge.stop(ctx)
+     autoInstall(a,apk)}
    }catch(e:CancellationException){
     if(dailyRecordedUpTo>=0&&part.exists()&&part.length()>dailyRecordedUpTo)
      recordDailyBytes(ctx,part.length()-dailyRecordedUpTo)
     // Keep the partial file so the next attempt can resume.
     prefs.edit().putString("partialMeta_"+a.id,meta)
      .putLong("partialBytes_"+a.id,if(part.exists())part.length() else 0).apply()
-    withContext(Dispatchers.Main){activeDl=null
+    withContext(Dispatchers.Main){activeDl=null;DownloadBridge.stop(ctx)
      downloads[a.id]=if(part.exists()&&part.length()>0)
       Dl.Failed("Download stopped. ${fmtSize(part.length())} saved — tap Retry to resume.")
       else Dl.Idle
@@ -890,7 +949,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
      recordDailyBytes(ctx,part.length()-dailyRecordedUpTo)
     prefs.edit().putString("partialMeta_"+a.id,meta)
      .putLong("partialBytes_"+a.id,if(part.exists())part.length() else 0).apply()
-    withContext(Dispatchers.Main){activeDl=null
+    withContext(Dispatchers.Main){activeDl=null;DownloadBridge.stop(ctx)
      val kept=if(part.exists()&&part.length()>0&&
        (a.sizeBytes<=0||part.length()<a.sizeBytes))
       " Partial download saved (${fmtSize(part.length())}) — tap Retry to resume where the server allows it."
@@ -913,10 +972,10 @@ val imgCache=mutableMapOf<String,Bitmap>()
   if(dailyBlock!=null){
    Toast.makeText(ctx,dailyBlock,Toast.LENGTH_LONG).show();return}
   if(jobs[a.id]?.isActive==true||a.id in queue){
-   Toast.makeText(ctx,a.name+" is already downloading or queued",Toast.LENGTH_SHORT).show();return}
+   Toast.makeText(ctx,a.name+" is already downloading",Toast.LENGTH_SHORT).show();return}
   if(activeDl==null&&safetyFor==null&&!allPaused)downloadNow(a)
   else{queue+=a.id;queueRequests[a.id]=a;refreshQueuePositions()
-   Toast.makeText(ctx,a.name+" queued (#${queue.size}). Downloads run one by one.",
+   Toast.makeText(ctx,a.name+" will download after the current one. Progress shows on the island / notification.",
     Toast.LENGTH_SHORT).show()}}
  processQueue={
   if(activeDl==null&&safetyFor==null&&!allPaused){
@@ -933,13 +992,13 @@ val imgCache=mutableMapOf<String,Bitmap>()
    val pending=apps.filter{val v=installedVc(it.pkg)
     v>=0&&it.versionCode>v&&downloads[it.id] !is Dl.Done}
    if(pending.isNotEmpty()){pending.forEach{enqueueDownload(it)}
-    Toast.makeText(ctx,"Auto-update: ${pending.size} update(s) queued. You confirm each install.",
+    Toast.makeText(ctx,"Auto-update: downloading ${pending.size} update(s). Android will ask you to confirm each install.",
      Toast.LENGTH_LONG).show()}}}
  fun act(a:StoreApp){
   if(downloads[a.id] is Dl.Queued){cancelQueued(a);return}
   actionFor(a,installedVc(a.pkg),downloads[a.id]?:Dl.Idle,ctx,
    {enqueueDownload(a)},{paused[a.id]=!(paused[a.id]?:false)},{jobs[a.id]?.cancel()},
-   {(downloads[a.id] as? Dl.Done)?.let{safetyFor=a to it.file}})}
+   {(downloads[a.id] as? Dl.Done)?.let{autoInstall(a,it.file)}})}
 
  fun pauseAllDownloads(){allPaused=true
   activeDl?.let{paused[it]=true}
@@ -987,10 +1046,9 @@ val imgCache=mutableMapOf<String,Bitmap>()
    Toast.makeText(ctx,"Low storage warning: "+fmtSize(freeNow)+" free for a "+
     fmtSize(totalSize)+" download. Continuing.",Toast.LENGTH_LONG).show()
   pending.forEach{enqueueDownload(it,skipStorageCheck=true)}
-  Toast.makeText(ctx,label+": "+pending.size+
-   " app(s) queued one by one. A safety check"+
-   (if(pinEnabled)" and parental PIN" else "")+
-   " is shown before each install.",Toast.LENGTH_LONG).show()}
+  Toast.makeText(ctx,label+": downloading "+pending.size+
+   " app(s) one by one. Android will ask you to confirm each install.",
+   Toast.LENGTH_LONG).show()}
  fun installAllBundle(){queueApps(apps,"Install all")}
 
  fun selfUpdateApp():StoreApp=StoreApp("r2store-self","R2 Store","Gyan","Tools",
@@ -1000,7 +1058,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
   emptyList(),null,0,emptyList(),true,"","")
  fun startSelfUpdate(){val a=selfUpdateApp();selfApp=a
   val done=downloads[a.id] as? Dl.Done
-  if(done!=null&&done.file.exists())safetyFor=a to done.file
+  if(done!=null&&done.file.exists())autoInstall(a,done.file)
   else enqueueDownload(a)}
  LaunchedEffect(navRequestState.value){
   navRequestState.value?.let{(t,appId)->navRequestState.value=null
@@ -1016,6 +1074,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
    collection!=null->collection=null
    else->tab=0}}
  val storeUpdateAvailable=storeVcSeen>STORE_VC
+ LaunchedEffect(storeUpdateAvailable){storeUpdateState.value=storeUpdateAvailable}
  val updates=apps.filter{val v=installedVc(it.pkg);v>=0&&it.versionCode>v}
  Box(Modifier.fillMaxSize().background(Bg)){
   if(!storeUnlocked){StoreLockScreen{storeUnlocked=true}}
@@ -1070,7 +1129,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
         queue.mapNotNull{id->apps.firstOrNull{it.id==id}},{cancelQueued(it)},
         storeUpdateAvailable,catalogStoreVn,{startSelfUpdate()},
         downloads["r2store-self"]?:Dl.Idle,
-        {a,f->safetyFor=a to f},apps,{a,d->moveQueued(a,d)},
+        {a,f->autoInstall(a,f)},apps,{a,d->moveQueued(a,d)},
         {moveQueuedTop(it)}){checkUpdates(true)}
      else->ProfileScreen(apps.size,updates.size,checking,lastChecked,{checkUpdates(true)},{shareStore()},
         offline,catalogFromCache,accentName,{name->accentName=name
@@ -1090,7 +1149,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
          setFontSize(ctx,if(on)"Large" else "Default")},
         highContrast,{on->highContrast=on;highContrastState.value=on
          prefs.edit().putBoolean("highContrast",on).apply()},
-        {a,f->safetyFor=a to f},storePinEnabled,{on->storePinEnabled=on},
+        {a,f->autoInstall(a,f)},storePinEnabled,{on->storePinEnabled=on},
         {openApp(it)},{showDeveloper=true},{showTour=true},
         {wifiOnly=false;autoUpdate=false;largeText=false;highContrast=false
          accentName="Blue"})
@@ -1131,56 +1190,6 @@ val imgCache=mutableMapOf<String,Bitmap>()
        shape=RoundedCornerShape(18.dp)){
        Text(if(insufficient)"Download anyway" else "Continue download",
         fontWeight=FontWeight.SemiBold)}}}}}
-  if(storeUnlocked&&!showPublish&&!showCompare&&(activeDl!=null||queue.isNotEmpty())){
-   val activeApp=apps.firstOrNull{it.id==activeDl}?:selfApp?.takeIf{it.id==activeDl}
-   Box(Modifier.fillMaxSize().padding(start=14.dp,end=14.dp,
-    bottom=if(detail==null)104.dp else 16.dp),contentAlignment=Alignment.BottomCenter){
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Glass)
-     .border(1.dp,LineStrong,RoundedCornerShape(24.dp)).padding(14.dp)){
-     Text("Download queue",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
-     if(activeApp!=null){val dl=downloads[activeApp.id]
-      Row(verticalAlignment=Alignment.CenterVertically){
-       Text("Downloading: ${activeApp.name}"+if(dl is Dl.Running)" — ${dl.pct}%" else "",
-        color=Dim,fontSize=13.sp,modifier=Modifier.weight(1f).padding(top=4.dp))
-       TextButton(onClick={jobs[activeApp.id]?.cancel()}){
-        Text("Cancel download",color=Color(0xFFFF453A),fontSize=12.sp)}}}
-     queue.take(4).forEachIndexed{i,id->
-      val qa=apps.firstOrNull{it.id==id}?:selfApp?.takeIf{it.id==id}
-      if(qa!=null)Row(Modifier.fillMaxWidth().padding(top=4.dp),
-       verticalAlignment=Alignment.CenterVertically){
-       Text("#${i+1} waiting: ${qa.name}",color=Dim,fontSize=13.sp,
-        modifier=Modifier.weight(1f))
-       TextButton(onClick={moveQueuedTop(qa)},enabled=i>0){
-        Text("Next",color=Accent,fontSize=12.sp)}
-       IconButton(onClick={moveQueued(qa,-1)},enabled=i>0,
-        modifier=Modifier.size(32.dp)){
-        Icon(Icons.Filled.KeyboardArrowUp,"Move up in queue",tint=Ink,
-         modifier=Modifier.size(18.dp))}
-       IconButton(onClick={moveQueued(qa,1)},enabled=i<queue.lastIndex,
-        modifier=Modifier.size(32.dp)){
-        Icon(Icons.Filled.KeyboardArrowDown,"Move down in queue",tint=Ink,
-         modifier=Modifier.size(18.dp))}
-       TextButton(onClick={cancelQueued(qa)}){
-        Text("Cancel",color=Color(0xFFFF453A),fontSize=13.sp)}}}
-     if(queue.size>4)Text("+ ${queue.size-4} more waiting",color=Dim,fontSize=12.sp)
-     Text(if(allPaused)"All downloads paused: the active download is held "+
-       "and the queue will not start until you resume."
-      else "One download at a time. Use Next or the arrows to change download priority. A safety check is shown before each install.",
-      color=Dim,fontSize=11.sp,modifier=Modifier.padding(top=4.dp))
-     Spacer(Modifier.height(8.dp))
-     if(allPaused)Button(onClick={resumeAllDownloads()},
-       modifier=Modifier.pressScale(),
-       colors=ButtonDefaults.buttonColors(containerColor=Green,
-        contentColor=Color.Black),shape=RoundedCornerShape(18.dp)){
-       Icon(Icons.Filled.PlayArrow,"Resume all downloads",
-        modifier=Modifier.size(18.dp))
-       Text("  Resume all downloads",fontWeight=FontWeight.SemiBold,
-        fontSize=13.sp)}
-     else OutlinedButton(onClick={pauseAllDownloads()},
-       shape=RoundedCornerShape(18.dp)){
-       Icon(Icons.Filled.Pause,"Pause all downloads",tint=Ink,
-        modifier=Modifier.size(18.dp))
-       Text("  Pause all downloads",color=Ink,fontSize=13.sp)}}}
   if(storeUnlocked&&showTour)TourOverlay{showTour=false
    prefs.edit().putBoolean("tourSeen",true).apply()}
   if(storeUnlocked&&qrText!=null)QrDialog(qrTitle,qrText!!){qrText=null}
@@ -1239,9 +1248,12 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    Text("R2",fontWeight=FontWeight.Bold,fontSize=15.sp,color=Ink)}
   Spacer(Modifier.width(11.dp))
   Column{Text("R2 Store",fontSize=20.sp,fontWeight=FontWeight.Bold,color=Ink)
-   Text("Apps by Gyan",color=Dim,fontSize=12.sp)}
+   if(storeUpdateState.value)Text("Update available — tap Updates",
+    color=Green,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
+   else Text("Apps by Gyan",color=Dim,fontSize=12.sp)}
   Spacer(Modifier.weight(1f))
   Box(Modifier.size(36.dp).clip(CircleShape)
+   .clickable{if(storeUpdateState.value)navRequestState.value=3 to ""}
    .background(Brush.linearGradient(listOf(profileColor(),Color(0xFFBF5AF2)))),
    contentAlignment=Alignment.Center){
    Text(profileInitial(),color=Color.White,fontWeight=FontWeight.SemiBold)}}}
@@ -1293,7 +1305,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    modifier=Modifier.size((size/2).dp))}}
 
 @Composable fun ActionButton(a:StoreApp,installed:Int,dl:Dl,onAction:()->Unit){
- val label=when(dl){is Dl.Queued->"Queued #${dl.pos}"
+ val label=when(dl){is Dl.Queued->"Waiting"
   is Dl.Running->if(dl.paused)"Resume ${dl.pct}%" else "${dl.pct}%  ❚❚"
   is Dl.Done->"Install";is Dl.Failed->"Retry"
   else->when{installed<0->"Install";installed<a.versionCode->"Update";else->"Open"}}
@@ -1368,7 +1380,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    else pending.size.toString()+" of "+apps.size+" catalog app(s) still to install or update ("+
     fmtSize(total)+" total): "+pending.joinToString(", "){it.name}+".",
    color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))
-  Text("Downloads run one by one in the queue. Installed and up-to-date apps are skipped, and the safety check (and parental PIN, if on) is shown before each install.",
+  Text("Downloads run one by one. Progress shows on the island / notification with Pause and Cancel. After each download the safety check runs automatically and Android opens the install screen.",
    color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=4.dp))
   Spacer(Modifier.height(10.dp))
   Button(onClick=onInstallAll,enabled=pending.isNotEmpty(),
@@ -1665,11 +1677,11 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
    Column(Modifier.weight(1f)){
     Text("Auto-update",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
     Text("When on, R2 Store checks on launch (background check: "+
-     intervalLabel(updateIntervalState.value)+") and queues update downloads one by one.",
+     intervalLabel(updateIntervalState.value)+") and downloads updates one by one.",
      color=Dim,fontSize=12.sp)}
    Switch(checked=autoUpdate,onCheckedChange=onAutoUpdate,
     colors=SwitchDefaults.colors(checkedThumbColor=Color.Black,checkedTrackColor=Green))}
-  Text("Android does not allow silent installs without a privileged system permission, so R2 Store cannot install by itself. Each downloaded update shows the safety check and you confirm the install.",
+  Text("Android does not allow silent installs, so after the download and automatic safety check, Android opens its install screen and you confirm there. You do not need to tap Install again in R2 Store.",
    color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=8.dp))}}
 
 @Composable fun StorageCleaner(){
@@ -1759,24 +1771,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
    if(updates.size>1)Button(onClick=onUpdateAll,modifier=Modifier.padding(horizontal=20.dp,vertical=6.dp).pressScale(),
     colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
     shape=RoundedCornerShape(18.dp)){
-    Text("Update all (${updates.size}) — queued one by one",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
-   if(queuedApps.isNotEmpty())Column(Modifier.padding(horizontal=20.dp,vertical=4.dp)){
-    Text("Waiting in download queue",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
-    queuedApps.forEachIndexed{i,a->
-     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-      Text("#${i+1}  ${a.name}",color=Dim,fontSize=13.sp,modifier=Modifier.weight(1f))
-      TextButton(onClick={onMoveQueuedTop(a)},enabled=i>0){
-       Text("Next",color=Accent,fontSize=12.sp)}
-      IconButton(onClick={onMoveQueued(a,-1)},enabled=i>0,
-       modifier=Modifier.size(32.dp)){
-       Icon(Icons.Filled.KeyboardArrowUp,"Move up in queue",tint=Ink,
-        modifier=Modifier.size(18.dp))}
-      IconButton(onClick={onMoveQueued(a,1)},
-       enabled=i<queuedApps.lastIndex,modifier=Modifier.size(32.dp)){
-       Icon(Icons.Filled.KeyboardArrowDown,"Move down in queue",tint=Ink,
-        modifier=Modifier.size(18.dp))}
-      TextButton(onClick={onCancelQueued(a)}){
-       Text("Cancel",color=Color(0xFFFF453A),fontSize=13.sp)}}}}}
+    Text("Update all (${updates.size})",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
   if(updates.isEmpty())item{Column(Modifier.padding(20.dp)){
    Icon(Icons.Filled.CheckCircle,"ok",tint=Green,modifier=Modifier.size(40.dp))
    Text("All apps are up to date.",color=Dim,modifier=Modifier.padding(top=10.dp))}}
@@ -1876,7 +1871,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   item{CheckRow(checking,lastChecked,onCheck)}
   if(storeUpdate)item{StoreUpdateBanner(storeVn,selfDl,onSelfUpdate)}
   item{AppearanceCard()}
-  item{ProfileSection("Downloads & updates","Update checks, notifications, queue and storage",
+  item{ProfileSection("Downloads & updates","Update checks, notifications and storage",
    openSection=="Downloads & updates"){openSection=
     if(openSection=="Downloads & updates")"" else "Downloads & updates"}}
   if(openSection=="Downloads & updates"){
@@ -2285,7 +2280,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
    Row(verticalAlignment=Alignment.CenterVertically){
     Icon(Icons.Filled.VerifiedUser,"Safety check",tint=Green,modifier=Modifier.size(26.dp))
     Text("  Safety check",color=Ink,fontSize=19.sp,fontWeight=FontWeight.Bold)}
-   Text("${a.name} ${a.versionName} is downloaded. Check the result before installing.",
+   Text("${a.name} ${a.versionName} is downloaded, but the automatic safety check did not pass, so the install was stopped. Details below.",
     color=Dim,fontSize=13.sp,modifier=Modifier.padding(vertical=8.dp))
    val sf=safety
    if(safetyError.isNotBlank())Text(safetyError,color=Color(0xFFFF453A),
@@ -2295,8 +2290,9 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     Text("  Checking file size, SHA-256 and signature…",color=Dim,fontSize=13.sp)}
    else{
     val pkgOk=sf.pkg==a.pkg
-    val verOk=sf.version==a.versionName
-    val passed=sf.sizeOk&&sf.shaOk==true&&pkgOk&&verOk
+    val verOk=if(sf.versionCode>0&&a.versionCode>0)sf.versionCode==a.versionCode
+     else sf.version.removePrefix("v")==a.versionName.removePrefix("v")
+    val passed=safetyPassed(a,sf)
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
      .background(if(passed)Color(0xFF0E2A18) else Color(0xFF2A1214)).padding(12.dp),
      verticalAlignment=Alignment.CenterVertically){
@@ -2313,7 +2309,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     SafetyLine("SHA-256 result",when(sf.shaOk){true->"Match";false->"MISMATCH"
      else->"Cannot verify — no hash in catalog"})
     SafetyLine("Package in file",sf.pkg+if(pkgOk)" — match" else " — MISMATCH, expected "+a.pkg)
-    SafetyLine("Version in file",sf.version+if(verOk)" — match" else " — MISMATCH, expected "+a.versionName)
+    SafetyLine("Version in file",sf.version+" (versionCode "+sf.versionCode+")"+if(verOk)" — match" else " — MISMATCH, expected "+a.versionName+" (versionCode "+a.versionCode+")")
     SafetyLine("Signing certificate SHA-256",sf.signer)
     Spacer(Modifier.height(8.dp))
     Text("Permissions this app asks for (read from the downloaded APK)",
@@ -2340,8 +2336,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
      Text("Cancel",color=Ink)}
     Spacer(Modifier.width(10.dp))
     Button(onClick=onInstall,enabled=safety!=null&&
-     (safety!!.sizeOk&&safety!!.shaOk==true&&safety!!.pkg==a.pkg&&
-      safety!!.version==a.versionName||overrideOk),
+     (safetyPassed(a,safety!!)||overrideOk),
      colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
      shape=RoundedCornerShape(18.dp)){
      Text("Install",fontWeight=FontWeight.SemiBold)}}}}}
@@ -2536,11 +2531,11 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
    Icon(Icons.Filled.SystemUpdate,"Store update",tint=Green,modifier=Modifier.size(24.dp))
    Column(Modifier.weight(1f).padding(start=10.dp)){
     Text("R2 Store $storeVn is available",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
-    Text("You are on v$STORE_VN. The update downloads from the official R2 Store link and goes through the same safety check before install.",
+    Text("You are on v$STORE_VN. Tap Update: it downloads, checks itself automatically and opens the install screen. No second tap needed.",
      color=Dim,fontSize=12.sp)}}
   Spacer(Modifier.height(10.dp))
   val label=when(selfDl){is Dl.Running->"Downloading ${selfDl.pct}%"
-   is Dl.Queued->"Queued #${selfDl.pos}";is Dl.Done->"Install update"
+   is Dl.Queued->"Waiting…";is Dl.Done->"Install update"
    is Dl.Failed->"Retry update";else->"Update R2 Store"}
   Button(onClick=onSelfUpdate,modifier=Modifier.pressScale(),
    colors=ButtonDefaults.buttonColors(containerColor=Green,contentColor=Color.Black),
@@ -3246,7 +3241,7 @@ class NightDownloadWorker(ctx:Context,params:WorkerParameters):
      .setSmallIcon(android.R.drawable.stat_sys_download_done)
      .setContentTitle("Night downloads ready")
      .setContentText(downloaded.toString()+" app(s) downloaded on Wi-Fi. "+
-      "Open R2 Store to review the safety check and install.")
+      "Open R2 Store and tap Install on the app: the safety check runs automatically and Android opens the install screen.")
      .setContentIntent(pi).setAutoCancel(true).build())}
    Result.success()
   }catch(e:Exception){Result.retry()}}}
@@ -3276,8 +3271,8 @@ class NightDownloadWorker(ctx:Context,params:WorkerParameters):
     colors=SwitchDefaults.colors(checkedThumbColor=Color.Black,
      checkedTrackColor=Green))}
   Text("Downloads only: nothing installs by itself at night. In the morning "+
-   "you open R2 Store, review the safety check (and parental PIN, if on) "+
-   "and confirm each install, because Android does not allow silent "+
+   "you open R2 Store and tap Install: the safety check runs automatically "+
+   "and Android opens its install screen for you to confirm, because Android does not allow silent "+
    "installs. Exact start time is decided by Android battery rules inside "+
    "the night window.",
    color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=8.dp))
