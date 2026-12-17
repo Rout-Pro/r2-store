@@ -2,6 +2,19 @@
 
 Apps by Gyan. Catalog: catalog.json (edit the "apps" list to publish or update an app; the in-app Developer publish panel generates an entry). English UI, black liquid glass, expanding capsule dock, category tab-switch.
 
+v1.6.0 (versionCode 7) adds:
+
+- App collections on Home (AI Apps, Tools, Entertainment, Create, All by Gyan), derived from catalog categories; tap opens the collection list.
+- Night Wi-Fi downloads (Profile/Updates, opt-in): WorkManager periodic work in the about 2-5am window with an unmetered-network constraint downloads pending updates and wishlist apps not installed yet, verifies size/SHA-256, and notifies. Nothing installs by itself: the safety check and parental PIN (if on) still confirm every install. Exact start time is decided by Android battery rules.
+- Storage warning before download: free space (StatFs) is checked against the app size plus about 50 MB working space; a low/insufficient storage dialog appears before a single download, and bundle downloads check the total.
+- Installed app size graph (Profile): bar chart of installed catalog apps with free/total space. Sizes come from Android storage stats (app + data + cache) where Android grants access, otherwise the real APK file size, labelled honestly.
+- Update history log (Profile/Updates): persistent on-device log (latest 100) of updates found, downloads, night downloads and installs confirmed, with date and from -> to version; clear option. Android does not report whether the system install screen was finished or cancelled, so the log says "Install confirmed" for the safety-check confirmation.
+- Favourite developer: star Gyan (Profile card or star on an app page), gold star badge on his apps, "From your favourite developer" section on Home, and a new-app alert preference tied to the existing 12-hour catalog check.
+- Search filters: size (small/medium/large), category and rating (rated/new) filter chips combine with the search query. Rating uses the catalog rating; unrated apps count as New.
+- Offline install: downloaded APK files in the store downloads folder are listed in Profile/Updates with Install (same safety check + parental PIN flow, no internet needed) and Delete.
+- Optional store PIN lock: separate from the parental install PIN, salted SHA-256 hash stored locally, set/change/remove in Profile, lock screen on launch when enabled. Forgot PIN = clear app data in Android Settings (no in-app reset), stated in the UI.
+- Share card image: per-app (app page) and store (Profile) PNG share cards generated on-device with Canvas (name, version, size, store link), shared as an image via FileProvider.
+
 v1.5.0 (versionCode 6) adds:
 
 - App bundle: "Install all" card on Home and Apps queues every catalog app that is not installed or not up to date (installed/up-to-date skipped), one by one through the existing queue, with the safety check and parental PIN before each install.
