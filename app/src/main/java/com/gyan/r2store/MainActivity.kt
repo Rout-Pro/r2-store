@@ -100,8 +100,8 @@ import java.util.zip.ZipInputStream
 
 const val CATALOG_URL="https://raw.githubusercontent.com/Rout-Pro/r2-store/main/catalog.json"
 const val STORE_LINK="https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk"
-const val STORE_VC=17
-const val STORE_VN="2.5.0"
+const val STORE_VC=18
+const val STORE_VN="2.5.1"
 
 data class Hist(val version:String,val date:String,val notes:String)
 data class StoreApp(val id:String,val name:String,val dev:String,val cat:String,val sub:String,
@@ -1243,9 +1243,9 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
 
 @Composable fun Header(){
  Row(Modifier.fillMaxWidth().padding(20.dp,14.dp,20.dp,4.dp),verticalAlignment=Alignment.CenterVertically){
-  Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Card2)
-   .border(1.dp,Line,RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){
-   Text("R2",fontWeight=FontWeight.Bold,fontSize=15.sp,color=Ink)}
+  Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Color.Black)
+   .border(1.dp,Color(0xFF5E0000),RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){
+   Text("R2",fontWeight=FontWeight.Bold,fontSize=15.sp,color=Color(0xFFFF2A2A))}
   Spacer(Modifier.width(11.dp))
   Column{Text("R2 Store",fontSize=20.sp,fontWeight=FontWeight.Bold,color=Ink)
    if(storeUpdateState.value)Text("Update available — tap Updates",
