@@ -318,7 +318,7 @@ fun androidName(api:Int):String=when(api){
   else{
    Spacer(Modifier.height(8.dp))
    LazyRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-    items(a.languages){lang->Chip(lang){}}}
+    items(a.languages){lang->Text(lang,color=Ink,fontSize=13.sp,modifier=Modifier.clip(RoundedCornerShape(16.dp)).background(Card2).border(1.dp,LineStrong,RoundedCornerShape(16.dp)).padding(horizontal=12.dp,vertical=7.dp))}}
    Text("Developer-declared in the catalog. The store itself is English only.",
     color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=8.dp))}}}
 @Composable fun CompatLine(ok:Boolean,label:String,value:String){
