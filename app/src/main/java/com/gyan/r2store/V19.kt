@@ -39,7 +39,7 @@ import java.util.Locale
 // ---- 1. Age rating (catalog field ageRating, developer-declared) ----
 @Composable fun AgeBadge(a:StoreApp){
  Box(Modifier.clip(RoundedCornerShape(8.dp)).background(Card2)
-  .border(1.dp,Color(0x33FFFFFF),RoundedCornerShape(8.dp))
+  .border(1.dp,LineStrong,RoundedCornerShape(8.dp))
   .padding(horizontal=7.dp,vertical=2.dp)){
   Text(a.ageRating.ifBlank{"Everyone"},color=Ink,fontSize=10.sp,
    fontWeight=FontWeight.Bold)}}
@@ -213,7 +213,7 @@ fun dailyLimitBlockMessage(ctx:Context,appName:String,appSize:Long):String?{
  val used=remember(refresh){dailyUsedBytes(ctx)}
  Column(Modifier.padding(horizontal=20.dp,vertical=6.dp)
   .clip(RoundedCornerShape(24.dp)).background(Card)
-  .border(1.dp,Color(0x14FFFFFF),RoundedCornerShape(24.dp)).padding(20.dp)){
+  .border(1.dp,Line,RoundedCornerShape(24.dp)).padding(20.dp)){
   Row(verticalAlignment=Alignment.CenterVertically){
    Icon(Icons.Filled.DataUsage,"Daily download limit",tint=Accent,
     modifier=Modifier.size(20.dp))
@@ -245,7 +245,7 @@ fun dailyLimitBlockMessage(ctx:Context,appName:String,appSize:Long):String?{
     modifier=Modifier.weight(1f),
     colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Ink,
      unfocusedTextColor=Ink,focusedBorderColor=Accent,
-     unfocusedBorderColor=Color(0x33FFFFFF)))
+     unfocusedBorderColor=LineStrong))
    Spacer(Modifier.width(10.dp))
    Button(onClick={val v=draft.toIntOrNull()?:0
      prefs.edit().putInt("dailyLimitMb",v).apply();refresh++
@@ -256,7 +256,7 @@ fun dailyLimitBlockMessage(ctx:Context,appName:String,appSize:Long):String?{
       Toast.LENGTH_LONG).show()},
     modifier=Modifier.pressScale(),
     colors=ButtonDefaults.buttonColors(containerColor=Ink,
-     contentColor=Color.Black),
+     contentColor=OnInk),
     shape=RoundedCornerShape(18.dp)){
     Text("Save",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}}
   Row(Modifier.padding(top=10.dp).horizontalScroll(rememberScrollState()),
@@ -297,6 +297,12 @@ fun postWishlistNotification(ctx:Context,wishUpdates:List<StoreApp>){
 
 // ---- 7. Store changelog page (Profile / Updates) ----
 val STORE_CHANGELOG=listOf(
+ "2.0.0" to "App of the day on Home, download history search, app "+
+  "language list and compatibility check (Android version, processor, "+
+  "storage) on every app page, update download size shown before you "+
+  "update, dark/light/system theme, wishlist reminder on a date you "+
+  "pick, developer announcement banner from the catalog, QR code "+
+  "scanning with the camera, and a performance mode for slower phones.",
  "1.9.0" to "Age rating and Data safety section on every app page "+
   "(developer-declared in the catalog), spelling-tolerant fuzzy search "+
   "with a \"Showing results for\" hint, Recently viewed on Home, daily "+
@@ -339,7 +345,7 @@ val STORE_CHANGELOG=listOf(
  var expanded by remember{mutableStateOf(false)}
  Column(Modifier.padding(horizontal=20.dp,vertical=6.dp)
   .clip(RoundedCornerShape(24.dp)).background(Card)
-  .border(1.dp,Color(0x14FFFFFF),RoundedCornerShape(24.dp)).padding(20.dp)){
+  .border(1.dp,Line,RoundedCornerShape(24.dp)).padding(20.dp)){
   Row(verticalAlignment=Alignment.CenterVertically){
    Icon(Icons.Filled.NewReleases,"What's new in R2 Store",tint=Accent,
     modifier=Modifier.size(20.dp))
@@ -347,7 +353,7 @@ val STORE_CHANGELOG=listOf(
     fontSize=16.sp,modifier=Modifier.weight(1f))
    Text("v"+STORE_VN,color=Accent,fontSize=13.sp,
     fontWeight=FontWeight.SemiBold)}
-  Text("Store changelog, v1.0 to v1.9. You are on v"+STORE_VN+
+  Text("Store changelog, v1.0 to v2.0. You are on v"+STORE_VN+
    " (versionCode "+STORE_VC+").",
    color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))
   Spacer(Modifier.height(10.dp))
@@ -363,7 +369,7 @@ val STORE_CHANGELOG=listOf(
   OutlinedButton(onClick={expanded=!expanded},
    shape=RoundedCornerShape(18.dp)){
    Text(if(expanded)"Show less"
-    else "Show full changelog (v1.0 – v1.9)",color=Ink,fontSize=13.sp)}}}
+    else "Show full changelog (v1.0 – v2.0)",color=Ink,fontSize=13.sp)}}}
 
 // ---- 8. Quick Settings tile (opens Updates) ----
 class StoreTileService:TileService(){
@@ -414,7 +420,7 @@ fun writeFeedback(ctx:Context,list:List<FeedbackEntry>){
  var saved by remember{mutableStateOf(readFeedback(ctx))}
  Column(Modifier.padding(horizontal=20.dp,vertical=6.dp)
   .clip(RoundedCornerShape(24.dp)).background(Card)
-  .border(1.dp,Color(0x14FFFFFF),RoundedCornerShape(24.dp)).padding(20.dp)){
+  .border(1.dp,Line,RoundedCornerShape(24.dp)).padding(20.dp)){
   Row(verticalAlignment=Alignment.CenterVertically){
    Icon(Icons.Filled.Feedback,"Feedback",tint=Accent,
     modifier=Modifier.size(20.dp))
@@ -434,7 +440,7 @@ fun writeFeedback(ctx:Context,list:List<FeedbackEntry>){
    modifier=Modifier.fillMaxWidth(),minLines=3,
    colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Ink,
     unfocusedTextColor=Ink,focusedBorderColor=Accent,
-    unfocusedBorderColor=Color(0x33FFFFFF)))
+    unfocusedBorderColor=LineStrong))
   Spacer(Modifier.height(10.dp))
   Button(onClick={
     if(stars==0&&draft.isBlank()){
@@ -448,7 +454,7 @@ fun writeFeedback(ctx:Context,list:List<FeedbackEntry>){
      Toast.LENGTH_LONG).show()},
    modifier=Modifier.pressScale(),
    colors=ButtonDefaults.buttonColors(containerColor=Ink,
-    contentColor=Color.Black),
+    contentColor=OnInk),
    shape=RoundedCornerShape(18.dp)){
    Text("Save feedback",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
   if(saved.isNotEmpty()){
