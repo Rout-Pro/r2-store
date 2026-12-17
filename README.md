@@ -2,6 +2,19 @@
 
 Apps by Gyan. Catalog: catalog.json (edit the "apps" list to publish or update an app; the in-app Developer publish panel generates an entry). English UI, black liquid glass (dark theme; light/system theme in Profile), expanding capsule dock, category tab-switch.
 
+v2.1.0 (versionCode 12) adds:
+
+- Screenshot pinch zoom: fullscreen viewer supports pinch zoom (1x-5x), pan while zoomed and double-tap to zoom/reset; pager swipe is held while zoomed and zoom resets when swiping away.
+- Pause all / Resume all downloads in the download queue card: pauses the active download and holds the queue until resumed.
+- Update check interval (Profile): 6 hours / 12 hours (default) / 24 hours / weekly / off, rescheduling the WorkManager periodic catalog check.
+- Font size (Profile): Small / Default / Large / Extra large text scaling app-wide (Large = the old large-text +25%, migrated automatically).
+- Tag search: catalog `tags` array per app; search matches tags, suggestions include tags, tappable tag chips on app pages open Search, publish panel field included.
+- Recently updated on Home: catalog apps sorted by latest version-history date, tap to open.
+- App sizes compared (Profile): bar graph of catalog download sizes for all apps, tap to open.
+- Notification preferences (Profile): per-type toggles for app updates, new apps, wishlist reminders, what's-new text and R2 Store updates; the background worker and wishlist reminders respect them.
+- Reset store settings (Profile): appearance/notification/download settings back to defaults with a confirm dialog; wishlist, ratings, reviews, notes, downloads, profile and PINs are kept.
+- About R2 Store (Profile): version, developer, permanent link, catalog source and honest backend NOT CONFIGURED note.
+
 v2.0.0 (versionCode 11) adds:
 
 - App of the day on Home: a big daily spotlight card rotating through the catalog (offset from the Featured rotation so the two picks differ), with banner, rating/downloads/size and Install/Details.
