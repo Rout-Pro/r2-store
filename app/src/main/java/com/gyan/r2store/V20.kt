@@ -385,7 +385,8 @@ class WishReminderWorker(ctx:Context,params:WorkerParameters):
    .setContentText("You asked R2 Store to remind you about "+appName+
     ". Tap to open it in the store.")
    .setContentIntent(pi).setAutoCancel(true).build()
-  try{nm.notify(("wish"+appId).hashCode(),n)}catch(e:Exception){}
+  if(notifPrefEnabled(ctx,"notifWishlist"))
+   try{nm.notify(("wish"+appId).hashCode(),n)}catch(e:Exception){}
   writeWishReminders(ctx,readWishReminders(ctx).filter{it.appId!=appId})
   return Result.success()}}
 fun scheduleWishReminder(ctx:Context,a:StoreApp,at:Long){
