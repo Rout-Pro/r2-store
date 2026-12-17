@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+ <uses-permission android:name="android.permission.INTERNET"/>
+ <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+ <queries>
+  <package android:name="com.aura.aura_ui.feature"/><package android:name="com.gyan.r2ble"/>
+  <package android:name="com.gyan.r2pro"/><package android:name="com.gyan.agentx"/>
+  <package android:name="com.gyan.rout"/><package android:name="com.gyan.max"/>
+ </queries>
+ <application android:label="R2 Store" android:theme="@style/Theme.R2Store" android:allowBackup="true" android:usesCleartextTraffic="false">
+  <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
+   <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+  </activity>
+  <provider android:name="androidx.core.content.FileProvider" android:authorities="com.gyan.r2store.files" android:exported="false" android:grantUriPermissions="true">
+   <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/>
+  </provider>
+ </application>
+</manifest>
