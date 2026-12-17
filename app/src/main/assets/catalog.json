@@ -1,5 +1,5 @@
 {
- "version": 7,
+ "version": 8,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -12,15 +12,15 @@
    "dev": "Gyan",
    "cat": "AI",
    "sub": "AI voice assistant",
-   "about": "Iris is a personal AI assistant that talks, listens and helps control your phone. A liquid-glass Orb, voice modes, browser, screen vision and the Iris OS tools live inside.",
-   "whatsNew": "v41: search bar dock glass, clean Home, Apex look, Linux terminal install guide.",
+   "about": "Iris is a personal AI assistant that talks, listens and helps control your phone. A liquid-glass Orb, voice modes, browser, screen vision and Studio Tools live inside.",
+   "whatsNew": "v42: Iris OS removed, cleaner Home, no edge glow inside the app, Linux setup auto-suggests next command.",
    "package": "com.aura.aura_ui.feature",
-   "versionName": "v41",
-   "versionCode": 11300,
+   "versionName": "v42",
+   "versionCode": 11400,
    "sizeBytes": 138145256,
    "downloadUrl": "https://github.com/Rout-Pro/aura/releases/download/store/Iris-arm64.apk",
    "archive": "apk",
-   "sha256": "ebfaf4c5720409b081d7659a6b0969f3754c32bbc881fa108fa43eb1bc60c56f",
+   "sha256": "89bf87c73bbf9b5c9790e2f3308135b054f4f366e0bdc99ea0ce3b6df817e5b3",
    "featured": true,
    "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-banner.png",
    "screenshots": [
@@ -34,6 +34,11 @@
    "devVerified": true,
    "videoUrl": null,
    "history": [
+    {
+     "version": "v42",
+     "date": "2026-12-17",
+     "notes": "Iris OS removed, clean Home, no in-app edge glow, Linux auto-suggest."
+    },
     {
      "version": "v41",
      "date": "2026-12-17",
@@ -50,7 +55,8 @@
      "notes": "Frosted Look 10 docks, Plasma Core voice bar, browser tabs."
     }
    ],
-   "shotsNote": "Preview screenshots from the approved Iris HTML preview."
+   "shotsNote": "Preview screenshots from the approved Iris HTML preview.",
+   "beta": null
   },
   {
    "id": "r2ble",
@@ -89,7 +95,8 @@
      "notes": "First release: scanner, GATT inspector, diagnostics, advertiser."
     }
    ],
-   "shotsNote": "First screenshot is a real photo of R2 BLE on the owner's phone (status bar and paired-device list cropped out for privacy). The other images are branded PREVIEW graphics, not real screenshots."
+   "shotsNote": "First screenshot is a real photo of R2 BLE on the owner's phone (status bar and paired-device list cropped out for privacy). The other images are branded PREVIEW graphics, not real screenshots.",
+   "beta": null
   },
   {
    "id": "r2pro",
@@ -128,7 +135,8 @@
      "notes": "Catalog, player, downloads, profiles, membership."
     }
    ],
-   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available."
+   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
+   "beta": null
   },
   {
    "id": "agentx",
@@ -167,7 +175,8 @@
      "notes": "Gemini streaming, workflow builder, on-device AI, sync."
     }
    ],
-   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available."
+   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
+   "beta": null
   },
   {
    "id": "rout",
@@ -201,7 +210,8 @@
      "notes": "First release."
     }
    ],
-   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available."
+   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
+   "beta": null
   },
   {
    "id": "max",
@@ -235,11 +245,12 @@
      "notes": "First release."
     }
    ],
-   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available."
+   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
+   "beta": null
   }
  ],
- "storeVersionCode": 7,
- "storeVersionName": "1.6.0",
+ "storeVersionCode": 8,
+ "storeVersionName": "1.7.0",
  "storeDownloadUrl": "https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk",
  "storeSizeBytes": 11481755,
  "storeSha256": "bc135ce0c6e986fd24617847fdba9ee8d56403f04dfdb55fdcb33c44730b5805"
