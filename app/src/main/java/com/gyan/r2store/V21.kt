@@ -313,9 +313,12 @@ fun resetStoreSettings(ctx:Context){
     fontSize=14.sp,modifier=Modifier.padding(top=14.dp))
    Text(CATALOG_URL,color=Accent,fontSize=12.sp,
     modifier=Modifier.padding(top=4.dp))
-   Text("The app list comes from that catalog file on GitHub, with a "+
-    "bundled copy inside the app for offline use. Downloads come from "+
-    "each app's own GitHub release link in the catalog.",
+   Text("Publishing flow: a new app or update is uploaded to its "+
+    "GitHub release and added to the catalog file. R2 Store checks "+
+    "that catalog on open and on a schedule, so the new app appears "+
+    "in the store and installed apps show an update banner, an "+
+    "Updates-tab entry and a notification automatically — no store "+
+    "update needed for catalog changes.",
     color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))
    Text("Reviews & downloads backend",color=Ink,
     fontWeight=FontWeight.SemiBold,fontSize=14.sp,
