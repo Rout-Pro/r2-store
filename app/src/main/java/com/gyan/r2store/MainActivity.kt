@@ -96,8 +96,8 @@ import java.util.zip.ZipInputStream
 
 const val CATALOG_URL="https://raw.githubusercontent.com/Rout-Pro/r2-store/main/catalog.json"
 const val STORE_LINK="https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk"
-const val STORE_VC=10
-const val STORE_VN="1.9.0"
+const val STORE_VC=11
+const val STORE_VN="2.0.0"
 
 data class Hist(val version:String,val date:String,val notes:String)
 data class StoreApp(val id:String,val name:String,val dev:String,val cat:String,val sub:String,
@@ -110,7 +110,9 @@ data class StoreApp(val id:String,val name:String,val dev:String,val cat:String,
  val betaSizeBytes:Long=0,val betaSha:String?=null,val betaNotes:String="",
  val price:String="Free",val free:Boolean=true,
  val ageRating:String="Everyone",val dsCollected:String="",
- val dsShared:String="",val dsNote:String="")
+ val dsShared:String="",val dsNote:String="",
+ val languages:List<String> = emptyList(),val minSdk:Int=0,
+ val archs:List<String> = emptyList())
 
 sealed interface Dl { object Idle:Dl; data class Queued(val pos:Int):Dl
  data class Running(val pct:Int,val paused:Boolean=false,val speedBps:Long=0,val etaSec:Long=-1,
@@ -119,18 +121,26 @@ sealed interface Dl { object Idle:Dl; data class Queued(val pos:Int):Dl
 
 val highContrastState=mutableStateOf(false)
 val largeTextState=mutableStateOf(false)
-val Bg=Color(0xFF000000)
-val Card:Color get()=if(highContrastState.value)Color(0xFF1B1B22) else Color(0xFF101014)
-val Card2:Color get()=if(highContrastState.value)Color(0xFF26262F) else Color(0xFF17171D)
-val Ink:Color get()=if(highContrastState.value)Color(0xFFFFFFFF) else Color(0xFFF5F5F7)
-val Dim:Color get()=if(highContrastState.value)Color(0xFFD8D8E2) else Color(0xFF9A9AA3)
+val Bg:Color get()=if(lightThemeState.value)Color(0xFFF2F2F7) else Color(0xFF000000)
+val Card:Color get()=when{lightThemeState.value->Color(0xFFFFFFFF)
+ highContrastState.value->Color(0xFF1B1B22);else->Color(0xFF101014)}
+val Card2:Color get()=when{lightThemeState.value->Color(0xFFE9E9F0)
+ highContrastState.value->Color(0xFF26262F);else->Color(0xFF17171D)}
+val Ink:Color get()=when{lightThemeState.value->Color(0xFF111116)
+ highContrastState.value->Color(0xFFFFFFFF);else->Color(0xFFF5F5F7)}
+val OnInk:Color get()=if(lightThemeState.value)Color(0xFFFFFFFF) else Color(0xFF000000)
+val Dim:Color get()=when{lightThemeState.value->Color(0xFF5A5A66)
+ highContrastState.value->Color(0xFFD8D8E2);else->Color(0xFF9A9AA3)}
+val Line:Color get()=if(lightThemeState.value)Color(0x1F000000) else Line
+val LineStrong:Color get()=if(lightThemeState.value)Color(0x33000000) else LineStrong
 val accentState=mutableStateOf(Color(0xFF0A84FF))
 val Accent:Color get()=accentState.value
 val ACCENTS=listOf("Blue" to Color(0xFF0A84FF),"Purple" to Color(0xFFBF5AF2),
  "Green" to Color(0xFF30D158),"Orange" to Color(0xFFFF9F0A),
  "Pink" to Color(0xFFFF375F),"Teal" to Color(0xFF64D2FF))
 val Green=Color(0xFF30D158)
-val Glass:Color get()=if(highContrastState.value)Color(0xF20A0A0E) else Color(0xE61A1A20)
+val Glass:Color get()=when{lightThemeState.value->Color(0xF2FFFFFF)
+ highContrastState.value->Color(0xF20A0A0E);else->Color(0xE61A1A20)}
 val profileNameState=mutableStateOf("Gyan")
 val batterySaverState=mutableStateOf(false)
 val betaChannelState=mutableStateOf(false)
@@ -243,6 +253,11 @@ fun parseCatalog(json:String):List<StoreApp>{
  try{val b=JSONObject(json).optJSONObject("backend")
   backendCfg=if(b==null)BackendCfg() else BackendCfg(b.optBoolean("enabled",false),
    b.optString("baseUrl"),b.optString("note"))}catch(e:Exception){backendCfg=BackendCfg()}
+ try{val an=JSONObject(json).optJSONObject("announcement")
+  announcementTitle=an?.optString("title")?:""
+  announcementBody=an?.optString("body")?:""
+  announcementAppId=an?.optString("appId")?:""
+ }catch(e:Exception){announcementTitle="";announcementBody="";announcementAppId=""}
  val arr=JSONObject(json).getJSONArray("apps"); val out=mutableListOf<StoreApp>()
  for(i in 0 until arr.length()){val o=arr.getJSONObject(i)
   val shots=mutableListOf<String>(); val sa=o.optJSONArray("screenshots")
@@ -254,6 +269,10 @@ fun parseCatalog(json:String):List<StoreApp>{
   val ds=if(o.isNull("dataSafety"))null else o.optJSONObject("dataSafety")
   val perms=mutableListOf<String>(); val pa=o.optJSONArray("permissions")
   if(pa!=null)for(j in 0 until pa.length())perms+=pa.optString(j)
+  val langs=mutableListOf<String>(); val la=o.optJSONArray("languages")
+  if(la!=null)for(j in 0 until la.length())langs+=la.optString(j)
+  val archs=mutableListOf<String>(); val aa=o.optJSONArray("architectures")
+  if(aa!=null)for(j in 0 until aa.length())archs+=aa.optString(j)
   out+=StoreApp(o.getString("id"),o.getString("name"),o.optString("dev","Gyan"),o.getString("cat"),
    o.getString("sub"),o.getString("about"),o.optString("whatsNew"),o.getString("package"),
    o.getString("versionName"),o.getInt("versionCode"),o.getLong("sizeBytes"),o.getString("downloadUrl"),
@@ -269,7 +288,7 @@ fun parseCatalog(json:String):List<StoreApp>{
    o.optBoolean("free",o.optString("price","Free").equals("Free",true)),
    o.optString("ageRating","Everyone").ifBlank{"Everyone"},
    ds?.optString("collected")?:"",ds?.optString("shared")?:"",
-   ds?.optString("note")?:"")}
+   ds?.optString("note")?:"",langs,o.optInt("minSdk",0),archs)}
  return out}
 
 fun iconFor(a:StoreApp):ImageVector=when(a.id){
@@ -489,6 +508,8 @@ class MainActivity:ComponentActivity(){
   betaChannelState.value=bootPrefs.getBoolean("betaChannel",false)
   iconPackState.value=bootPrefs.getString("iconPack","Glass")!!
   highContrastState.value=bootPrefs.getBoolean("highContrast",false)
+  perfModeState.value=bootPrefs.getBoolean("perfMode",false)
+  applyThemeMode(this,bootPrefs.getString("themeMode","Dark")!!)
   val req=PeriodicWorkRequestBuilder<UpdateWorker>(12,TimeUnit.HOURS)
    .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build()
   WorkManager.getInstance(this).enqueueUniquePeriodicWork("r2store-updates",
@@ -498,7 +519,9 @@ class MainActivity:ComponentActivity(){
    ?:intent?.getStringExtra("tab")?.toIntOrNull()?:0).coerceIn(0,4)
   val startAppId=intent?.getStringExtra("appId")?:""
   val startAppsMode=intent?.getStringExtra("appsMode")?:""
-  setContent{MaterialTheme(colorScheme=darkColorScheme(background=Bg,surface=Card,onBackground=Ink,onSurface=Ink)){
+  setContent{MaterialTheme(colorScheme=if(lightThemeState.value)
+   lightColorScheme(background=Bg,surface=Card,onBackground=Ink,onSurface=Ink)
+   else darkColorScheme(background=Bg,surface=Card,onBackground=Ink,onSurface=Ink)){
    val baseDensity=LocalDensity.current
    val density=if(largeTextState.value)
     Density(baseDensity.density,baseDensity.fontScale*1.25f) else baseDensity
@@ -520,7 +543,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
     imgCache[url]=b;withContext(Dispatchers.Main){bmp=b}}
   }catch(e:Exception){}}}
  if(bmp!=null)Image(bmp!!.asImageBitmap(),null,modifier,contentScale=contentScale)
- else if(batterySaverState.value){Box(modifier.background(Card2))}
+ else if(animationsOff()){Box(modifier.background(Card2))}
  else{val t=rememberInfiniteTransition(label="sh")
   val x by t.animateFloat(0f,1f,infiniteRepeatable(tween(1100),RepeatMode.Reverse),label="shx")
   Box(modifier.background(Brush.linearGradient(
@@ -530,15 +553,15 @@ val imgCache=mutableMapOf<String,Bitmap>()
  val src=remember{MutableInteractionSource()}
  val pressed by src.collectIsPressedAsState()
  val s by animateFloatAsState(
-  if(pressed&&!batterySaverState.value)0.96f else 1f,tween(120),label="press")
+  if(pressed&&!animationsOff())0.96f else 1f,tween(120),label="press")
  return this.scale(s)}
 
 @Composable fun EnterAnim(index:Int,content:@Composable ()->Unit){
  var shown by remember{mutableStateOf(false)}
- LaunchedEffect(Unit){if(!batterySaverState.value)
+ LaunchedEffect(Unit){if(!animationsOff())
   delay((index.coerceAtMost(10)*55).toLong());shown=true}
  val a by animateFloatAsState(if(shown)1f else 0f,
-  tween(if(batterySaverState.value)1 else 380),label="enter")
+  tween(if(animationsOff())1 else 380),label="enter")
  Box(Modifier.alpha(a).offset(y=((1f-a)*18).dp)){content()}}
 
 @Composable fun StoreRoot(startTab:Int=0,startAppId:String="",startAppsMode:String=""){
@@ -899,7 +922,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
  Box(Modifier.fillMaxSize().background(Bg)){
   if(!storeUnlocked){StoreLockScreen{storeUnlocked=true}}
   else AnimatedContent(targetState=if(showDeveloper)"developer" else detail?.id?:collection?.let{"col:"+it}?:("tab"+tab),
-   transitionSpec={val ms=if(batterySaverState.value)60 else 320
+   transitionSpec={val ms=if(animationsOff())60 else 320
     slideInHorizontally(tween(ms)){it/6}+fadeIn(tween(ms)) togetherWith
     slideOutHorizontally(tween(ms)){-it/6}+fadeOut(tween(ms))},label="screen"){key->
    Box(Modifier.fillMaxSize()){
@@ -995,7 +1018,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
       Button(onClick={storageWarnFor=null;enqueueDownload(a,skipStorageCheck=true)},
        colors=ButtonDefaults.buttonColors(
         containerColor=if(insufficient)Color(0xFFFF453A) else Ink,
-        contentColor=if(insufficient)Color.White else Color.Black),
+        contentColor=if(insufficient)Color.White else OnInk),
        shape=RoundedCornerShape(18.dp)){
        Text(if(insufficient)"Download anyway" else "Continue download",
         fontWeight=FontWeight.SemiBold)}}}}}
@@ -1004,7 +1027,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
    Box(Modifier.fillMaxSize().padding(start=14.dp,end=14.dp,
     bottom=if(detail==null)104.dp else 16.dp),contentAlignment=Alignment.BottomCenter){
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Glass)
-     .border(1.dp,Color(0x33FFFFFF),RoundedCornerShape(24.dp)).padding(14.dp)){
+     .border(1.dp,LineStrong,RoundedCornerShape(24.dp)).padding(14.dp)){
      Text("Download queue",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
      if(activeApp!=null){val dl=downloads[activeApp.id]
       Text("Downloading: ${activeApp.name}"+if(dl is Dl.Running)" — ${dl.pct}%" else "",
@@ -1047,24 +1070,24 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
   Triple("Profile",Icons.Filled.Person,4))
  Box(Modifier.fillMaxSize().padding(14.dp),contentAlignment=Alignment.BottomCenter){
   Row(Modifier.clip(RoundedCornerShape(32.dp)).background(Glass)
-   .border(1.dp,Color(0x33FFFFFF),RoundedCornerShape(32.dp)).padding(6.dp),
+   .border(1.dp,LineStrong,RoundedCornerShape(32.dp)).padding(6.dp),
    verticalAlignment=Alignment.CenterVertically){
    items.forEach{(label,icon,idx)->val sel=tab==idx
     val bg by animateColorAsState(if(sel)Ink else Color.Transparent,tween(300),label="dock")
     Row(Modifier.clip(RoundedCornerShape(26.dp)).background(bg).pressScale()
      .clickable{onTab(idx)}.padding(horizontal=if(sel)16.dp else 12.dp,vertical=10.dp),
      verticalAlignment=Alignment.CenterVertically){
-     Box{Icon(icon,label,tint=if(sel)Color.Black else Dim,modifier=Modifier.size(22.dp))
+     Box{Icon(icon,label,tint=if(sel)OnInk else Dim,modifier=Modifier.size(22.dp))
       if(idx==3&&badge>0)Box(Modifier.align(Alignment.TopEnd).offset(6.dp,(-4).dp).size(16.dp)
        .clip(CircleShape).background(Green),contentAlignment=Alignment.Center){
        Text("$badge",color=Color.Black,fontSize=10.sp,fontWeight=FontWeight.Bold)}}
-     AnimatedVisibility(sel){Text("  $label",color=Color.Black,fontWeight=FontWeight.SemiBold,fontSize=14.sp)}
+     AnimatedVisibility(sel){Text("  $label",color=OnInk,fontWeight=FontWeight.SemiBold,fontSize=14.sp)}
     }}}}}
 
 @Composable fun Header(){
  Row(Modifier.fillMaxWidth().padding(20.dp,18.dp,20.dp,6.dp),verticalAlignment=Alignment.CenterVertically){
   Box(Modifier.size(44.dp).clip(RoundedCornerShape(13.dp)).background(Card2)
-   .border(1.dp,Color(0x22FFFFFF),RoundedCornerShape(13.dp)),contentAlignment=Alignment.Center){
+   .border(1.dp,Line,RoundedCornerShape(13.dp)),contentAlignment=Alignment.Center){
    Text("R2",fontWeight=FontWeight.Bold,fontSize=17.sp,color=Ink)}
   Spacer(Modifier.width(12.dp))
   Column{Text("R2 Store",fontSize=22.sp,fontWeight=FontWeight.Bold,color=Ink)
@@ -1077,7 +1100,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
 
 @Composable fun SearchPill(query:String,onQuery:(String)->Unit,enabled:Boolean=true,onClick:()->Unit={},onMic:(()->Unit)?=null){
  Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=10.dp).clip(RoundedCornerShape(26.dp))
-  .background(Card).border(1.dp,Color(0x1AFFFFFF),RoundedCornerShape(26.dp))
+  .background(Card).border(1.dp,Line,RoundedCornerShape(26.dp))
   .clickable(enabled=!enabled){onClick()}.padding(horizontal=16.dp),verticalAlignment=Alignment.CenterVertically){
   Icon(Icons.Filled.Search,"Search",tint=Dim,modifier=Modifier.size(20.dp))
   if(enabled)TextField(value=query,onValueChange=onQuery,placeholder={Text("Search apps",color=Dim)},
@@ -1090,13 +1113,13 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
 
 @Composable fun Segmented(options:List<String>,sel:String,onSel:(String)->Unit){
  Row(Modifier.padding(horizontal=20.dp,vertical=8.dp).clip(RoundedCornerShape(24.dp)).background(Glass)
-  .border(1.dp,Color(0x2AFFFFFF),RoundedCornerShape(24.dp)).padding(4.dp)
+  .border(1.dp,LineStrong,RoundedCornerShape(24.dp)).padding(4.dp)
   .horizontalScroll(rememberScrollState())){
   options.forEach{c->val s=sel==c
    val bg by animateColorAsState(if(s)Ink else Color.Transparent,tween(350),label="seg")
    Box(Modifier.clip(RoundedCornerShape(20.dp)).background(bg).clickable{onSel(c)}
     .padding(horizontal=16.dp,vertical=8.dp)){
-    Text(c,color=if(s)Color.Black else Dim,fontSize=14.sp,
+    Text(c,color=if(s)OnInk else Dim,fontSize=14.sp,
      fontWeight=if(s)FontWeight.SemiBold else FontWeight.Normal)}}}}
 
 @Composable fun CategorySwitch(cat:String,onCat:(String)->Unit)=
@@ -1126,7 +1149,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
   else->when{installed<0->"Install";installed<a.versionCode->"Update";else->"Open"}}
  Column(horizontalAlignment=Alignment.CenterHorizontally){
   Button(onClick=onAction,modifier=Modifier.pressScale(),colors=ButtonDefaults.buttonColors(
-   containerColor=if(label=="Open")Card2 else Ink,contentColor=if(label=="Open")Ink else Color.Black),
+   containerColor=if(label=="Open")Card2 else Ink,contentColor=if(label=="Open")Ink else OnInk),
    shape=RoundedCornerShape(20.dp),contentPadding=PaddingValues(horizontal=18.dp,vertical=8.dp)){
    Text(label,fontWeight=FontWeight.SemiBold,fontSize=14.sp)}
   if(dl is Dl.Running){LinearProgressIndicator(progress={dl.pct/100f},color=Accent,
@@ -1150,7 +1173,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
 @Composable fun AppCard(a:StoreApp,installed:Int,dl:Dl,onOpen:()->Unit,onAction:()->Unit,
  wished:Boolean=false,onWish:()->Unit={},local:Int=0){
  Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=5.dp).clip(RoundedCornerShape(22.dp))
-  .background(Card).border(1.dp,Color(0x14FFFFFF),RoundedCornerShape(22.dp)).pressScale()
+  .background(Card).border(1.dp,Line,RoundedCornerShape(22.dp)).pressScale()
   .clickable{onOpen()}.padding(14.dp),verticalAlignment=Alignment.CenterVertically){
   AppIcon(a);Spacer(Modifier.width(14.dp))
   Column(Modifier.weight(1f)){
@@ -1186,7 +1209,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
  val total=pending.sumOf{it.sizeBytes}
  Column(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=6.dp)
   .clip(RoundedCornerShape(24.dp)).background(Card)
-  .border(1.dp,Color(0x22FFFFFF),RoundedCornerShape(24.dp)).padding(18.dp)){
+  .border(1.dp,Line,RoundedCornerShape(24.dp)).padding(18.dp)){
   Row(verticalAlignment=Alignment.CenterVertically){
    Icon(Icons.Filled.Apps,"App bundle",tint=Accent,modifier=Modifier.size(22.dp))
    Text("  All apps bundle",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp)}
@@ -1200,7 +1223,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
   Spacer(Modifier.height(10.dp))
   Button(onClick=onInstallAll,enabled=pending.isNotEmpty(),
    modifier=Modifier.pressScale(),
-   colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black,
+   colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk,
     disabledContainerColor=Card2,disabledContentColor=Dim),
    shape=RoundedCornerShape(18.dp)){
    Text(if(pending.isEmpty())"All installed" else "Install all ("+pending.size+")",
@@ -1224,7 +1247,10 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
  LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=110.dp)){
   item{Header();OfflineBanner(offline,fromCache)
    if(storeUpdate)StoreUpdateBanner(storeVn,selfDl,onSelfUpdate)
-   SearchPill("",{},enabled=false,onClick=onSearch)}
+   SearchPill("",{},enabled=false,onClick=onSearch)
+   AnnouncementBanner(apps,onOpen)}
+  if(apps.isNotEmpty())item{AppOfDaySection(apps,installed,downloads,
+   onOpen,onAction,localCounts)}
   if(featured!=null)item{EnterAnim(0){
    Column{Text("Featured today",color=Ink,fontSize=20.sp,fontWeight=FontWeight.Bold,
     modifier=Modifier.padding(20.dp,10.dp,20.dp,2.dp))
@@ -1234,7 +1260,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    Spacer(Modifier.height(6.dp))
    Column(Modifier.padding(horizontal=20.dp).clip(RoundedCornerShape(26.dp))
     .background(Brush.linearGradient(listOf(Color(0xFF0B1B24),Color(0xFF101014))))
-    .border(1.dp,Color(0x22FFFFFF),RoundedCornerShape(26.dp))){
+    .border(1.dp,Line,RoundedCornerShape(26.dp))){
     if(featured.banner.isNotBlank())
      RemoteImage(featured.banner,Modifier.fillMaxWidth().height(170.dp))
     Column(Modifier.padding(20.dp)){
@@ -1271,7 +1297,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
     items(cols){(title,key,sub)->
      val count=if(key=="All")apps.size else apps.count{it.cat==key}
      Column(Modifier.width(168.dp).clip(RoundedCornerShape(24.dp)).background(Card)
-      .border(1.dp,Color(0x22FFFFFF),RoundedCornerShape(24.dp)).pressScale()
+      .border(1.dp,Line,RoundedCornerShape(24.dp)).pressScale()
       .clickable{onCollection(key)}.padding(16.dp)){
       Icon(when(key){"AI"->Icons.Filled.AutoAwesome;"Tools"->Icons.Filled.Build
         "Entertainment"->Icons.Filled.PlayCircle;"Create"->Icons.Filled.Brush
@@ -1301,7 +1327,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
     it.downloads+(localCounts[it.id]?:0)}.thenBy{it.name})){i,a->
    Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=5.dp)
     .clip(RoundedCornerShape(22.dp)).background(Card)
-    .border(1.dp,Color(0x14FFFFFF),RoundedCornerShape(22.dp)).pressScale()
+    .border(1.dp,Line,RoundedCornerShape(22.dp)).pressScale()
     .clickable{onOpen(a)}.padding(14.dp),verticalAlignment=Alignment.CenterVertically){
     Box(Modifier.size(34.dp).clip(CircleShape)
      .background(if(i==0)Accent else Card2),contentAlignment=Alignment.Center){
@@ -1323,9 +1349,9 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
 
 @Composable fun Chip(text:String,selected:Boolean=false,onClick:()->Unit){
  Box(Modifier.clip(RoundedCornerShape(18.dp)).background(if(selected)Ink else Card2)
-  .border(1.dp,Color(0x22FFFFFF),RoundedCornerShape(18.dp)).pressScale()
+  .border(1.dp,Line,RoundedCornerShape(18.dp)).pressScale()
   .clickable{onClick()}.padding(horizontal=14.dp,vertical=8.dp)){
-  Text(text,color=if(selected)Color.Black else Ink,fontSize=13.sp,
+  Text(text,color=if(selected)OnInk else Ink,fontSize=13.sp,
    fontWeight=if(selected)FontWeight.SemiBold else FontWeight.Normal)}}
 
 @Composable fun SearchScreen(apps:List<StoreApp>,query:String,onQuery:(String)->Unit,onOpen:(StoreApp)->Unit,
@@ -1407,6 +1433,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    LazyRow(contentPadding=PaddingValues(horizontal=20.dp,vertical=6.dp),
     horizontalArrangement=Arrangement.spacedBy(8.dp)){
     items(suggestions){s->Chip(s){onPick(s)}}}}
+  item{QrScanCard(apps,onOpen)}
   itemsIndexed(list){i,a->EnterAnim(i){
    AppCard(a,installed(a),downloads[a.id]?:Dl.Idle,{onOpen(a)},{onAction(a)},
     a.id in wishlist,{onWish(a)},localCounts[a.id]?:0)}}
@@ -1467,7 +1494,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
    Text("Update check",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
    Text(lastCheckedText(lastChecked)+"  •  auto-checks every 12 hours",color=Dim,fontSize=12.sp)}
   Button(onClick=onCheck,enabled=!checking,modifier=Modifier.pressScale(),
-   colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
+   colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
    shape=RoundedCornerShape(18.dp)){
    Text(if(checking)"Checking…" else "Check now",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}}}
 
@@ -1534,7 +1561,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
    Button(onClick={val v=player;if(v!=null){
       if(v.isPlaying){v.pause();playing=false}else{v.start();playing=true}}},
     modifier=Modifier.pressScale(),
-    colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
+    colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
     shape=RoundedCornerShape(18.dp)){
     Icon(if(playing)Icons.Filled.Pause else Icons.Filled.PlayArrow,
      if(playing)"Pause" else "Play",modifier=Modifier.size(18.dp))
@@ -1557,13 +1584,14 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
    modifier=Modifier.padding(20.dp,10.dp,20.dp,4.dp));CheckRow(checking,lastChecked,onCheck)
    Text("Delta (partial) updates: not available. R2 Store downloads the full APK, because no patch files are published for these apps.",
     color=Dim,fontSize=12.sp,modifier=Modifier.padding(horizontal=20.dp,vertical=4.dp))
+   UpdateSizeCard(updates)
    AutoUpdateRow(autoUpdate,onAutoUpdate)
    NightScheduleCard()
    DownloadedFilesCard(emptyList(),onOfflineInstall)
    UpdateHistoryCard()
    StoreChangelogCard()
    if(updates.size>1)Button(onClick=onUpdateAll,modifier=Modifier.padding(horizontal=20.dp,vertical=6.dp).pressScale(),
-    colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
+    colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
     shape=RoundedCornerShape(18.dp)){
     Text("Update all (${updates.size}) — queued one by one",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
    if(queuedApps.isNotEmpty())Column(Modifier.padding(horizontal=20.dp,vertical=4.dp)){
@@ -1602,14 +1630,14 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
    OutlinedTextField(value=nameDraft,onValueChange={nameDraft=it.take(30)},
     placeholder={Text("Your name",color=Dim)},singleLine=true,modifier=Modifier.weight(1f),
     colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Ink,unfocusedTextColor=Ink,
-     focusedBorderColor=Accent,unfocusedBorderColor=Color(0x33FFFFFF)))}
+     focusedBorderColor=Accent,unfocusedBorderColor=LineStrong))}
   Spacer(Modifier.height(12.dp))
   Row(horizontalArrangement=Arrangement.spacedBy(12.dp)){
    ACCENTS.forEach{(name,color)->
     Column(horizontalAlignment=Alignment.CenterHorizontally){
      Box(Modifier.size(40.dp).clip(CircleShape).background(color)
       .border(if(colorDraft==name)3.dp else 1.dp,
-       if(colorDraft==name)Ink else Color(0x33FFFFFF),CircleShape)
+       if(colorDraft==name)Ink else LineStrong,CircleShape)
       .pressScale().clickable{colorDraft=name},contentAlignment=Alignment.Center){
       if(colorDraft==name)Icon(Icons.Filled.Check,name,tint=Color.Black,
        modifier=Modifier.size(18.dp))}
@@ -1620,7 +1648,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     prefs.edit().putString("profileName",n).putString("profileColor",colorDraft).apply()
     Toast.makeText(ctx,"Profile saved on this device",Toast.LENGTH_SHORT).show()},
    modifier=Modifier.pressScale(),
-   colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
+   colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
    shape=RoundedCornerShape(18.dp)){
    Text("Save profile",fontWeight=FontWeight.SemiBold)}}}
 
@@ -1671,6 +1699,10 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     Text("  Share card image",color=Ink)}}}
   item{CheckRow(checking,lastChecked,onCheck)}
   if(storeUpdate)item{StoreUpdateBanner(storeVn,selfDl,onSelfUpdate)}
+  item{AppearanceCard()}
+  item{QrScanCard(apps,onOpenApp)}
+  item{WishlistReminderCard(apps,wishlist)}
+  item{HistorySearchCard()}
   item{LocalProfileCard()}
   item{DeveloperEntryCard(onOpenDeveloper)}
   item{HealthCheckCard(apps,onOpenApp)}
@@ -1707,7 +1739,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
      Column(horizontalAlignment=Alignment.CenterHorizontally){
       Box(Modifier.size(42.dp).clip(CircleShape).background(color)
        .border(if(accentName==name)3.dp else 1.dp,
-        if(accentName==name)Ink else Color(0x33FFFFFF),CircleShape)
+        if(accentName==name)Ink else LineStrong,CircleShape)
        .pressScale().clickable{onAccent(name)},contentAlignment=Alignment.Center){
        if(accentName==name)Icon(Icons.Filled.Check,name,tint=Color.Black,
         modifier=Modifier.size(20.dp))}
@@ -1745,7 +1777,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))
    Spacer(Modifier.height(12.dp))
    Button(onClick=onReplayTour,modifier=Modifier.pressScale(),
-    colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
+    colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
     shape=RoundedCornerShape(18.dp)){
     Text("Replay tour",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}}}
   item{Text("R2 Store v"+STORE_VN,color=Dim,fontSize=12.sp,
@@ -1786,7 +1818,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     IconButton(onClick=onShare){Icon(Icons.Filled.Share,"Share",tint=Ink)}}
    if(a.banner.isNotBlank())
     Box(Modifier.fillMaxWidth().padding(horizontal=20.dp).height(240.dp)
-     .clip(RoundedCornerShape(26.dp)).border(1.dp,Color(0x22FFFFFF),RoundedCornerShape(26.dp))
+     .clip(RoundedCornerShape(26.dp)).border(1.dp,Line,RoundedCornerShape(26.dp))
      .pressScale().clickable{viewerIndex=0}){
      RemoteImage(a.banner,Modifier.fillMaxSize())
      Box(Modifier.fillMaxSize().background(
@@ -1913,6 +1945,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
      .clickable{viewerIndex=i+(if(a.banner.isNotBlank())1 else 0)})}}
    Text("Tap a screenshot to view fullscreen, then swipe between them.",
     color=Dim,fontSize=12.sp,modifier=Modifier.padding(horizontal=20.dp,vertical=6.dp))}
+  item{CompatibilityCard(a,installed)}
   item{DataSafetyCard(a)}
   item{BetaDetailCard(a,installed,dl){onBetaAction(a)}}
   item{AppNoteCard(a)}
@@ -1959,7 +1992,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
      placeholder={Text("Write your review (saved on this device)",color=Dim)},
      modifier=Modifier.fillMaxWidth(),minLines=2,
      colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Ink,unfocusedTextColor=Ink,
-      focusedBorderColor=Accent,unfocusedBorderColor=Color(0x33FFFFFF)))
+      focusedBorderColor=Accent,unfocusedBorderColor=LineStrong))
     Spacer(Modifier.height(10.dp))
     Row{Button(onClick={myReview=reviewDraft.trim()
        prefs.edit().putString("review_"+a.id,myReview).apply()
@@ -1969,7 +2002,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
          if(ok)"Review sent to server" else "Could not reach reviews server; saved on device",
          Toast.LENGTH_SHORT).show()}}
        else Toast.makeText(ctx,"Review saved on this device",Toast.LENGTH_SHORT).show()},
-      colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
+      colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
       shape=RoundedCornerShape(18.dp)){Text("Save review",fontWeight=FontWeight.SemiBold)}
      if(myReview.isNotBlank()){Spacer(Modifier.width(10.dp))
       OutlinedButton(onClick={myReview="";reviewDraft="";myRating=0
@@ -1999,7 +2032,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  val bmp=remember(text){try{qrBitmap(text)}catch(e:Exception){null}}
  Dialog(onDismissRequest=onClose){
   Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Card)
-   .border(1.dp,Color(0x22FFFFFF),RoundedCornerShape(26.dp)).padding(22.dp),
+   .border(1.dp,Line,RoundedCornerShape(26.dp)).padding(22.dp),
    horizontalAlignment=Alignment.CenterHorizontally){
    Text(title,color=Ink,fontSize=18.sp,fontWeight=FontWeight.Bold)
    Text("Scan with a phone camera. The QR code is made inside R2 Store; no external service is used.",
@@ -2018,7 +2051,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     Button(onClick={ctx.startActivity(Intent.createChooser(
        Intent(Intent.ACTION_SEND).setType("text/plain")
         .putExtra(Intent.EXTRA_TEXT,title+":\n"+text),"Share"))},
-     colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
+     colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
      shape=RoundedCornerShape(18.dp)){Text("Share",fontWeight=FontWeight.SemiBold)}
     Spacer(Modifier.width(10.dp))
     TextButton(onClick=onClose){Text("Close",color=Ink)}}}}}
@@ -2030,7 +2063,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   try{safetyCheck(ctx,a,file)}catch(e:Exception){null}}}
  Dialog(onDismissRequest=onCancel){
   Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Card)
-   .border(1.dp,Color(0x22FFFFFF),RoundedCornerShape(26.dp)).padding(22.dp)
+   .border(1.dp,Line,RoundedCornerShape(26.dp)).padding(22.dp)
    .verticalScroll(rememberScrollState())){
    Row(verticalAlignment=Alignment.CenterVertically){
     Icon(Icons.Filled.VerifiedUser,"Safety check",tint=Green,modifier=Modifier.size(26.dp))
@@ -2081,7 +2114,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
      Text("Cancel",color=Ink)}
     Spacer(Modifier.width(10.dp))
     Button(onClick=onInstall,enabled=safety!=null,
-     colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
+     colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
      shape=RoundedCornerShape(18.dp)){
      Text("Install",fontWeight=FontWeight.SemiBold)}}}}}
 
@@ -2098,7 +2131,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   OutlinedTextField(value=value,onValueChange=onValue,singleLine=singleLine,
    modifier=Modifier.fillMaxWidth(),
    colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Ink,unfocusedTextColor=Ink,
-    focusedBorderColor=Accent,unfocusedBorderColor=Color(0x33FFFFFF)))}}
+    focusedBorderColor=Accent,unfocusedBorderColor=LineStrong))}}
 
 @Composable fun PublishScreen(onBack:()->Unit){
  val ctx=LocalContext.current
@@ -2119,6 +2152,9 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  var dsCollected by remember{mutableStateOf("")}
  var dsShared by remember{mutableStateOf("")}
  var dsNote by remember{mutableStateOf("")}
+ var languages by remember{mutableStateOf("English")}
+ var minSdk by remember{mutableStateOf("26")}
+ var archs by remember{mutableStateOf("arm64-v8a")}
  var generated by remember{mutableStateOf("")}
  var error by remember{mutableStateOf("")}
  fun generate(){
@@ -2151,6 +2187,13 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   val ds=JSONObject();ds.put("collected",dsCollected.trim())
   ds.put("shared",dsShared.trim());ds.put("note",dsNote.trim())
   o.put("dataSafety",ds)
+  val langArr=JSONArray();languages.split(",").map{it.trim()}
+   .filter{it.isNotBlank()}.forEach{langArr.put(it)}
+  o.put("languages",langArr)
+  o.put("minSdk",minSdk.toIntOrNull()?:0)
+  val archArr=JSONArray();archs.split(",").map{it.trim()}
+   .filter{it.isNotBlank()}.forEach{archArr.put(it)}
+  o.put("architectures",archArr)
   o.put("rating",JSONObject.NULL);o.put("downloads",0)
   o.put("devVerified",devVerified)
   if(videoUrl.isBlank())o.put("videoUrl",JSONObject.NULL) else o.put("videoUrl",videoUrl.trim())
@@ -2205,6 +2248,13 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
      singleLine=false)
     PublishField("Data safety: note",dsNote,{dsNote=it},
      "Optional extra note for the Data safety section.",singleLine=false)
+    PublishField("Languages",languages,{languages=it},
+     "Comma-separated, for example English, Hindi (voice)")
+    Row{Box(Modifier.weight(1f)){PublishField("Minimum Android API",minSdk,{minSdk=it},
+      "26 = Android 8.0, 28 = Android 9, 24 = Android 7.0")}
+     Spacer(Modifier.width(12.dp))
+     Box(Modifier.weight(1f)){PublishField("Architectures",archs,{archs=it},
+      "Comma-separated, for example arm64-v8a or universal")}}
     PublishField("Permissions",permissions,{permissions=it},
      "Optional comma-separated Android permissions, for example android.permission.INTERNET, android.permission.CAMERA. Shown on the app page; the safety check also reads the real list from the APK.",
      singleLine=false)
@@ -2235,7 +2285,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
       Button(onClick={val cm=ctx.getSystemService(ClipboardManager::class.java)
         cm.setPrimaryClip(ClipData.newPlainText("R2 Store catalog entry",generated))
         Toast.makeText(ctx,"Catalog entry copied",Toast.LENGTH_SHORT).show()},
-       colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
+       colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
        shape=RoundedCornerShape(18.dp)){Text("Copy JSON",fontWeight=FontWeight.SemiBold)}
       Spacer(Modifier.width(10.dp))
       OutlinedButton(onClick={ctx.startActivity(Intent.createChooser(
@@ -2283,7 +2333,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.NumberPassword),
   modifier=Modifier.fillMaxWidth().padding(vertical=5.dp),
   colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Ink,unfocusedTextColor=Ink,
-   focusedBorderColor=Accent,unfocusedBorderColor=Color(0x33FFFFFF)))}
+   focusedBorderColor=Accent,unfocusedBorderColor=LineStrong))}
 
 @Composable fun ParentalPinCard(pinEnabled:Boolean,onPinEnabled:(Boolean)->Unit){
  val ctx=LocalContext.current
@@ -2323,7 +2373,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
        msg="Parental PIN saved. It will be asked before every install."
        Toast.makeText(ctx,"Parental PIN saved",Toast.LENGTH_SHORT).show()}}},
     modifier=Modifier.pressScale(),
-    colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
+    colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
     shape=RoundedCornerShape(18.dp)){
     Text(if(pinEnabled)"Change PIN" else "Set PIN",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
    if(pinEnabled){Spacer(Modifier.width(10.dp))
@@ -2343,7 +2393,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  var error by remember{mutableStateOf("")}
  Dialog(onDismissRequest=onCancel){
   Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Card)
-   .border(1.dp,Color(0x22FFFFFF),RoundedCornerShape(26.dp)).padding(22.dp)){
+   .border(1.dp,Line,RoundedCornerShape(26.dp)).padding(22.dp)){
    Row(verticalAlignment=Alignment.CenterVertically){
     Icon(Icons.Filled.Lock,"PIN required",tint=Accent,modifier=Modifier.size(24.dp))
     Text("  Parental PIN required",color=Ink,fontSize=18.sp,fontWeight=FontWeight.Bold)}
@@ -2361,7 +2411,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
       val hash=prefs.getString("pinHash","")?:""
       if(salt.isNotBlank()&&pinHash(salt,pin)==hash)onOk()
       else{error="Wrong PIN. Install blocked.";pin=""}},
-     colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
+     colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
      shape=RoundedCornerShape(18.dp)){
      Text("Unlock & install",fontWeight=FontWeight.SemiBold)}}}}}
 
@@ -2420,13 +2470,13 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
    placeholder={Text("https://your-project.supabase.co",color=Dim)},
    modifier=Modifier.fillMaxWidth().padding(vertical=5.dp),
    colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Ink,unfocusedTextColor=Ink,
-    focusedBorderColor=Accent,unfocusedBorderColor=Color(0x33FFFFFF)))
+    focusedBorderColor=Accent,unfocusedBorderColor=LineStrong))
   OutlinedTextField(value=key,onValueChange={key=it.trim()},singleLine=true,
    label={Text("Publishable anon key",color=Dim)},
    visualTransformation=PasswordVisualTransformation(),
    modifier=Modifier.fillMaxWidth().padding(vertical=5.dp),
    colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Ink,unfocusedTextColor=Ink,
-    focusedBorderColor=Accent,unfocusedBorderColor=Color(0x33FFFFFF)))
+    focusedBorderColor=Accent,unfocusedBorderColor=LineStrong))
   Text("WARNING: paste only the publishable anon key. NEVER paste the service_role key anywhere in this app: it bypasses all security rules and must stay secret in your Supabase dashboard.",
    color=Color(0xFFFF453A),fontSize=12.sp,modifier=Modifier.padding(vertical=4.dp))
   Row(Modifier.padding(top=8.dp)){
@@ -2444,7 +2494,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
        Toast.makeText(ctx,"Supabase settings saved on this device",
         Toast.LENGTH_SHORT).show()}}},
     modifier=Modifier.pressScale(),
-    colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
+    colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
     shape=RoundedCornerShape(18.dp)){
     Text("Save",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
    Spacer(Modifier.width(10.dp))
@@ -2489,7 +2539,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
    Row(Modifier.padding(horizontal=20.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)){
     listOf(a,b).forEach{app->
      Column(Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(Card)
-      .border(1.dp,Color(0x14FFFFFF),RoundedCornerShape(22.dp)).padding(16.dp)){
+      .border(1.dp,Line,RoundedCornerShape(22.dp)).padding(16.dp)){
       AppIcon(app,56);Spacer(Modifier.height(10.dp))
       Row(verticalAlignment=Alignment.CenterVertically){
        Text(app.name,color=Ink,fontWeight=FontWeight.Bold,fontSize=17.sp)
@@ -2556,6 +2606,8 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   set.put("wifiOnly",prefs.getBoolean("wifiOnly",false))
   set.put("autoUpdate",prefs.getBoolean("autoUpdate",false))
   set.put("batterySaver",batterySaverState.value)
+  set.put("themeMode",themeModeState.value)
+  set.put("perfMode",perfModeState.value)
   set.put("betaChannel",betaChannelState.value)
   set.put("favDev_Gyan",favDevState.value)
   set.put("nightWifi",prefs.getBoolean("nightWifi",false))
@@ -2671,7 +2723,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   Row{
    Button(onClick={saveLauncher.launch("r2store-settings-backup.json")},
     modifier=Modifier.pressScale(),
-    colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
+    colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
     shape=RoundedCornerShape(18.dp)){
     Text("Save backup file",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
    Spacer(Modifier.width(10.dp))
@@ -2696,11 +2748,11 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
    placeholder={Text("Paste backup JSON here",color=Dim)},
    modifier=Modifier.fillMaxWidth().padding(top=8.dp),minLines=2,maxLines=5,
    colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Ink,unfocusedTextColor=Ink,
-    focusedBorderColor=Accent,unfocusedBorderColor=Color(0x33FFFFFF)))
+    focusedBorderColor=Accent,unfocusedBorderColor=LineStrong))
   Spacer(Modifier.height(10.dp))
   Row{
    Button(onClick={doImport(importText)},modifier=Modifier.pressScale(),
-    colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
+    colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
     shape=RoundedCornerShape(18.dp)){
     Text("Import pasted backup",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
    Spacer(Modifier.width(10.dp))
@@ -3141,7 +3193,7 @@ fun appSizeInfo(ctx:Context,a:StoreApp):Pair<Long,String>{
       onInstall(app,f)},
      modifier=Modifier.pressScale(),
      colors=ButtonDefaults.buttonColors(containerColor=Ink,
-      contentColor=Color.Black),shape=RoundedCornerShape(16.dp),
+      contentColor=OnInk),shape=RoundedCornerShape(16.dp),
      contentPadding=PaddingValues(horizontal=14.dp,vertical=6.dp)){
      Text("Install",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
     TextButton(onClick={if(f.delete()){refresh++
@@ -3197,7 +3249,7 @@ fun appSizeInfo(ctx:Context,a:StoreApp):Pair<Long,String>{
        msg="Store PIN saved. It will be asked next time R2 Store opens."
        Toast.makeText(ctx,"Store PIN saved",Toast.LENGTH_SHORT).show()}}},
     modifier=Modifier.pressScale(),
-    colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
+    colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
     shape=RoundedCornerShape(18.dp)){
     Text(if(enabled)"Change store PIN" else "Set store PIN",
      fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
@@ -3220,7 +3272,7 @@ fun appSizeInfo(ctx:Context,a:StoreApp):Pair<Long,String>{
   horizontalAlignment=Alignment.CenterHorizontally,
   verticalArrangement=Arrangement.Center){
   Box(Modifier.size(76.dp).clip(RoundedCornerShape(22.dp)).background(Card2)
-   .border(1.dp,Color(0x33FFFFFF),RoundedCornerShape(22.dp)),
+   .border(1.dp,LineStrong,RoundedCornerShape(22.dp)),
    contentAlignment=Alignment.Center){
    Icon(Icons.Filled.Lock,"Locked",tint=Ink,modifier=Modifier.size(34.dp))}
   Text("R2 Store is locked",color=Ink,fontSize=24.sp,fontWeight=FontWeight.Bold,
@@ -3238,7 +3290,7 @@ fun appSizeInfo(ctx:Context,a:StoreApp):Pair<Long,String>{
     if(salt.isNotBlank()&&pinHash(salt,pin)==hash)onUnlock()
     else{error="Wrong PIN. Try again.";pin=""}},
    modifier=Modifier.fillMaxWidth().pressScale(),
-   colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
+   colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
    shape=RoundedCornerShape(20.dp)){
    Text("Unlock R2 Store",fontWeight=FontWeight.SemiBold,fontSize=15.sp)}
   Text("Forgot the PIN? Clear R2 Store app data in Android Settings "+
