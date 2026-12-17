@@ -1,5 +1,5 @@
 {
- "version": 8,
+ "version": 9,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -96,7 +96,9 @@
     }
    ],
    "shotsNote": "First screenshot is a real photo of R2 BLE on the owner's phone (status bar and paired-device list cropped out for privacy). The other images are branded PREVIEW graphics, not real screenshots.",
-   "beta": null
+   "beta": null,
+   "price": "Free",
+   "free": true
   },
   {
    "id": "r2pro",
@@ -136,7 +138,9 @@
     }
    ],
    "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
-   "beta": null
+   "beta": null,
+   "price": "Free",
+   "free": true
   },
   {
    "id": "agentx",
@@ -176,7 +180,9 @@
     }
    ],
    "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
-   "beta": null
+   "beta": null,
+   "price": "Free",
+   "free": true
   },
   {
    "id": "rout",
@@ -211,7 +217,9 @@
     }
    ],
    "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
-   "beta": null
+   "beta": null,
+   "price": "Free",
+   "free": true
   },
   {
    "id": "max",
@@ -246,7 +254,9 @@
     }
    ],
    "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
-   "beta": null
+   "beta": null,
+   "price": "Free",
+   "free": true
   }
  ],
  "storeVersionCode": 8,
