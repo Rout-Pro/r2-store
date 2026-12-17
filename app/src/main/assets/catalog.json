@@ -298,7 +298,6 @@
  "storeVersionCode": 10,
  "storeVersionName": "1.9.0",
  "storeDownloadUrl": "https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk",
- "storeSizeBytes": 0,
- "storeSha256": null,
- "storeNote": "PLACEHOLDER: storeSizeBytes/storeSha256 are finalized after the v1.9.0 build is published to the permanent store release link."
+ "storeSizeBytes": 11605127,
+ "storeSha256": "a2ed38cb483ff6fc75f7eab66fa59b981839f5c966db01dc65ff6189bfbb858b"
 }
