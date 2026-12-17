@@ -137,7 +137,7 @@ class DownloadService : Service() {
   val canvas = Canvas(bmp)
   val paint = Paint(Paint.ANTI_ALIAS_FLAG)
   paint.shader = LinearGradient(0f, 0f, size.toFloat(), size.toFloat(),
-   0xFF0E7C86.toInt(), 0xFF0A84FF.toInt(), Shader.TileMode.CLAMP)
+   0xFF000000.toInt(), 0xFF8F0000.toInt(), Shader.TileMode.CLAMP)
   canvas.drawRoundRect(RectF(0f, 0f, size.toFloat(), size.toFloat()),
    36f, 36f, paint)
   paint.shader = null
