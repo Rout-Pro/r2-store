@@ -524,10 +524,10 @@ class MainActivity:ComponentActivity(){
   loadV21Prefs(this)
   batterySaverState.value=bootPrefs.getBoolean("batterySaver",false)
   betaChannelState.value=bootPrefs.getBoolean("betaChannel",false)
-  iconPackState.value=bootPrefs.getString("iconPack","Glass")!!
+  iconPackState.value=bootPrefs.getString("iconPack","Glass")?:"Glass"
   highContrastState.value=bootPrefs.getBoolean("highContrast",false)
   perfModeState.value=bootPrefs.getBoolean("perfMode",false)
-  applyThemeMode(this,bootPrefs.getString("themeMode","Dark")!!)
+  applyThemeMode(this,bootPrefs.getString("themeMode","Dark")?:"Dark")
   scheduleUpdateChecks(this,updateIntervalState.value,false)
   if(bootPrefs.getBoolean("nightWifi",false))scheduleNightDownloads(this)
   val startTab=(intent?.getIntExtra("tab",-1)?.takeIf{it>=0}
@@ -554,7 +554,13 @@ val imgCache=mutableMapOf<String,Bitmap>()
     val c=URL(url).openConnection() as HttpURLConnection;c.connectTimeout=8000;c.readTimeout=12000
     if(c.responseCode!=200)throw Exception("img ${c.responseCode}")
     c.inputStream.readBytes().also{f.writeBytes(it)}}
-   BitmapFactory.decodeByteArray(bytes,0,bytes.size)?.let{b->
+   val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true}
+   BitmapFactory.decodeByteArray(bytes,0,bytes.size,bounds)
+   var sample=1
+   while(bounds.outWidth/sample>1080||bounds.outHeight/sample>1080)sample*=2
+   val opts=BitmapFactory.Options().apply{inSampleSize=sample}
+   BitmapFactory.decodeByteArray(bytes,0,bytes.size,opts)?.let{b->
+    if(imgCache.size>40)imgCache.clear()
     imgCache[url]=b;withContext(Dispatchers.Main){bmp=b}}
   }catch(e:Exception){}}}
  if(bmp!=null)Image(bmp!!.asImageBitmap(),null,modifier,contentScale=contentScale)
@@ -589,7 +595,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
  var lastChecked by remember{mutableStateOf(prefs.getLong("lastChecked",0L))}
  var checking by remember{mutableStateOf(false)}
  var recents by remember{mutableStateOf(
-  prefs.getString("recents","")!!.split("\n").filter{it.isNotBlank()})}
+  (prefs.getString("recents","")?:"").split("\n").filter{it.isNotBlank()})}
  var offline by remember{mutableStateOf(false)}
  var catalogFromCache by remember{mutableStateOf(false)}
  var showPublish by remember{mutableStateOf(false)}
@@ -615,20 +621,20 @@ val imgCache=mutableMapOf<String,Bitmap>()
  var qrTitle by remember{mutableStateOf("")}
  var safetyFor by remember{mutableStateOf<Pair<StoreApp,File>?>(null)}
  var wishlist by remember{mutableStateOf(
-  prefs.getStringSet("wishlist",emptySet())!!.toSet())}
+  (prefs.getStringSet("wishlist",emptySet())?:emptySet()).toSet())}
  var recentlyViewed by remember{mutableStateOf(
-  prefs.getString("recentlyViewed","")!!.split("\n").filter{it.isNotBlank()})}
+  (prefs.getString("recentlyViewed","")?:"").split("\n").filter{it.isNotBlank()})}
  fun openApp(a:StoreApp){detail=a
   recentlyViewed=(listOf(a.id)+recentlyViewed.filter{it!=a.id}).take(10)
   prefs.edit().putString("recentlyViewed",recentlyViewed.joinToString("\n")).apply()}
  fun clearRecentlyViewed(){recentlyViewed=emptyList()
   prefs.edit().remove("recentlyViewed").apply()
   Toast.makeText(ctx,"Recently viewed cleared",Toast.LENGTH_SHORT).show()}
- var accentName by remember{mutableStateOf(prefs.getString("accent","Blue")!!)}
+ var accentName by remember{mutableStateOf(prefs.getString("accent","Blue")?:"Blue")}
  val localCounts=remember{mutableStateMapOf<String,Int>()}
  LaunchedEffect(Unit){ACCENTS.firstOrNull{it.first==accentName}?.let{accentState.value=it.second}
-  profileNameState.value=prefs.getString("profileName","Gyan")!!.ifBlank{"Gyan"}
-  profileColorState.value=prefs.getString("profileColor","Blue")!!
+  profileNameState.value=(prefs.getString("profileName","Gyan")?:"Gyan").ifBlank{"Gyan"}
+  profileColorState.value=prefs.getString("profileColor","Blue")?:"Blue"
   prefs.all.forEach{(k,v)->if(k.startsWith("dlcount_")&&v is Int)
    localCounts[k.removePrefix("dlcount_")]=v}}
  fun toggleWish(a:StoreApp){wishlist=if(a.id in wishlist)wishlist-a.id else wishlist+a.id
@@ -667,7 +673,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
        HistoryLog.add(ctx,"Update available",a.name,
         "versionCode $v",a.versionName+" (versionCode "+a.versionCode+")")}}}
     if(manual)Toast.makeText(ctx,"Catalog updated",Toast.LENGTH_SHORT).show()}
-  }catch(e:Exception){withContext(Dispatchers.Main){offline=!isOnline(ctx)||true
+  }catch(e:Exception){withContext(Dispatchers.Main){offline=!isOnline(ctx)
     if(manual)Toast.makeText(ctx,
      if(isOnline(ctx))"Check failed: ${e.message}. Showing saved catalog."
      else "You are offline. Showing saved catalog.",Toast.LENGTH_LONG).show()}}
@@ -691,7 +697,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
  LaunchedEffect(apps){if(startAppId.isNotBlank()&&!startAppHandled&&apps.isNotEmpty()){
   startAppHandled=true;apps.firstOrNull{it.id==startAppId}?.let{openApp(it)}}}
  // Keep the home-screen widget count in step with the catalog check.
- LaunchedEffect(apps,refresh){
+ LaunchedEffect(apps,storeVcSeen){
   if(apps.isNotEmpty()){
    val n=apps.count{val v=installedVcOf(ctx,it.pkg);v>=0&&it.versionCode>v}+
     (if(storeVcSeen>STORE_VC)1 else 0)
@@ -1879,8 +1885,10 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
     shape=RoundedCornerShape(18.dp)){
     Text("Replay tour",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}}}
-  item{Text("R2 Store v"+STORE_VN,color=Dim,fontSize=12.sp,
-    modifier=Modifier.padding(horizontal=20.dp,vertical=6.dp))}}}
+  item{Column(Modifier.padding(horizontal=20.dp,vertical=10.dp)){
+   AnimatedDeveloperCredit()
+   Text("R2 Store v"+STORE_VN+"  •  Apps by Gyan",color=Dim,fontSize=12.sp,
+    modifier=Modifier.padding(top=4.dp))}}}
 
 @Composable fun DetailScreen(a:StoreApp,installed:Int,dl:Dl,onBack:()->Unit,onAction:()->Unit,onShare:()->Unit,
  wished:Boolean=false,onWish:()->Unit={},local:Int=0,onQr:()->Unit={},
@@ -1893,7 +1901,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  val ctx=LocalContext.current
  val prefs=remember{ctx.getSharedPreferences("r2store",Context.MODE_PRIVATE)}
  var myRating by remember(a.id){mutableStateOf(prefs.getInt("rating_"+a.id,0))}
- var myReview by remember(a.id){mutableStateOf(prefs.getString("review_"+a.id,"")!!)}
+ var myReview by remember(a.id){mutableStateOf((prefs.getString("review_"+a.id,"")?:""))}
  var reviewDraft by remember(a.id){mutableStateOf(myReview)}
  var viewerIndex by remember{mutableStateOf<Int?>(null)}
  val trailerImages=(listOf(a.banner)+a.shots).filter{it.isNotBlank()}
