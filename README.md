@@ -2,6 +2,19 @@
 
 Apps by Gyan. Catalog: catalog.json (edit the "apps" list to publish or update an app; the in-app Developer publish panel generates an entry). English UI, black liquid glass, expanding capsule dock, category tab-switch.
 
+v1.7.0 (versionCode 8) adds:
+
+- App request form (Profile): saved on device, share to the developer manually; request server NOT CONFIGURED, nothing uploads automatically.
+- Beta testing channel toggle (Profile) + catalog `beta` field per app (`beta: {versionName, versionCode, downloadUrl, sizeBytes, sha256, notes}` or `null`); app page installs the published beta through the same safety/PIN flow, honestly says when no beta is published. All current apps have `beta: null`.
+- App news on Home from catalog changelog/history; tap opens the app.
+- Download speed test: real measured fetch of a catalog image, labelled estimate.
+- Battery saver toggle: stops slide-in/press/shimmer animation, faster screen changes.
+- Icon pack (Glass/Mono/Accent/Outline) for in-app app icons; home-screen icons unchanged.
+- Gift this app on the app page: share-card image with store link; no payment/gift server.
+- Store statistics local dashboard (this device only, no server totals).
+- My other devices: paste another phone's backup JSON and compare installed apps, queue missing ones; account sync NOT CONFIGURED.
+- Help FAQ chat with local answers; support server NOT CONFIGURED.
+
 v1.6.0 (versionCode 7) adds:
 
 - App collections on Home (AI Apps, Tools, Entertainment, Create, All by Gyan), derived from catalog categories; tap opens the collection list.
