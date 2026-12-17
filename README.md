@@ -37,3 +37,14 @@ Free backend options researched (all need Gyan's own account; nothing is created
 3. **A tiny self-hosted server** (any always-on machine) implementing the three endpoints above over https.
 
 Until one of these exists and `backend.enabled` is true with a real `baseUrl`, ratings, reviews, profile and wishlist stay on the device only, and the UI says so. No credentials, API keys or tokens belong in this repo or in the APK.
+
+v1.4.0 (versionCode 5) adds:
+
+- Supabase-ready backend setup guide in Profile: step-by-step project creation, copy buttons for tables SQL (ratings/downloads/app_aggregates view) and RLS SQL, project URL + publishable anon key entered in app only (stored locally on the phone, never in repo/catalog/chat), service_role warning + rejection, Test connection against Supabase REST, NOT CONFIGURED status until filled. Ratings/reviews/downloads sync to Supabase REST (PostgREST) when configured; honest labels otherwise.
+- Real R2 BLE screenshot (owner's phone, status bar + paired-device list cropped for privacy) replaces the first branded shot; Iris shots are approved HTML-preview screenshots; other apps keep branded graphics labelled PREVIEW in the catalog `shotsNote` shown on the detail page. No verified app video exists yet, so video preview honestly stays "No video preview yet".
+- Local new-app/new-version notifications: the 12-hour WorkManager check now also notifies when the catalog gains a new app id or a version bump versus last seen. Instant server push (FCM) is labelled NOT CONFIGURED.
+- Voice search: mic button in Search (system speech recognizer), fills the query, graceful message if no recognizer.
+- App compare: Apps > Compare two apps, side-by-side version/size/category/rating/downloads/status/what's new with install buttons.
+- Wi-Fi only downloads toggle (Profile, persisted): downloads blocked on mobile data with a clear message.
+- Parental PIN lock for installs (Profile): 4-6 digit PIN stored as a salted SHA-256 hash locally, required before every install when enabled, wrong PIN blocked. Local lock only.
+- Store self-update banner (Home/Updates/Profile) when the catalog `storeVersionCode` is newer than installed; Update downloads the permanent APK through the same queue/safety/PIN flow. Catalog fields `storeDownloadUrl`, `storeSizeBytes`, `storeSha256` describe the store APK.
