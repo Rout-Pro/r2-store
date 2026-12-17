@@ -100,8 +100,8 @@ import java.util.zip.ZipInputStream
 
 const val CATALOG_URL="https://raw.githubusercontent.com/Rout-Pro/r2-store/main/catalog.json"
 const val STORE_LINK="https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk"
-const val STORE_VC=15
-const val STORE_VN="2.3.1"
+const val STORE_VC=16
+const val STORE_VN="2.4.0"
 
 data class Hist(val version:String,val date:String,val notes:String)
 data class StoreApp(val id:String,val name:String,val dev:String,val cat:String,val sub:String,
@@ -129,9 +129,9 @@ val highContrastState=mutableStateOf(false)
 val largeTextState=mutableStateOf(false)
 val Bg:Color get()=if(lightThemeState.value)Color(0xFFF2F2F7) else Color(0xFF000000)
 val Card:Color get()=when{lightThemeState.value->Color(0xFFFFFFFF)
- highContrastState.value->Color(0xFF1B1B22);else->Color(0xFF101014)}
+ highContrastState.value->Color(0xFF1B1B22);else->Color(0xFF14141A)}
 val Card2:Color get()=when{lightThemeState.value->Color(0xFFE9E9F0)
- highContrastState.value->Color(0xFF26262F);else->Color(0xFF17171D)}
+ highContrastState.value->Color(0xFF26262F);else->Color(0xFF1D1D24)}
 val Ink:Color get()=when{lightThemeState.value->Color(0xFF111116)
  highContrastState.value->Color(0xFFFFFFFF);else->Color(0xFFF5F5F7)}
 val OnInk:Color get()=if(lightThemeState.value)Color(0xFFFFFFFF) else Color(0xFF000000)
@@ -139,8 +139,8 @@ val Dim:Color get()=when{lightThemeState.value->Color(0xFF5A5A66)
  highContrastState.value->Color(0xFFD8D8E2);else->Color(0xFF9A9AA3)}
 // Dark values mirror the light alphas in white. (Was `else Line` /
  // `else LineStrong`: infinite recursion = crash in dark theme.)
-val Line:Color get()=if(lightThemeState.value)Color(0x1F000000) else Color(0x1FFFFFFF)
-val LineStrong:Color get()=if(lightThemeState.value)Color(0x33000000) else Color(0x33FFFFFF)
+val Line:Color get()=if(lightThemeState.value)Color(0x14000000) else Color(0x14FFFFFF)
+val LineStrong:Color get()=if(lightThemeState.value)Color(0x24000000) else Color(0x24FFFFFF)
 val accentState=mutableStateOf(Color(0xFF0A84FF))
 val Accent:Color get()=accentState.value
 val ACCENTS=listOf("Blue" to Color(0xFF0A84FF),"Purple" to Color(0xFFBF5AF2),
@@ -602,10 +602,10 @@ val imgCache=mutableMapOf<String,Bitmap>()
 @Composable fun EnterAnim(index:Int,content:@Composable ()->Unit){
  var shown by remember{mutableStateOf(false)}
  LaunchedEffect(Unit){if(!animationsOff())
-  delay((index.coerceAtMost(10)*55).toLong());shown=true}
+  delay((index.coerceAtMost(6)*30).toLong());shown=true}
  val a by animateFloatAsState(if(shown)1f else 0f,
-  tween(if(animationsOff())1 else 380),label="enter")
- Box(Modifier.alpha(a).offset(y=((1f-a)*18).dp)){content()}}
+  tween(if(animationsOff())1 else 260),label="enter")
+ Box(Modifier.alpha(a).offset(y=((1f-a)*10).dp)){content()}}
 
 @Composable fun StoreRoot(startTab:Int=0,startAppId:String="",startAppsMode:String=""){
  val ctx=LocalContext.current; val scope=rememberCoroutineScope()
@@ -1206,20 +1206,20 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
  val items=listOf(Triple("Home",Icons.Filled.Home,0),Triple("Search",Icons.Filled.Search,1),
   Triple("Apps",Icons.Filled.GridView,2),Triple("Updates",Icons.Filled.Download,3),
   Triple("Profile",Icons.Filled.Person,4))
- Box(Modifier.fillMaxSize().padding(14.dp),contentAlignment=Alignment.BottomCenter){
-  Row(Modifier.clip(RoundedCornerShape(32.dp)).background(Glass)
-   .border(1.dp,LineStrong,RoundedCornerShape(32.dp)).padding(6.dp),
+ Box(Modifier.fillMaxSize().padding(12.dp),contentAlignment=Alignment.BottomCenter){
+  Row(Modifier.clip(RoundedCornerShape(28.dp)).background(Glass)
+   .border(1.dp,Line,RoundedCornerShape(28.dp)).padding(5.dp),
    verticalAlignment=Alignment.CenterVertically){
    items.forEach{(label,icon,idx)->val sel=tab==idx
     val bg by animateColorAsState(if(sel)Ink else Color.Transparent,tween(300),label="dock")
-    Row(Modifier.clip(RoundedCornerShape(26.dp)).background(bg).pressScale()
-     .clickable{onTab(idx)}.padding(horizontal=if(sel)16.dp else 12.dp,vertical=10.dp),
+    Row(Modifier.clip(RoundedCornerShape(22.dp)).background(bg).pressScale()
+     .clickable{onTab(idx)}.padding(horizontal=if(sel)14.dp else 11.dp,vertical=8.dp),
      verticalAlignment=Alignment.CenterVertically){
-     Box{Icon(icon,label,tint=if(sel)OnInk else Dim,modifier=Modifier.size(22.dp))
+     Box{Icon(icon,label,tint=if(sel)OnInk else Dim,modifier=Modifier.size(21.dp))
       if(idx==3&&badge>0)Box(Modifier.align(Alignment.TopEnd).offset(6.dp,(-4).dp).size(16.dp)
        .clip(CircleShape).background(Green),contentAlignment=Alignment.Center){
        Text("$badge",color=Color.Black,fontSize=10.sp,fontWeight=FontWeight.Bold)}}
-     AnimatedVisibility(sel){Text("  $label",color=OnInk,fontWeight=FontWeight.SemiBold,fontSize=14.sp)}
+     AnimatedVisibility(sel){Text("  $label",color=OnInk,fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
     }}}}}
 
 // Fixed (sticky) top bar: stays pinned while the list scrolls under it.
@@ -1263,14 +1263,14 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    Icon(Icons.Filled.Mic,"Voice search",tint=Accent,modifier=Modifier.size(20.dp))}}}
 
 @Composable fun Segmented(options:List<String>,sel:String,onSel:(String)->Unit){
- Row(Modifier.padding(horizontal=20.dp,vertical=8.dp).clip(RoundedCornerShape(24.dp)).background(Glass)
-  .border(1.dp,LineStrong,RoundedCornerShape(24.dp)).padding(4.dp)
+ Row(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(20.dp)).background(Glass)
+  .border(1.dp,Line,RoundedCornerShape(20.dp)).padding(3.dp)
   .horizontalScroll(rememberScrollState())){
   options.forEach{c->val s=sel==c
    val bg by animateColorAsState(if(s)Ink else Color.Transparent,tween(350),label="seg")
-   Box(Modifier.clip(RoundedCornerShape(20.dp)).background(bg).clickable{onSel(c)}
-    .padding(horizontal=16.dp,vertical=8.dp)){
-    Text(c,color=if(s)OnInk else Dim,fontSize=14.sp,
+   Box(Modifier.clip(RoundedCornerShape(16.dp)).background(bg).clickable{onSel(c)}
+    .padding(horizontal=13.dp,vertical=6.dp)){
+    Text(c,color=if(s)OnInk else Dim,fontSize=13.sp,
      fontWeight=if(s)FontWeight.SemiBold else FontWeight.Normal)}}}}
 
 @Composable fun CategorySwitch(cat:String,onCat:(String)->Unit)=
@@ -1278,15 +1278,14 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
 
 @Composable fun AppIcon(a:StoreApp,size:Int=56){
  val pack=iconPackState.value
- val shape=when(pack){"Mono"->CircleShape;"Outline"->RoundedCornerShape((size/3).dp)
-  else->RoundedCornerShape((size/4).dp)}
+ val shape=RoundedCornerShape((size*0.28f).dp)
  val bg=when(pack){
   "Mono"->Brush.linearGradient(listOf(Color(0xFF2C2C34),Color(0xFF17171D)))
   "Accent"->Brush.linearGradient(listOf(Accent,Accent.copy(alpha=0.55f)))
   "Outline"->Brush.linearGradient(listOf(Card,Card))
   else->Brush.linearGradient(colorsFor(a))}
  Box(Modifier.size(size.dp).clip(shape).background(bg)
-  .then(if(pack=="Outline")Modifier.border(1.5.dp,Accent,shape) else Modifier),
+  .then(if(pack=="Outline")Modifier.border(1.dp,Accent,shape) else Modifier),
   contentAlignment=Alignment.Center){
   Icon(iconFor(a),a.name,
    tint=when(pack){"Mono"->Ink;"Accent"->Color.Black;"Outline"->Accent
@@ -1301,8 +1300,8 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
  Column(horizontalAlignment=Alignment.CenterHorizontally){
   Button(onClick=onAction,modifier=Modifier.pressScale(),colors=ButtonDefaults.buttonColors(
    containerColor=if(label=="Open")Card2 else Ink,contentColor=if(label=="Open")Ink else OnInk),
-   shape=RoundedCornerShape(20.dp),contentPadding=PaddingValues(horizontal=18.dp,vertical=8.dp)){
-   Text(label,fontWeight=FontWeight.SemiBold,fontSize=14.sp)}
+   shape=RoundedCornerShape(16.dp),contentPadding=PaddingValues(horizontal=14.dp,vertical=6.dp)){
+   Text(label,fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
   if(dl is Dl.Running){LinearProgressIndicator(progress={dl.pct/100f},color=Accent,
    trackColor=Card2,modifier=Modifier.width(110.dp).padding(top=6.dp).clip(RoundedCornerShape(3.dp)))
    Text(if(dl.paused)"Paused — partial file kept for resume"
@@ -1323,19 +1322,19 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
 
 @Composable fun AppCard(a:StoreApp,installed:Int,dl:Dl,onOpen:()->Unit,onAction:()->Unit,
  wished:Boolean=false,onWish:()->Unit={},local:Int=0){
- Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=5.dp).clip(RoundedCornerShape(22.dp))
-  .background(Card).border(1.dp,Line,RoundedCornerShape(22.dp)).pressScale()
-  .clickable{onOpen()}.padding(14.dp),verticalAlignment=Alignment.CenterVertically){
-  AppIcon(a);Spacer(Modifier.width(14.dp))
+ Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=4.dp).clip(RoundedCornerShape(20.dp))
+  .background(Card).pressScale()
+  .clickable{onOpen()}.padding(12.dp),verticalAlignment=Alignment.CenterVertically){
+  AppIcon(a,52);Spacer(Modifier.width(12.dp))
   Column(Modifier.weight(1f)){
    Row(verticalAlignment=Alignment.CenterVertically){
-    Text(a.name,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp)
+    Text(a.name,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
     if(a.devVerified){Spacer(Modifier.width(5.dp));VerifiedBadge(compact=true)}
     if(favDevState.value&&a.dev=="Gyan"){
      Spacer(Modifier.width(5.dp))
      Icon(Icons.Filled.Star,"Favourite developer",tint=Color(0xFFFFD60A),
       modifier=Modifier.size(15.dp))}}
-   Text(a.sub,color=Dim,fontSize=13.sp)
+   Text(a.sub,color=Dim,fontSize=12.sp)
    Row(verticalAlignment=Alignment.CenterVertically){FreeBadge(a)
     Text("  ${ratingText(a)}  •  ${downloadsText(a,local)}  •  ${fmtSize(a.sizeBytes)}  •  ${a.ageRating}",color=Dim,fontSize=12.sp)}}
   IconButton(onClick=onWish,modifier=Modifier.size(36.dp)){
@@ -1414,12 +1413,12 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
     .background(Brush.linearGradient(listOf(Color(0xFF0B1B24),Color(0xFF101014))))
     .border(1.dp,Line,RoundedCornerShape(26.dp))){
     if(featured.banner.isNotBlank())
-     RemoteImage(featured.banner,Modifier.fillMaxWidth().aspectRatio(1200f/630f))
-    Column(Modifier.padding(20.dp)){
+     RemoteImage(featured.banner,Modifier.fillMaxWidth().aspectRatio(1200f/630f).background(Color.Black),ContentScale.Fit)
+    Column(Modifier.padding(16.dp)){
     Text("FEATURED TODAY",color=Accent,fontSize=12.sp,fontWeight=FontWeight.Bold)
     Spacer(Modifier.height(8.dp));AppIcon(featured,64)
     Row(verticalAlignment=Alignment.CenterVertically){
-     Text(featured.name,color=Ink,fontSize=30.sp,fontWeight=FontWeight.Bold)
+     Text(featured.name,color=Ink,fontSize=24.sp,fontWeight=FontWeight.Bold)
      if(featured.devVerified){Spacer(Modifier.width(8.dp));VerifiedBadge()}}
     Text(featured.about,color=Dim,fontSize=14.sp)
     Text("${ratingText(featured)}  •  ${downloadsText(featured,localCounts[featured.id]?:0)}  •  ${featured.versionName}  •  ${fmtSize(featured.sizeBytes)}",
@@ -1502,10 +1501,10 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
   if(list.isEmpty())item{Text("No apps in this category yet.",color=Dim,modifier=Modifier.padding(20.dp))}}}
 
 @Composable fun Chip(text:String,selected:Boolean=false,onClick:()->Unit){
- Box(Modifier.clip(RoundedCornerShape(18.dp)).background(if(selected)Ink else Card2)
-  .border(1.dp,Line,RoundedCornerShape(18.dp)).pressScale()
-  .clickable{onClick()}.padding(horizontal=14.dp,vertical=8.dp)){
-  Text(text,color=if(selected)OnInk else Ink,fontSize=13.sp,
+ Box(Modifier.clip(RoundedCornerShape(16.dp)).background(if(selected)Ink else Card2)
+  .pressScale()
+  .clickable{onClick()}.padding(horizontal=12.dp,vertical=6.dp)){
+  Text(text,color=if(selected)OnInk else Ink,fontSize=12.sp,
    fontWeight=if(selected)FontWeight.SemiBold else FontWeight.Normal)}}
 
 @OptIn(ExperimentalFoundationApi::class)
