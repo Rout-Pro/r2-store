@@ -1,5 +1,5 @@
 {
- "version": 9,
+ "version": 10,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -56,7 +56,13 @@
     }
    ],
    "shotsNote": "Preview screenshots from the approved Iris HTML preview.",
-   "beta": null
+   "beta": null,
+   "ageRating": "Teen",
+   "dataSafety": {
+    "collected": "Settings, memory and preferences are stored on your phone. Voice and text you send for AI replies go to the AI provider you configure in the app with your own API key (for example Gemini or ElevenLabs); R2 Store and the developer run no server that receives them.",
+    "shared": "Shared only with the AI/voice providers you choose and configure in the app, so they can answer. Nothing is sold. Screen Vision, when you turn it on, processes your screen on the phone / through your configured provider; banking, payment and password screens are excluded by design.",
+    "note": "Developer-declared. Iris needs microphone, accessibility/screen and overlay permissions for its assistant features; Android asks for each one and you can turn them off. The exact permission list is read from the APK in the safety check before install."
+   }
   },
   {
    "id": "r2ble",
@@ -98,7 +104,13 @@
    "shotsNote": "First screenshot is a real photo of R2 BLE on the owner's phone (status bar and paired-device list cropped out for privacy). The other images are branded PREVIEW graphics, not real screenshots.",
    "beta": null,
    "price": "Free",
-   "free": true
+   "free": true,
+   "ageRating": "Everyone",
+   "dataSafety": {
+    "collected": "Bluetooth scan results and device details are shown and stored on your phone only. No account and no developer server.",
+    "shared": "Nothing is shared with the developer or third parties. The app talks directly to nearby Bluetooth devices you choose.",
+    "note": "Developer-declared. Needs Bluetooth (Nearby devices) and, on some Android versions, Location permission for BLE scanning; Android asks first. The exact permission list is read from the APK in the safety check before install."
+   }
   },
   {
    "id": "r2pro",
@@ -140,7 +152,13 @@
    "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
    "beta": null,
    "price": "Free",
-   "free": true
+   "free": true,
+   "ageRating": "Teen",
+   "dataSafety": {
+    "collected": "Profiles, watch lists and preferences are stored on your phone. Streaming, catalog, membership/payment and push services are NOT CONFIGURED in this build, so no viewing data is sent to a developer server.",
+    "shared": "Nothing is shared with the developer or third parties in this build. If online services are configured in a future version, this section will be updated before release.",
+    "note": "Developer-declared. The exact permission list is read from the APK in the safety check before install."
+   }
   },
   {
    "id": "agentx",
@@ -182,7 +200,13 @@
    "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
    "beta": null,
    "price": "Free",
-   "free": true
+   "free": true,
+   "ageRating": "Teen",
+   "dataSafety": {
+    "collected": "Your API key, agents and workflows are stored on your phone. Prompts you run are sent to the AI provider you configure with your own key; the developer runs no server that receives them.",
+    "shared": "Shared only with the AI provider you choose and configure, so it can answer. Nothing is sold.",
+    "note": "Developer-declared. Never paste your API key anywhere except inside the app. The exact permission list is read from the APK in the safety check before install."
+   }
   },
   {
    "id": "rout",
@@ -219,7 +243,13 @@
    "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
    "beta": null,
    "price": "Free",
-   "free": true
+   "free": true,
+   "ageRating": "Teen",
+   "dataSafety": {
+    "collected": "Prompts you type are sent to the image/video generation service so it can create your result. Creations and settings are kept on your phone / in the app.",
+    "shared": "Your prompt is shared with the generation provider only to produce the image or video you asked for. Nothing is sold.",
+    "note": "Developer-declared. AI-generated images and video can be inaccurate; check results before sharing. The exact permission list is read from the APK in the safety check before install."
+   }
   },
   {
    "id": "max",
@@ -256,12 +286,19 @@
    "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
    "beta": null,
    "price": "Free",
-   "free": true
+   "free": true,
+   "ageRating": "Teen",
+   "dataSafety": {
+    "collected": "Conversations and settings are stored on your phone. Messages you send for AI replies go to the AI provider configured in the app; the developer runs no server that receives them.",
+    "shared": "Shared only with the AI provider used to answer your messages. Nothing is sold.",
+    "note": "Developer-declared. AI replies can be inaccurate. The exact permission list is read from the APK in the safety check before install."
+   }
   }
  ],
- "storeVersionCode": 9,
- "storeVersionName": "1.8.0",
+ "storeVersionCode": 10,
+ "storeVersionName": "1.9.0",
  "storeDownloadUrl": "https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk",
- "storeSizeBytes": 11481755,
- "storeSha256": "bc135ce0c6e986fd24617847fdba9ee8d56403f04dfdb55fdcb33c44730b5805"
+ "storeSizeBytes": 0,
+ "storeSha256": null,
+ "storeNote": "PLACEHOLDER: storeSizeBytes/storeSha256 are finalized after the v1.9.0 build is published to the permanent store release link."
 }
