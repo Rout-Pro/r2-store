@@ -369,13 +369,6 @@ val imgCache=mutableMapOf<String,Bitmap>()
  fun cancelQueued(a:StoreApp){if(queue.remove(a.id)){downloads[a.id]=Dl.Idle
    refreshQueuePositions()
    Toast.makeText(ctx,a.name+" removed from download queue",Toast.LENGTH_SHORT).show()}}
- fun enqueueDownload(a:StoreApp){
-  if(jobs[a.id]?.isActive==true||a.id in queue){
-   Toast.makeText(ctx,a.name+" is already downloading or queued",Toast.LENGTH_SHORT).show();return}
-  if(activeDl==null&&safetyFor==null)downloadNow(a)
-  else{queue+=a.id;refreshQueuePositions()
-   Toast.makeText(ctx,a.name+" queued (#${queue.size}). Downloads run one by one.",
-    Toast.LENGTH_SHORT).show()}}
  fun downloadNow(a:StoreApp){
   if(jobs[a.id]?.isActive==true)return
   activeDl=a.id;downloads[a.id]=Dl.Running(0)
@@ -429,6 +422,13 @@ val imgCache=mutableMapOf<String,Bitmap>()
      downloads[a.id]=Dl.Failed(e.message?:"Download failed");processQueue()}}
   }}
 
+ fun enqueueDownload(a:StoreApp){
+  if(jobs[a.id]?.isActive==true||a.id in queue){
+   Toast.makeText(ctx,a.name+" is already downloading or queued",Toast.LENGTH_SHORT).show();return}
+  if(activeDl==null&&safetyFor==null)downloadNow(a)
+  else{queue+=a.id;refreshQueuePositions()
+   Toast.makeText(ctx,a.name+" queued (#${queue.size}). Downloads run one by one.",
+    Toast.LENGTH_SHORT).show()}}
  processQueue={
   if(activeDl==null&&safetyFor==null){
    val nextId=queue.firstOrNull()
