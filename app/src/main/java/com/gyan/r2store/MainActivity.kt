@@ -637,7 +637,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
      updateQuickWidget(ctx,quick.id,quick.name,when{
       qv in 0 until quick.versionCode->"Update available: "+quick.versionName+" — tap to update"
       qv<0->"Free • "+quick.versionName+" — tap to install"
-      else->"Installed and up to date — tap to open"})}}}
+      else->"Installed and up to date — tap to open"})}}}}
  // Surface partial downloads saved before an app restart, ready to resume.
  var partialScanDone by remember{mutableStateOf(false)}
  LaunchedEffect(apps){
@@ -1734,7 +1734,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
       verticalAlignment=Alignment.CenterVertically){
       Icon(Icons.Filled.Fullscreen,"Open fullscreen",tint=Ink,
        modifier=Modifier.size(18.dp))
-      Text("  Trailer",color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold)}}}
+      Text("  Trailer",color=Ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold)}}
    Column(Modifier.padding(horizontal=20.dp)){
     Spacer(Modifier.height(16.dp))
     Row(verticalAlignment=Alignment.CenterVertically){AppIcon(a,76);Spacer(Modifier.width(16.dp))
