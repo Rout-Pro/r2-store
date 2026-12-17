@@ -96,8 +96,8 @@ import java.util.zip.ZipInputStream
 
 const val CATALOG_URL="https://raw.githubusercontent.com/Rout-Pro/r2-store/main/catalog.json"
 const val STORE_LINK="https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk"
-const val STORE_VC=12
-const val STORE_VN="2.1.0"
+const val STORE_VC=13
+const val STORE_VN="2.2.0"
 
 data class Hist(val version:String,val date:String,val notes:String)
 data class StoreApp(val id:String,val name:String,val dev:String,val cat:String,val sub:String,
@@ -113,7 +113,8 @@ data class StoreApp(val id:String,val name:String,val dev:String,val cat:String,
  val dsShared:String="",val dsNote:String="",
  val languages:List<String> = emptyList(),val minSdk:Int=0,
  val archs:List<String> = emptyList(),
- val tags:List<String> = emptyList())
+ val tags:List<String> = emptyList(),
+ val supportUrl:String="")
 
 sealed interface Dl { object Idle:Dl; data class Queued(val pos:Int):Dl
  data class Running(val pct:Int,val paused:Boolean=false,val speedBps:Long=0,val etaSec:Long=-1,
@@ -252,7 +253,9 @@ fun parseCatalog(json:String):List<StoreApp>{
   catalogStoreVn=root.optString("storeVersionName",STORE_VN)
   catalogStoreSize=root.optLong("storeSizeBytes",0)
   catalogStoreSha=root.optString("storeSha256").ifBlank{null}
-  catalogStoreUrl=root.optString("storeDownloadUrl").ifBlank{STORE_LINK}}catch(e:Exception){}
+  catalogStoreUrl=root.optString("storeDownloadUrl").ifBlank{STORE_LINK}
+  catalogSupportUrl=root.optString("supportUrl")
+   .ifBlank{"https://github.com/Rout-Pro/r2-store/issues"}}catch(e:Exception){}
  try{val b=JSONObject(json).optJSONObject("backend")
   backendCfg=if(b==null)BackendCfg() else BackendCfg(b.optBoolean("enabled",false),
    b.optString("baseUrl"),b.optString("note"))}catch(e:Exception){backendCfg=BackendCfg()}
@@ -293,7 +296,7 @@ fun parseCatalog(json:String):List<StoreApp>{
    o.optBoolean("free",o.optString("price","Free").equals("Free",true)),
    o.optString("ageRating","Everyone").ifBlank{"Everyone"},
    ds?.optString("collected")?:"",ds?.optString("shared")?:"",
-   ds?.optString("note")?:"",langs,o.optInt("minSdk",0),archs,tags)}
+   ds?.optString("note")?:"",langs,o.optInt("minSdk",0),archs,tags,o.optString("supportUrl"))}
  return out}
 
 fun iconFor(a:StoreApp):ImageVector=when(a.id){
@@ -365,6 +368,10 @@ fun fetchCatalogCached(ctx:Context):Pair<List<StoreApp>,Int>{
  if(c.responseCode!=200)throw Exception("Server ${c.responseCode}")
  val json=c.inputStream.bufferedReader().readText()
  try{File(ctx.filesDir,"catalog_cache.json").writeText(json)}catch(e:Exception){}
+ val now=System.currentTimeMillis()
+ ctx.getSharedPreferences("r2store",Context.MODE_PRIVATE).edit()
+  .putLong("catalogFetchedAt",now).apply()
+ catalogFetchedAtState.value=now;catalogSourceState.value="Live catalog from GitHub"
  return parseCatalog(json) to JSONObject(json).optInt("storeVersionCode",STORE_VC)}
 fun isOnline(ctx:Context):Boolean=try{
  val cm=ctx.getSystemService(ConnectivityManager::class.java)
@@ -491,6 +498,7 @@ class UpdateWorker(ctx:Context,params:WorkerParameters):CoroutineWorker(ctx,para
    val updates=apps.filter{val v=installedVcOf(applicationContext,it.pkg);v>=0&&it.versionCode>v}
    val storeNew=storeVc>STORE_VC
    updateStoreWidget(applicationContext,updates.size+(if(storeNew)1 else 0))
+   updateLauncherBadge(applicationContext,updates.size+(if(storeNew)1 else 0))
    val notifyUpdates=(updates+bumped).distinctBy{it.id}
    // Favourite developer: if Gyan is favourited and new-app alerts for the
    // favourite developer are off, new-app lines are held back (updates and
@@ -667,10 +675,15 @@ val imgCache=mutableMapOf<String,Bitmap>()
 
  LaunchedEffect(Unit){
   val cache=File(ctx.filesDir,"catalog_cache.json")
+  catalogFetchedAtState.value=prefs.getLong("catalogFetchedAt",0L)
   if(cache.exists()&&cache.length()>0){try{apps=parseCatalog(cache.readText())
-   catalogFromCache=true}catch(e:Exception){
-   apps=parseCatalog(ctx.assets.open("catalog.json").bufferedReader().readText())}}
-  else apps=parseCatalog(ctx.assets.open("catalog.json").bufferedReader().readText())
+   catalogFromCache=true;catalogSourceState.value="Saved catalog (offline copy)"
+   if(catalogFetchedAtState.value<=0)
+    catalogFetchedAtState.value=cache.lastModified()}catch(e:Exception){
+   apps=parseCatalog(ctx.assets.open("catalog.json").bufferedReader().readText())
+   catalogSourceState.value="Bundled catalog"}}
+  else{apps=parseCatalog(ctx.assets.open("catalog.json").bufferedReader().readText())
+   catalogSourceState.value="Bundled catalog"}
   storeVcSeen=catalogStoreVc
   offline=!isOnline(ctx)
   checkUpdates(false)}
@@ -682,7 +695,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
   if(apps.isNotEmpty()){
    val n=apps.count{val v=installedVcOf(ctx,it.pkg);v>=0&&it.versionCode>v}+
     (if(storeVcSeen>STORE_VC)1 else 0)
-   withContext(Dispatchers.IO){updateStoreWidget(ctx,n)
+   withContext(Dispatchers.IO){updateStoreWidget(ctx,n);updateLauncherBadge(ctx,n)
     val quick=apps.firstOrNull{val v=installedVcOf(ctx,it.pkg);v>=0&&it.versionCode>v}
      ?:apps.firstOrNull{installedVcOf(ctx,it.pkg)<0}
      ?:apps.firstOrNull{it.featured}?:apps.firstOrNull()
@@ -719,6 +732,15 @@ val imgCache=mutableMapOf<String,Bitmap>()
  fun cancelQueued(a:StoreApp){if(queue.remove(a.id)){downloads[a.id]=Dl.Idle
    refreshQueuePositions()
    Toast.makeText(ctx,a.name+" removed from download queue",Toast.LENGTH_SHORT).show()}}
+ fun moveQueued(a:StoreApp,delta:Int){
+  val i=queue.indexOf(a.id);if(i<0)return
+  val j=(i+delta).coerceIn(0,queue.lastIndex);if(i==j)return
+  queue.removeAt(i);queue.add(j,a.id);refreshQueuePositions()
+  Toast.makeText(ctx,a.name+" is now #${j+1} in the download queue",
+   Toast.LENGTH_SHORT).show()}
+ fun moveQueuedTop(a:StoreApp){
+  if(queue.remove(a.id)){queue.add(0,a.id);refreshQueuePositions()
+   Toast.makeText(ctx,a.name+" will download next",Toast.LENGTH_SHORT).show()}}
  fun downloadNow(a:StoreApp){
   if(jobs[a.id]?.isActive==true)return
   activeDl=a.id;downloads[a.id]=Dl.Running(0)
@@ -986,7 +1008,8 @@ val imgCache=mutableMapOf<String,Bitmap>()
         queue.mapNotNull{id->apps.firstOrNull{it.id==id}},{cancelQueued(it)},
         storeUpdateAvailable,catalogStoreVn,{startSelfUpdate()},
         downloads["r2store-self"]?:Dl.Idle,
-        {a,f->safetyFor=a to f}){checkUpdates(true)}
+        {a,f->safetyFor=a to f},apps,{a,d->moveQueued(a,d)},
+        {moveQueuedTop(it)}){checkUpdates(true)}
      else->ProfileScreen(apps.size,updates.size,checking,lastChecked,{checkUpdates(true)},{shareStore()},
         offline,catalogFromCache,accentName,{name->accentName=name
          ACCENTS.firstOrNull{it.first==name}?.let{accentState.value=it.second}
@@ -1058,12 +1081,22 @@ val imgCache=mutableMapOf<String,Bitmap>()
        verticalAlignment=Alignment.CenterVertically){
        Text("#${i+1} waiting: ${qa.name}",color=Dim,fontSize=13.sp,
         modifier=Modifier.weight(1f))
+       TextButton(onClick={moveQueuedTop(qa)},enabled=i>0){
+        Text("Next",color=Accent,fontSize=12.sp)}
+       IconButton(onClick={moveQueued(qa,-1)},enabled=i>0,
+        modifier=Modifier.size(32.dp)){
+        Icon(Icons.Filled.KeyboardArrowUp,"Move up in queue",tint=Ink,
+         modifier=Modifier.size(18.dp))}
+       IconButton(onClick={moveQueued(qa,1)},enabled=i<queue.lastIndex,
+        modifier=Modifier.size(32.dp)){
+        Icon(Icons.Filled.KeyboardArrowDown,"Move down in queue",tint=Ink,
+         modifier=Modifier.size(18.dp))}
        TextButton(onClick={cancelQueued(qa)}){
         Text("Cancel",color=Color(0xFFFF453A),fontSize=13.sp)}}}
      if(queue.size>4)Text("+ ${queue.size-4} more waiting",color=Dim,fontSize=12.sp)
      Text(if(allPaused)"All downloads paused: the active download is held "+
        "and the queue will not start until you resume."
-      else "One download at a time. A safety check is shown before each install.",
+      else "One download at a time. Use Next or the arrows to change download priority. A safety check is shown before each install.",
       color=Dim,fontSize=11.sp,modifier=Modifier.padding(top=4.dp))
      Spacer(Modifier.height(8.dp))
      if(allPaused)Button(onClick={resumeAllDownloads()},
@@ -1618,7 +1651,8 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  queuedApps:List<StoreApp> = emptyList(),onCancelQueued:(StoreApp)->Unit={},
  storeUpdate:Boolean=false,storeVn:String="",onSelfUpdate:()->Unit={},
  selfDl:Dl=Dl.Idle,onOfflineInstall:(StoreApp,File)->Unit={_,_->},
- onCheck:()->Unit){
+ allApps:List<StoreApp> = emptyList(),onMoveQueued:(StoreApp,Int)->Unit={_,_->},
+ onMoveQueuedTop:(StoreApp)->Unit={},onCheck:()->Unit){
  LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=110.dp)){
   item{Header();OfflineBanner(offline,false)
    if(storeUpdate)StoreUpdateBanner(storeVn,selfDl,onSelfUpdate)
@@ -1627,6 +1661,8 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
    Text("Delta (partial) updates: not available. R2 Store downloads the full APK, because no patch files are published for these apps.",
     color=Dim,fontSize=12.sp,modifier=Modifier.padding(horizontal=20.dp,vertical=4.dp))
    UpdateSizeCard(updates)
+   if(allApps.isNotEmpty())UpdateCalendarCard(allApps,onOpen)
+   CatalogDateCard()
    AutoUpdateRow(autoUpdate,onAutoUpdate)
    NightScheduleCard()
    DownloadedFilesCard(emptyList(),onOfflineInstall)
@@ -1641,6 +1677,16 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     queuedApps.forEachIndexed{i,a->
      Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
       Text("#${i+1}  ${a.name}",color=Dim,fontSize=13.sp,modifier=Modifier.weight(1f))
+      TextButton(onClick={onMoveQueuedTop(a)},enabled=i>0){
+       Text("Next",color=Accent,fontSize=12.sp)}
+      IconButton(onClick={onMoveQueued(a,-1)},enabled=i>0,
+       modifier=Modifier.size(32.dp)){
+       Icon(Icons.Filled.KeyboardArrowUp,"Move up in queue",tint=Ink,
+        modifier=Modifier.size(18.dp))}
+      IconButton(onClick={onMoveQueued(a,1)},
+       enabled=i<queuedApps.lastIndex,modifier=Modifier.size(32.dp)){
+       Icon(Icons.Filled.KeyboardArrowDown,"Move down in queue",tint=Ink,
+        modifier=Modifier.size(18.dp))}
       TextButton(onClick={onCancelQueued(a)}){
        Text("Cancel",color=Color(0xFFFF453A),fontSize=13.sp)}}}}}
   if(updates.isEmpty())item{Column(Modifier.padding(20.dp)){
@@ -1753,6 +1799,9 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   item{HealthCheckCard(apps,onOpenApp)}
   item{DownloadCalendarCard()}
   item{QuickWidgetCard()}
+  item{SearchWidgetCard()}
+  item{IconBadgeCard(updates)}
+  item{CatalogDateCard()}
   item{FavouriteDevCard(apps)}
   item{InstalledSizeGraphCard(apps)}
   item{SizeCompareCard(apps,onOpenApp)}
@@ -1815,6 +1864,8 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   item{FeedbackCard()}
   item{StoreChangelogCard()}
   item{AboutCard(apps)}
+  item{SupportLegalCard()}
+  item{ClearCacheCard()}
   item{ResetSettingsCard(onResetSettings)}
   item{Column(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(24.dp))
     .background(Card).padding(20.dp)){
@@ -1957,6 +2008,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
      "R2 Store first, then installs "+a.name+" inside it. The app itself is free; "+
      "there is no payment or gift server.",
      color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=8.dp))
+    UninstallSupportRow(a,installed)
     Spacer(Modifier.height(16.dp))
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Card).padding(16.dp)){
      Row(verticalAlignment=Alignment.CenterVertically){
