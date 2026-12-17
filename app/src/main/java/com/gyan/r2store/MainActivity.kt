@@ -52,6 +52,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -70,10 +72,14 @@ import com.google.zxing.qrcode.QRCodeWriter
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.io.FileOutputStream
+import java.io.PrintWriter
+import java.io.StringWriter
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
@@ -82,28 +88,36 @@ import java.util.zip.ZipInputStream
 
 const val CATALOG_URL="https://raw.githubusercontent.com/Rout-Pro/r2-store/main/catalog.json"
 const val STORE_LINK="https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk"
-const val STORE_VC=5
-const val STORE_VN="1.4.0"
+const val STORE_VC=6
+const val STORE_VN="1.5.0"
 
 data class Hist(val version:String,val date:String,val notes:String)
 data class StoreApp(val id:String,val name:String,val dev:String,val cat:String,val sub:String,
  val about:String,val whatsNew:String,val pkg:String,val versionName:String,val versionCode:Int,
  val sizeBytes:Long,val url:String,val archive:String,val sha:String?,val featured:Boolean,
  val banner:String,val shots:List<String>,val rating:Double?,val downloads:Long,val history:List<Hist>,
- val devVerified:Boolean=false,val videoUrl:String="",val shotsNote:String="")
+ val devVerified:Boolean=false,val videoUrl:String="",val shotsNote:String="",
+ val permissions:List<String> = emptyList())
 
 sealed interface Dl { object Idle:Dl; data class Queued(val pos:Int):Dl
- data class Running(val pct:Int,val paused:Boolean=false,val speedBps:Long=0,val etaSec:Long=-1):Dl
+ data class Running(val pct:Int,val paused:Boolean=false,val speedBps:Long=0,val etaSec:Long=-1,
+  val resumedFrom:Long=0):Dl
  data class Done(val file:File):Dl; data class Failed(val msg:String):Dl }
 
-val Bg=Color(0xFF000000); val Card=Color(0xFF101014); val Card2=Color(0xFF17171D)
-val Ink=Color(0xFFF5F5F7); val Dim=Color(0xFF9A9AA3)
+val highContrastState=mutableStateOf(false)
+val largeTextState=mutableStateOf(false)
+val Bg=Color(0xFF000000)
+val Card:Color get()=if(highContrastState.value)Color(0xFF1B1B22) else Color(0xFF101014)
+val Card2:Color get()=if(highContrastState.value)Color(0xFF26262F) else Color(0xFF17171D)
+val Ink:Color get()=if(highContrastState.value)Color(0xFFFFFFFF) else Color(0xFFF5F5F7)
+val Dim:Color get()=if(highContrastState.value)Color(0xFFD8D8E2) else Color(0xFF9A9AA3)
 val accentState=mutableStateOf(Color(0xFF0A84FF))
 val Accent:Color get()=accentState.value
 val ACCENTS=listOf("Blue" to Color(0xFF0A84FF),"Purple" to Color(0xFFBF5AF2),
  "Green" to Color(0xFF30D158),"Orange" to Color(0xFFFF9F0A),
  "Pink" to Color(0xFFFF375F),"Teal" to Color(0xFF64D2FF))
-val Green=Color(0xFF30D158); val Glass=Color(0xE61A1A20)
+val Green=Color(0xFF30D158)
+val Glass:Color get()=if(highContrastState.value)Color(0xF20A0A0E) else Color(0xE61A1A20)
 val profileNameState=mutableStateOf("Gyan")
 val profileColorState=mutableStateOf("Blue")
 fun profileColor():Color=ACCENTS.firstOrNull{it.first==profileColorState.value}?.second?:Accent
@@ -128,7 +142,7 @@ fun supabaseReq(method:String,path:String,body:JSONObject?):Pair<Int,String>{
  c.setRequestProperty("apikey",supabaseAnonKey)
  c.setRequestProperty("Authorization","Bearer "+supabaseAnonKey)
  c.setRequestProperty("Content-Type","application/json")
- c.setRequestProperty("User-Agent","R2Store/1.4")
+ c.setRequestProperty("User-Agent","R2Store/1.5")
  if(body!=null){c.doOutput=true;c.outputStream.use{it.write(body.toString().toByteArray())}}
  val code=c.responseCode
  val text=try{(if(code in 200..299)c.inputStream else c.errorStream)?.bufferedReader()?.readText()?:""}catch(e:Exception){""}
@@ -174,7 +188,7 @@ fun backendPost(path:String,body:JSONObject):Boolean{
  if(!backendReady())return false
  return try{val c=URL(backendCfg.baseUrl.trimEnd('/')+path).openConnection() as HttpURLConnection
   c.requestMethod="POST";c.connectTimeout=8000;c.readTimeout=8000;c.doOutput=true
-  c.setRequestProperty("Content-Type","application/json");c.setRequestProperty("User-Agent","R2Store/1.4")
+  c.setRequestProperty("Content-Type","application/json");c.setRequestProperty("User-Agent","R2Store/1.5")
   c.outputStream.use{it.write(body.toString().toByteArray())}
   c.responseCode in 200..299}catch(e:Exception){false}}
 fun backendPostRating(appId:String,stars:Int,review:String):Boolean=
@@ -196,7 +210,7 @@ fun backendFetchAggregates(appId:String):JSONObject?{
  if(!backendReady())return null
  return try{val c=URL(backendCfg.baseUrl.trimEnd('/')+"/apps/"+appId+"/aggregates")
    .openConnection() as HttpURLConnection
-  c.connectTimeout=8000;c.readTimeout=8000;c.setRequestProperty("User-Agent","R2Store/1.4")
+  c.connectTimeout=8000;c.readTimeout=8000;c.setRequestProperty("User-Agent","R2Store/1.5")
   if(c.responseCode!=200)null else JSONObject(c.inputStream.bufferedReader().readText())
  }catch(e:Exception){null}}
 var catalogStoreVc=STORE_VC; var catalogStoreVn=STORE_VN
@@ -219,6 +233,8 @@ fun parseCatalog(json:String):List<StoreApp>{
   val hist=mutableListOf<Hist>(); val ha=o.optJSONArray("history")
   if(ha!=null)for(j in 0 until ha.length()){val h=ha.getJSONObject(j)
    hist+=Hist(h.optString("version"),h.optString("date"),h.optString("notes"))}
+  val perms=mutableListOf<String>(); val pa=o.optJSONArray("permissions")
+  if(pa!=null)for(j in 0 until pa.length())perms+=pa.optString(j)
   out+=StoreApp(o.getString("id"),o.getString("name"),o.optString("dev","Gyan"),o.getString("cat"),
    o.getString("sub"),o.getString("about"),o.optString("whatsNew"),o.getString("package"),
    o.getString("versionName"),o.getInt("versionCode"),o.getLong("sizeBytes"),o.getString("downloadUrl"),
@@ -226,7 +242,7 @@ fun parseCatalog(json:String):List<StoreApp>{
    o.optString("bannerUrl"),shots,
    if(o.isNull("rating"))null else o.optDouble("rating").takeIf{it>0},
    o.optLong("downloads",0),hist,o.optBoolean("devVerified",false),
-   if(o.isNull("videoUrl"))"" else o.optString("videoUrl"),o.optString("shotsNote"))}
+   if(o.isNull("videoUrl"))"" else o.optString("videoUrl"),o.optString("shotsNote"),perms)}
  return out}
 
 fun iconFor(a:StoreApp):ImageVector=when(a.id){
@@ -246,15 +262,55 @@ fun ratingText(a:StoreApp):String=if(a.rating==null)"★ New" else "★ %.1f".fo
 fun downloadsText(a:StoreApp,local:Int=0):String{val t=a.downloads+local
  return if(t<=0)"New" else "$t downloads"}
 
+fun permissionLabel(p:String):String{
+ val k=p.substringAfterLast('.').uppercase()
+ return when(k){
+  "INTERNET"->"Network: Internet access"
+  "ACCESS_NETWORK_STATE","ACCESS_WIFI_STATE","CHANGE_WIFI_STATE","CHANGE_NETWORK_STATE"->
+   "Network: Check or change network/Wi-Fi state"
+  "CAMERA"->"Camera: Take photos and video"
+  "RECORD_AUDIO"->"Microphone: Record audio"
+  "ACCESS_FINE_LOCATION","ACCESS_COARSE_LOCATION","ACCESS_BACKGROUND_LOCATION"->
+   "Location: Use your location"
+  "READ_EXTERNAL_STORAGE","WRITE_EXTERNAL_STORAGE","MANAGE_EXTERNAL_STORAGE",
+  "READ_MEDIA_IMAGES","READ_MEDIA_VIDEO","READ_MEDIA_AUDIO","READ_MEDIA_VISUAL_USER_SELECTED"->
+   "Files & media: Read or save files/photos on this phone"
+  "POST_NOTIFICATIONS"->"Notifications: Show notifications"
+  "BLUETOOTH","BLUETOOTH_ADMIN","BLUETOOTH_CONNECT","BLUETOOTH_SCAN","BLUETOOTH_ADVERTISE"->
+   "Bluetooth: Find and connect to Bluetooth devices"
+  "READ_CONTACTS","WRITE_CONTACTS","GET_ACCOUNTS"->"Contacts: Read or change contacts/accounts"
+  "SEND_SMS","READ_SMS","RECEIVE_SMS"->"SMS: Send or read text messages"
+  "CALL_PHONE","READ_PHONE_STATE","READ_PHONE_NUMBERS"->"Phone: Calls and phone state"
+  "REQUEST_INSTALL_PACKAGES","INSTALL_PACKAGES"->"Install apps: Ask Android to install apps"
+  "SYSTEM_ALERT_WINDOW"->"Display: Draw over other apps"
+  "FOREGROUND_SERVICE","FOREGROUND_SERVICE_MEDIA_PLAYBACK","FOREGROUND_SERVICE_MICROPHONE",
+  "FOREGROUND_SERVICE_CONNECTED_DEVICE"->"Background: Run a foreground service"
+  "WAKE_LOCK"->"Power: Keep the phone awake while working"
+  "VIBRATE"->"Device: Vibrate"
+  "QUERY_ALL_PACKAGES"->"Apps: See the list of installed apps"
+  "BIND_ACCESSIBILITY_SERVICE"->"Accessibility: Accessibility service (can read screen and act)"
+  "BIND_NOTIFICATION_LISTENER_SERVICE"->"Notifications: Read notifications from other apps"
+  "SCHEDULE_EXACT_ALARM","USE_EXACT_ALARM"->"Alarms: Schedule exact alarms"
+  "RECEIVE_BOOT_COMPLETED"->"Startup: Start after the phone restarts"
+  "USE_BIOMETRIC","USE_FINGERPRINT"->"Biometrics: Fingerprint/face unlock"
+  "NFC"->"NFC: Near-field communication"
+  "FLASHLIGHT"->"Camera: Flashlight"
+  "MODIFY_AUDIO_SETTINGS"->"Audio: Change audio settings"
+  "READ_CALENDAR","WRITE_CALENDAR"->"Calendar: Read or change calendar"
+  "BODY_SENSORS","ACTIVITY_RECOGNITION"->"Health & sensors: Body/activity sensors"
+  else->"Other: "+k.lowercase().replace('_',' ').replaceFirstChar{it.uppercase()}}}
+fun permissionLines(perms:List<String>):List<String>=
+ perms.map{permissionLabel(it)}.distinct().sorted()
+
 fun fetchCatalog():Pair<List<StoreApp>,Int>{
  val c=URL(CATALOG_URL).openConnection() as HttpURLConnection
- c.connectTimeout=8000;c.readTimeout=8000;c.setRequestProperty("User-Agent","R2Store/1.4")
+ c.connectTimeout=8000;c.readTimeout=8000;c.setRequestProperty("User-Agent","R2Store/1.5")
  if(c.responseCode!=200)throw Exception("Server ${c.responseCode}")
  val json=c.inputStream.bufferedReader().readText()
  return parseCatalog(json) to JSONObject(json).optInt("storeVersionCode",STORE_VC)}
 fun fetchCatalogCached(ctx:Context):Pair<List<StoreApp>,Int>{
  val c=URL(CATALOG_URL).openConnection() as HttpURLConnection
- c.connectTimeout=8000;c.readTimeout=8000;c.setRequestProperty("User-Agent","R2Store/1.4")
+ c.connectTimeout=8000;c.readTimeout=8000;c.setRequestProperty("User-Agent","R2Store/1.5")
  if(c.responseCode!=200)throw Exception("Server ${c.responseCode}")
  val json=c.inputStream.bufferedReader().readText()
  try{File(ctx.filesDir,"catalog_cache.json").writeText(json)}catch(e:Exception){}
@@ -283,16 +339,20 @@ fun qrBitmap(text:String,size:Int=640):Bitmap{
  return bmp}
 data class Safety(val fileName:String,val actualSize:Long,val expectedSize:Long,
  val shaActual:String,val shaExpected:String?,val shaOk:Boolean?,val sizeOk:Boolean,
- val pkg:String,val version:String,val signer:String)
+ val pkg:String,val version:String,val signer:String,
+ val permissions:List<String> = emptyList())
 fun safetyCheck(ctx:Context,a:StoreApp,file:File):Safety{
  val md=MessageDigest.getInstance("SHA-256")
  file.inputStream().use{val b=ByteArray(64*1024);while(true){val n=it.read(b);if(n<0)break;md.update(b,0,n)}}
  val hex=md.digest().joinToString(""){"%02x".format(it)}
  var pkg="Unknown";var ver="Unknown";var signer="Not available"
- try{val flags=if(Build.VERSION.SDK_INT>=28)PackageManager.GET_SIGNING_CERTIFICATES
-   else @Suppress("DEPRECATION")PackageManager.GET_SIGNATURES
+ var perms:List<String> = emptyList()
+ try{val flags=(if(Build.VERSION.SDK_INT>=28)PackageManager.GET_SIGNING_CERTIFICATES
+   else @Suppress("DEPRECATION")PackageManager.GET_SIGNATURES) or
+   PackageManager.GET_PERMISSIONS
   val pi=ctx.packageManager.getPackageArchiveInfo(file.absolutePath,flags)
   if(pi!=null){pkg=pi.packageName?:"Unknown";ver=pi.versionName?:"Unknown"
+   perms=pi.requestedPermissions?.toList()?:emptyList()
    val certs=if(Build.VERSION.SDK_INT>=28)pi.signingInfo?.apkContentsSigners
     else @Suppress("DEPRECATION")pi.signatures
    val first=certs?.firstOrNull()
@@ -300,12 +360,68 @@ fun safetyCheck(ctx:Context,a:StoreApp,file:File):Safety{
     .joinToString(":"){"%02X".format(it)}}}
  catch(e:Exception){}
  return Safety(file.name,file.length(),a.sizeBytes,hex,a.sha,
-  if(a.sha==null)null else hex==a.sha,a.sizeBytes<=0||file.length()==a.sizeBytes,pkg,ver,signer)}
+  if(a.sha==null)null else hex==a.sha,a.sizeBytes<=0||file.length()==a.sizeBytes,pkg,ver,signer,perms)}
 
 fun installedVcOf(ctx:Context,pkg:String):Int=try{
  val pi=ctx.packageManager.getPackageInfo(pkg,0)
  if(Build.VERSION.SDK_INT>=28)pi.longVersionCode.toInt() else @Suppress("DEPRECATION")pi.versionCode
 }catch(e:Exception){-1}
+
+// Local crash log: written only on this phone, never sent automatically.
+// The user can view, share or delete it in Profile.
+object CrashLog{
+ fun file(ctx:Context)=File(ctx.filesDir,"crash_log.txt")
+ fun install(ctx:Context){
+  val appCtx=ctx.applicationContext
+  val previous=Thread.getDefaultUncaughtExceptionHandler()
+  Thread.setDefaultUncaughtExceptionHandler{thread,error->
+   try{val f=file(appCtx)
+    if(f.exists()&&f.length()>200_000)f.writeText(
+     f.readText().takeLast(100_000))
+    val sw=StringWriter();error.printStackTrace(PrintWriter(sw))
+    f.appendText("---- Crash "+
+     SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH).format(Date())+" ----\n"+
+     "R2 Store v"+STORE_VN+" (versionCode "+STORE_VC+")\n"+
+     "Device: "+Build.MANUFACTURER+" "+Build.MODEL+
+     "  Android "+Build.VERSION.RELEASE+" (API "+Build.VERSION.SDK_INT+")\n"+
+     "Thread: "+thread.name+"\n"+sw.toString()+"\n")
+   }catch(e:Exception){}
+   if(previous!=null)previous.uncaughtException(thread,error)
+   else{android.os.Process.killProcess(android.os.Process.myPid())
+    kotlin.system.exitProcess(10)}}}
+ fun read(ctx:Context):String=try{
+  val f=file(ctx);if(f.exists())f.readText() else ""}catch(e:Exception){""}
+ fun clear(ctx:Context):Boolean=try{file(ctx).delete()}catch(e:Exception){false}}
+
+// Update notification with what's-new text from the catalog.
+fun postUpdateNotification(ctx:Context,updates:List<StoreApp>,
+ newApps:List<StoreApp>,storeNew:Boolean,storeVn:String){
+ val lines=mutableListOf<String>()
+ if(storeNew)lines+="R2 Store $storeVn is available (you are on v$STORE_VN)."
+ newApps.take(3).forEach{lines+="New app: ${it.name} ${it.versionName}"+
+  if(it.whatsNew.isNotBlank())" — "+it.whatsNew.take(140) else ""}
+ updates.take(4).forEach{lines+="${it.name} ${it.versionName} update"+
+  if(it.whatsNew.isNotBlank())" — What's new: "+it.whatsNew.take(160) else ""}
+ val extra=(newApps.size-3).coerceAtLeast(0)+(updates.size-4).coerceAtLeast(0)
+ if(extra>0)lines+="…and $extra more in R2 Store."
+ if(lines.isEmpty())return
+ val text=lines.joinToString("\n")
+ val nm=ctx.getSystemService(NotificationManager::class.java)
+ nm.createNotificationChannel(NotificationChannel("updates","App updates",
+  NotificationManager.IMPORTANCE_DEFAULT))
+ val intent=Intent(ctx,MainActivity::class.java).putExtra("tab",3)
+  .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+ val pi=PendingIntent.getActivity(ctx,7,intent,
+  PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+ val title=when{
+  updates.isNotEmpty()->updates.size.toString()+" app update(s) available"
+  newApps.isNotEmpty()->"New app in R2 Store"
+  else->"R2 Store update available"}
+ nm.notify(42,NotificationCompat.Builder(ctx,"updates")
+  .setSmallIcon(android.R.drawable.stat_sys_download_done)
+  .setContentTitle(title).setContentText(lines.first())
+  .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+  .setContentIntent(pi).setAutoCancel(true).build())}
 
 class UpdateWorker(ctx:Context,params:WorkerParameters):CoroutineWorker(ctx,params){
  override suspend fun doWork():Result=withContext(Dispatchers.IO){
@@ -318,36 +434,29 @@ class UpdateWorker(ctx:Context,params:WorkerParameters):CoroutineWorker(ctx,para
    prefs.edit().putString("seenApps",apps.joinToString("\n"){it.id+"="+it.versionCode}).apply()
    val updates=apps.filter{val v=installedVcOf(applicationContext,it.pkg);v>=0&&it.versionCode>v}
    val storeNew=storeVc>STORE_VC
-   if(updates.isNotEmpty()||storeNew||newApps.isNotEmpty()||bumped.isNotEmpty()){
-    val nm=applicationContext.getSystemService(NotificationManager::class.java)
-    nm.createNotificationChannel(NotificationChannel("updates","App updates",NotificationManager.IMPORTANCE_DEFAULT))
-    val intent=Intent(applicationContext,MainActivity::class.java).putExtra("tab",3)
-     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-    val pi=PendingIntent.getActivity(applicationContext,7,intent,
-     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-    val parts=mutableListOf<String>()
-    if(storeNew)parts+="A new R2 Store version is available"
-    if(newApps.isNotEmpty())parts+="New app: "+newApps.joinToString(", "){it.name}
-    val updNames=(updates+bumped).distinctBy{it.id}
-    if(updNames.isNotEmpty())parts+=updNames.joinToString(", "){it.name}+" update available"
-    val text=parts.joinToString(" • ")
-    nm.notify(42,NotificationCompat.Builder(applicationContext,"updates")
-     .setSmallIcon(android.R.drawable.stat_sys_download_done)
-     .setContentTitle("R2 Store").setContentText(text)
-     .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-     .setContentIntent(pi).setAutoCancel(true).build())}
+   updateStoreWidget(applicationContext,updates.size+(if(storeNew)1 else 0))
+   val notifyUpdates=(updates+bumped).distinctBy{it.id}
+   if(notifyUpdates.isNotEmpty()||storeNew||newApps.isNotEmpty())
+    postUpdateNotification(applicationContext,notifyUpdates,newApps,storeNew,catalogStoreVn)
    Result.success()
   }catch(e:Exception){Result.retry()}}}
 
 class MainActivity:ComponentActivity(){
  override fun onCreate(s:Bundle?){super.onCreate(s)
+  CrashLog.install(this)
+  val bootPrefs=getSharedPreferences("r2store",Context.MODE_PRIVATE)
+  largeTextState.value=bootPrefs.getBoolean("largeText",false)
+  highContrastState.value=bootPrefs.getBoolean("highContrast",false)
   val req=PeriodicWorkRequestBuilder<UpdateWorker>(12,TimeUnit.HOURS)
    .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build()
   WorkManager.getInstance(this).enqueueUniquePeriodicWork("r2store-updates",
    ExistingPeriodicWorkPolicy.KEEP,req)
   val startTab=intent?.getIntExtra("tab",0)?:0
   setContent{MaterialTheme(colorScheme=darkColorScheme(background=Bg,surface=Card,onBackground=Ink,onSurface=Ink)){
-   StoreRoot(startTab)}}}}
+   val baseDensity=LocalDensity.current
+   val density=if(largeTextState.value)
+    Density(baseDensity.density,baseDensity.fontScale*1.25f) else baseDensity
+   CompositionLocalProvider(LocalDensity provides density){StoreRoot(startTab)}}}}}
 
 // ---- remote image with memory+disk cache + shimmer placeholder ----
 val imgCache=mutableMapOf<String,Bitmap>()
@@ -398,6 +507,8 @@ val imgCache=mutableMapOf<String,Bitmap>()
  var showPublish by remember{mutableStateOf(false)}
  var showCompare by remember{mutableStateOf(false)}
  var wifiOnly by remember{mutableStateOf(prefs.getBoolean("wifiOnly",false))}
+ var largeText by remember{mutableStateOf(prefs.getBoolean("largeText",false))}
+ var highContrast by remember{mutableStateOf(prefs.getBoolean("highContrast",false))}
  var pinEnabled by remember{mutableStateOf(prefs.getBoolean("pinEnabled",false))}
  var pinPromptFor by remember{mutableStateOf<File?>(null)}
  var selfApp by remember{mutableStateOf<StoreApp?>(null)}
@@ -461,6 +572,25 @@ val imgCache=mutableMapOf<String,Bitmap>()
   offline=!isOnline(ctx)
   checkUpdates(false)}
  LaunchedEffect(tab,detail){refresh++}
+ // Keep the home-screen widget count in step with the catalog check.
+ LaunchedEffect(apps,refresh){
+  if(apps.isNotEmpty()){
+   val n=apps.count{val v=installedVcOf(ctx,it.pkg);v>=0&&it.versionCode>v}+
+    (if(storeVcSeen>STORE_VC)1 else 0)
+   withContext(Dispatchers.IO){updateStoreWidget(ctx,n)}}}
+ // Surface partial downloads saved before an app restart, ready to resume.
+ var partialScanDone by remember{mutableStateOf(false)}
+ LaunchedEffect(apps){
+  if(apps.isNotEmpty()&&!partialScanDone){partialScanDone=true
+   val dir=File(ctx.filesDir,"downloads")
+   apps.forEach{a->val part=File(dir,a.id+".part")
+    if(part.exists()&&part.length()>0&&downloads[a.id]==null){
+     val meta=a.url+"|"+a.sizeBytes+"|"+a.versionCode
+     if(prefs.getString("partialMeta_"+a.id,"")==meta&&
+       (a.sizeBytes<=0||part.length()<a.sizeBytes))
+      downloads[a.id]=Dl.Failed("Paused download saved: "+
+       fmtSize(part.length())+" of "+fmtSize(a.sizeBytes)+
+       ". Tap Retry to resume where the server allows it.")}}}}
 
  fun install(file:File){
   if(Build.VERSION.SDK_INT>=26&&!ctx.packageManager.canRequestPackageInstalls()){
@@ -481,52 +611,103 @@ val imgCache=mutableMapOf<String,Bitmap>()
   activeDl=a.id;downloads[a.id]=Dl.Running(0)
   paused[a.id]=false
   jobs[a.id]=scope.launch(Dispatchers.IO){
+   val dir=File(ctx.filesDir,"downloads").apply{mkdirs()}
+   val part=File(dir,a.id+".part")
+   // Resume state: the .part file itself plus this meta record, so a partial
+   // download from an older version/URL is never resumed by mistake.
+   val meta=a.url+"|"+a.sizeBytes+"|"+a.versionCode
    try{
-    val dir=File(ctx.filesDir,"downloads").apply{mkdirs()}
-    val part=File(dir,a.id+".part"); part.delete()
-    var conn=URL(a.url).openConnection() as HttpURLConnection
-    conn.instanceFollowRedirects=true;conn.connectTimeout=15000;conn.readTimeout=30000
-    conn.setRequestProperty("User-Agent","R2Store/1.4")
-    var code=conn.responseCode; var hops=0
-    while(code in 300..399&&hops<6){val loc=conn.getHeaderField("Location")?:break;conn.disconnect()
-     conn=URL(loc).openConnection() as HttpURLConnection;conn.instanceFollowRedirects=true
-     conn.setRequestProperty("User-Agent","R2Store/1.4");code=conn.responseCode;hops++}
-    if(code!=200)throw Exception("Server returned $code")
-    val total=if(conn.contentLengthLong>0)conn.contentLengthLong else a.sizeBytes
-    var done=0L; val buf=ByteArray(64*1024)
-    var lastT=System.currentTimeMillis(); var lastBytes=0L; var speed=0.0
-    conn.inputStream.use{input->part.outputStream().use{out->
-     while(true){
-      while(paused[a.id]==true){withContext(Dispatchers.Main){
-        downloads[a.id]=Dl.Running((done*100/total).toInt(),true,0,-1)};delay(300)
-       lastT=System.currentTimeMillis();lastBytes=done}
-      if(!isActive){part.delete();withContext(Dispatchers.Main){activeDl=null;downloads[a.id]=Dl.Idle;processQueue()};return@launch}
-      val n=input.read(buf);if(n<0)break;out.write(buf,0,n);done+=n
-      val now=System.currentTimeMillis()
-      if(now-lastT>=400){val inst=(done-lastBytes)*1000.0/(now-lastT)
-       speed=if(speed==0.0)inst else speed*0.7+inst*0.3;lastT=now;lastBytes=done}
-      val pct=(done*100/total).toInt().coerceIn(0,100)
-      val eta=if(speed>0)((total-done)/speed).toLong() else -1
-      withContext(Dispatchers.Main){downloads[a.id]=Dl.Running(pct,false,speed.toLong(),eta)}}}}
-    if(a.sizeBytes>0&&done!=a.sizeBytes)throw Exception("Size mismatch: got $done, expected ${a.sizeBytes}")
+    if(prefs.getString("partialMeta_"+a.id,"")!=meta&&part.exists())part.delete()
+    if(a.sizeBytes>0&&part.exists()&&part.length()>a.sizeBytes)part.delete()
+    var resumedFrom=if(part.exists())part.length() else 0L
+    var done=resumedFrom
+    val alreadyComplete=a.sizeBytes>0&&resumedFrom==a.sizeBytes
+    if(!alreadyComplete){
+     fun openConn(url:String):HttpURLConnection{
+      val c=URL(url).openConnection() as HttpURLConnection
+      c.instanceFollowRedirects=true;c.connectTimeout=15000;c.readTimeout=30000
+      c.setRequestProperty("User-Agent","R2Store/1.5")
+      if(resumedFrom>0)c.setRequestProperty("Range","bytes="+resumedFrom+"-")
+      return c}
+     var conn=openConn(a.url)
+     var code=conn.responseCode; var hops=0
+     while(code in 300..399&&hops<6){val loc=conn.getHeaderField("Location")?:break;conn.disconnect()
+      conn=openConn(loc);code=conn.responseCode;hops++}
+     if(code==416&&resumedFrom>0){
+      // Server says the saved range is not satisfiable: the partial file
+      // does not match the current file, so discard it and start fresh.
+      conn.disconnect();part.delete();resumedFrom=0;done=0
+      prefs.edit().remove("partialMeta_"+a.id).remove("partialBytes_"+a.id).apply()
+      throw Exception("Saved partial download did not match the server file, so it was discarded. Tap Retry to download from the start.")}
+     if(code!=200&&code!=206)throw Exception("Server returned $code")
+     val append=code==206&&resumedFrom>0
+     if(!append){resumedFrom=0;done=0}
+     // If the server ignored the Range request (200 instead of 206) the
+     // download honestly restarts from zero; resumedFrom is reset above.
+     val total=when{
+      a.sizeBytes>0->a.sizeBytes
+      append&&conn.contentLengthLong>0->resumedFrom+conn.contentLengthLong
+      conn.contentLengthLong>0->conn.contentLengthLong
+      else->1L}
+     prefs.edit().putString("partialMeta_"+a.id,meta)
+      .putLong("partialBytes_"+a.id,done).apply()
+     val buf=ByteArray(64*1024)
+     var lastT=System.currentTimeMillis(); var lastBytes=done; var speed=0.0
+     conn.inputStream.use{input->
+      FileOutputStream(part,append).use{out->
+       while(true){
+        while(paused[a.id]==true){withContext(Dispatchers.Main){
+          downloads[a.id]=Dl.Running((done*100/total).toInt().coerceIn(0,100),true,0,-1,resumedFrom)};delay(300)
+         lastT=System.currentTimeMillis();lastBytes=done}
+        if(!isActive)throw CancellationException()
+        val n=input.read(buf);if(n<0)break;out.write(buf,0,n);done+=n
+        val now=System.currentTimeMillis()
+        if(now-lastT>=400){val inst=(done-lastBytes)*1000.0/(now-lastT)
+         speed=if(speed==0.0)inst else speed*0.7+inst*0.3;lastT=now;lastBytes=done
+         prefs.edit().putLong("partialBytes_"+a.id,done).apply()}
+        val pct=(done*100/total).toInt().coerceIn(0,100)
+        val eta=if(speed>0)((total-done)/speed).toLong() else -1
+        withContext(Dispatchers.Main){
+         downloads[a.id]=Dl.Running(pct,false,speed.toLong(),eta,resumedFrom)}}}}}
+    if(a.sizeBytes>0&&done!=a.sizeBytes)
+     throw Exception("Download incomplete: got $done of ${a.sizeBytes} bytes. Partial file kept — tap Retry to resume.")
     if(a.sha!=null){val md=MessageDigest.getInstance("SHA-256")
      part.inputStream().use{val b=ByteArray(64*1024);while(true){val n=it.read(b);if(n<0)break;md.update(b,0,n)}}
      val hex=md.digest().joinToString(""){"%02x".format(it)}
-     if(hex!=a.sha){part.delete();throw Exception("File check failed (SHA-256). Download again.")}}
+     if(hex!=a.sha){part.delete()
+      prefs.edit().remove("partialMeta_"+a.id).remove("partialBytes_"+a.id).apply()
+      throw Exception("File check failed (SHA-256). Download again.")}}
     val apk=File(dir,a.id+".apk")
     if(a.archive=="zip"){var found=false
      ZipInputStream(part.inputStream()).use{z->var e=z.nextEntry
       while(e!=null){if(e.name.endsWith(".apk",true)){apk.outputStream().use{z.copyTo(it)};found=true;break};e=z.nextEntry}}
      part.delete();if(!found)throw Exception("No APK inside the downloaded zip")
     }else{apk.delete();part.renameTo(apk)}
+    prefs.edit().remove("partialMeta_"+a.id).remove("partialBytes_"+a.id).apply()
     backendPostDownload(a.id)
     withContext(Dispatchers.Main){activeDl=null;downloads[a.id]=Dl.Done(apk)
      val n=(prefs.getInt("dlcount_"+a.id,0))+1
      prefs.edit().putInt("dlcount_"+a.id,n).apply();localCounts[a.id]=n
      safetyFor=a to apk}
-   }catch(e:CancellationException){withContext(Dispatchers.Main){activeDl=null;downloads[a.id]=Dl.Idle;processQueue()}}
-   catch(e:Exception){withContext(Dispatchers.Main){activeDl=null
-     downloads[a.id]=Dl.Failed(e.message?:"Download failed");processQueue()}}
+   }catch(e:CancellationException){
+    // Keep the partial file so the next attempt can resume.
+    prefs.edit().putString("partialMeta_"+a.id,meta)
+     .putLong("partialBytes_"+a.id,if(part.exists())part.length() else 0).apply()
+    withContext(Dispatchers.Main){activeDl=null
+     downloads[a.id]=if(part.exists()&&part.length()>0)
+      Dl.Failed("Download stopped. ${fmtSize(part.length())} saved — tap Retry to resume.")
+      else Dl.Idle
+     processQueue()}}
+   catch(e:Exception){
+    prefs.edit().putString("partialMeta_"+a.id,meta)
+     .putLong("partialBytes_"+a.id,if(part.exists())part.length() else 0).apply()
+    withContext(Dispatchers.Main){activeDl=null
+     val kept=if(part.exists()&&part.length()>0&&
+       (a.sizeBytes<=0||part.length()<a.sizeBytes))
+      " Partial download saved (${fmtSize(part.length())}) — tap Retry to resume where the server allows it."
+      else ""
+     downloads[a.id]=Dl.Failed((e.message?:"Download failed")+kept)
+     processQueue()}}
   }}
 
  fun enqueueDownload(a:StoreApp){
@@ -569,6 +750,23 @@ val imgCache=mutableMapOf<String,Bitmap>()
  fun saveRecent(q:String){val t=q.trim();if(t.isBlank())return
   recents=(listOf(t)+recents.filter{!it.equals(t,true)}).take(8)
   prefs.edit().putString("recents",recents.joinToString("\n")).apply()}
+ fun clearRecents(){recents=emptyList()
+  prefs.edit().remove("recents").apply()
+  Toast.makeText(ctx,"Search history cleared",Toast.LENGTH_SHORT).show()}
+ fun queueApps(list:List<StoreApp>,label:String){
+  val pending=list.filter{installedVc(it.pkg)<it.versionCode}
+  if(pending.isEmpty()){
+   Toast.makeText(ctx,"Nothing to install: these apps are already installed and up to date.",
+    Toast.LENGTH_LONG).show();return}
+  if(wifiOnly&&!isOnWifi(ctx)){
+   Toast.makeText(ctx,"Wi-Fi only downloads is ON and you are not on Wi-Fi. Nothing was queued. Connect to Wi-Fi or turn the toggle off in Profile.",
+    Toast.LENGTH_LONG).show();return}
+  pending.forEach{enqueueDownload(it)}
+  Toast.makeText(ctx,label+": "+pending.size+
+   " app(s) queued one by one. A safety check"+
+   (if(pinEnabled)" and parental PIN" else "")+
+   " is shown before each install.",Toast.LENGTH_LONG).show()}
+ fun installAllBundle(){queueApps(apps,"Install all")}
 
  fun selfUpdateApp():StoreApp=StoreApp("r2store-self","R2 Store","Gyan","Tools",
   "Store self-update","R2 Store update downloaded from the official store link.",
@@ -598,12 +796,13 @@ val imgCache=mutableMapOf<String,Bitmap>()
      0->HomeScreen(apps,cat,{cat=it},{detail=it},{installedVc(it.pkg)},downloads,{act(it)},{tab=1},
         offline,catalogFromCache,wishlist,{toggleWish(it)},localCounts,
         storeUpdateAvailable,catalogStoreVn,{startSelfUpdate()},
-        downloads["r2store-self"]?:Dl.Idle)
+        downloads["r2store-self"]?:Dl.Idle,{installAllBundle()})
      1->SearchScreen(apps,query,{query=it},{saveRecent(it.name);detail=it},recents,
-        {query=it},{recents=emptyList();prefs.edit().remove("recents").apply()},
+        {query=it},{clearRecents()},
         {installedVc(it.pkg)},downloads,{act(it)},offline,wishlist,{toggleWish(it)},localCounts)
      2->AppsScreen(apps,cat,{cat=it},{detail=it},{installedVc(it.pkg)},downloads,{act(it)},ctx,
-        offline,wishlist,{toggleWish(it)},localCounts,{showCompare=true})
+        offline,wishlist,{toggleWish(it)},localCounts,{showCompare=true},
+        {installAllBundle()})
      3->UpdatesScreen(updates,{detail=it},{enqueueDownload(it)},downloads,checking,lastChecked,
         offline,wishlist,{toggleWish(it)},localCounts,autoUpdate,
         {on->autoUpdate=on;prefs.edit().putBoolean("autoUpdate",on).apply()},
@@ -620,7 +819,15 @@ val imgCache=mutableMapOf<String,Bitmap>()
         wifiOnly,{on->wifiOnly=on;prefs.edit().putBoolean("wifiOnly",on).apply()},
         pinEnabled,{on->pinEnabled=on},
         storeUpdateAvailable,catalogStoreVn,{startSelfUpdate()},
-        downloads["r2store-self"]?:Dl.Idle)
+        downloads["r2store-self"]?:Dl.Idle,apps,wishlist,
+        {list->queueApps(list,"Backup restore")},
+        {ids->wishlist=wishlist+ids
+         prefs.edit().putStringSet("wishlist",wishlist).apply()},
+        recents.size,{clearRecents()},
+        largeText,{on->largeText=on;largeTextState.value=on
+         prefs.edit().putBoolean("largeText",on).apply()},
+        highContrast,{on->highContrast=on;highContrastState.value=on
+         prefs.edit().putBoolean("highContrast",on).apply()})
     }}}}
   if(detail==null&&!showPublish&&!showCompare)Dock(tab,updates.size){tab=it}
   if(!showPublish&&!showCompare&&(activeDl!=null||queue.isNotEmpty())){
@@ -739,7 +946,9 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    Text(label,fontWeight=FontWeight.SemiBold,fontSize=14.sp)}
   if(dl is Dl.Running){LinearProgressIndicator(progress={dl.pct/100f},color=Accent,
    trackColor=Card2,modifier=Modifier.width(110.dp).padding(top=6.dp).clip(RoundedCornerShape(3.dp)))
-   Text(if(dl.paused)"Paused" else "${fmtSpeed(dl.speedBps)} • ${fmtEta(dl.etaSec)}",
+   Text(if(dl.paused)"Paused — partial file kept for resume"
+    else "${fmtSpeed(dl.speedBps)} • ${fmtEta(dl.etaSec)}"+
+     if(dl.resumedFrom>0)" • resumed from ${fmtSize(dl.resumedFrom)}" else "",
     color=Dim,fontSize=11.sp,modifier=Modifier.padding(top=4.dp))}
   if(dl is Dl.Queued)Text("Tap to cancel",color=Dim,fontSize=11.sp,
    modifier=Modifier.padding(top=4.dp))
@@ -781,28 +990,64 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    else "  Showing saved catalog while we check for updates.",
    color=Ink,fontSize=12.sp)}}
 
+@Composable fun BundleCard(apps:List<StoreApp>,installed:(StoreApp)->Int,
+ onInstallAll:()->Unit){
+ val pending=apps.filter{installed(it)<it.versionCode}
+ val total=pending.sumOf{it.sizeBytes}
+ Column(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=6.dp)
+  .clip(RoundedCornerShape(24.dp)).background(Card)
+  .border(1.dp,Color(0x22FFFFFF),RoundedCornerShape(24.dp)).padding(18.dp)){
+  Row(verticalAlignment=Alignment.CenterVertically){
+   Icon(Icons.Filled.Apps,"App bundle",tint=Accent,modifier=Modifier.size(22.dp))
+   Text("  All apps bundle",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp)}
+  Text(if(pending.isEmpty())
+    "Every catalog app is already installed and up to date on this phone."
+   else pending.size.toString()+" of "+apps.size+" catalog app(s) still to install or update ("+
+    fmtSize(total)+" total): "+pending.joinToString(", "){it.name}+".",
+   color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))
+  Text("Downloads run one by one in the queue. Installed and up-to-date apps are skipped, and the safety check (and parental PIN, if on) is shown before each install.",
+   color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=4.dp))
+  Spacer(Modifier.height(10.dp))
+  Button(onClick=onInstallAll,enabled=pending.isNotEmpty(),
+   modifier=Modifier.pressScale(),
+   colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black,
+    disabledContainerColor=Card2,disabledContentColor=Dim),
+   shape=RoundedCornerShape(18.dp)){
+   Text(if(pending.isEmpty())"All installed" else "Install all ("+pending.size+")",
+    fontWeight=FontWeight.SemiBold,fontSize=13.sp)}}}
+
 @Composable fun HomeScreen(apps:List<StoreApp>,cat:String,onCat:(String)->Unit,onOpen:(StoreApp)->Unit,
  installed:(StoreApp)->Int,downloads:Map<String,Dl>,onAction:(StoreApp)->Unit,onSearch:()->Unit,
  offline:Boolean=false,fromCache:Boolean=false,wishlist:Set<String> = emptySet(),
  onWish:(StoreApp)->Unit={},localCounts:Map<String,Int> = emptyMap(),
  storeUpdate:Boolean=false,storeVn:String="",onSelfUpdate:()->Unit={},
- selfDl:Dl=Dl.Idle){
- val featured=apps.firstOrNull{it.featured}?:apps.firstOrNull()
+ selfDl:Dl=Dl.Idle,onInstallAll:()->Unit={}){
+ // Featured rotation: deterministic by day of year. With more than one
+ // catalog-flagged featured app it rotates among those; otherwise it
+ // rotates through the whole catalog so the pick really changes daily.
+ val featuredPool=apps.filter{it.featured}.takeIf{it.size>1}?:apps
+ val dayOfYear=Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
+ val featured=if(featuredPool.isEmpty())null
+  else featuredPool[(dayOfYear-1)%featuredPool.size]
  val list=apps.filter{cat=="All"||it.cat==cat}
  LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=110.dp)){
   item{Header();OfflineBanner(offline,fromCache)
    if(storeUpdate)StoreUpdateBanner(storeVn,selfDl,onSelfUpdate)
    SearchPill("",{},enabled=false,onClick=onSearch)}
   if(featured!=null)item{EnterAnim(0){
-   Column{Text("Featured",color=Ink,fontSize=20.sp,fontWeight=FontWeight.Bold,
-    modifier=Modifier.padding(20.dp,10.dp,20.dp,8.dp))
+   Column{Text("Featured today",color=Ink,fontSize=20.sp,fontWeight=FontWeight.Bold,
+    modifier=Modifier.padding(20.dp,10.dp,20.dp,2.dp))
+   Text("Today's pick rotates daily (day "+dayOfYear+" of the year) through "+
+    if(apps.count{it.featured}>1)"the featured apps." else "the catalog.",
+    color=Dim,fontSize=12.sp,modifier=Modifier.padding(horizontal=20.dp,vertical=2.dp))
+   Spacer(Modifier.height(6.dp))
    Column(Modifier.padding(horizontal=20.dp).clip(RoundedCornerShape(26.dp))
     .background(Brush.linearGradient(listOf(Color(0xFF0B1B24),Color(0xFF101014))))
     .border(1.dp,Color(0x22FFFFFF),RoundedCornerShape(26.dp))){
     if(featured.banner.isNotBlank())
      RemoteImage(featured.banner,Modifier.fillMaxWidth().height(170.dp))
     Column(Modifier.padding(20.dp)){
-    Text("FEATURED APP",color=Accent,fontSize=12.sp,fontWeight=FontWeight.Bold)
+    Text("FEATURED TODAY",color=Accent,fontSize=12.sp,fontWeight=FontWeight.Bold)
     Spacer(Modifier.height(8.dp));AppIcon(featured,64)
     Row(verticalAlignment=Alignment.CenterVertically){
      Text(featured.name,color=Ink,fontSize=30.sp,fontWeight=FontWeight.Bold)
@@ -813,6 +1058,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
     Row{ActionButton(featured,installed(featured),downloads[featured.id]?:Dl.Idle){onAction(featured)}
      Spacer(Modifier.width(10.dp))
      OutlinedButton(onClick={onOpen(featured)},shape=RoundedCornerShape(20.dp)){Text("Details",color=Ink)}}}}}}}
+  if(apps.isNotEmpty())item{BundleCard(apps,installed,onInstallAll)}
   item{Text("Top charts",color=Ink,fontSize=20.sp,fontWeight=FontWeight.Bold,
     modifier=Modifier.padding(20.dp,16.dp,20.dp,2.dp))
    Text("Ranked by catalog starting download counts plus downloads on this device. There is no server download count yet, so this is not a worldwide chart.",
@@ -880,7 +1126,9 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    Row(Modifier.padding(20.dp,6.dp,20.dp,2.dp),verticalAlignment=Alignment.CenterVertically){
     Text("Recent searches",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
     Spacer(Modifier.weight(1f))
-    Text("Clear",color=Accent,fontSize=13.sp,modifier=Modifier.clickable{onClearRecents()})}
+    OutlinedButton(onClick=onClearRecents,shape=RoundedCornerShape(16.dp),
+     contentPadding=PaddingValues(horizontal=12.dp,vertical=4.dp)){
+     Text("Clear search history",color=Ink,fontSize=12.sp)}}
    LazyRow(contentPadding=PaddingValues(horizontal=20.dp,vertical=6.dp),
     horizontalArrangement=Arrangement.spacedBy(8.dp)){
     items(recents){r->Chip(r){onPick(r)}}}}
@@ -896,7 +1144,8 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
 @Composable fun AppsScreen(apps:List<StoreApp>,cat:String,onCat:(String)->Unit,onOpen:(StoreApp)->Unit,
  installed:(StoreApp)->Int,downloads:Map<String,Dl>,onAction:(StoreApp)->Unit,ctx:Context,
  offline:Boolean=false,wishlist:Set<String> = emptySet(),onWish:(StoreApp)->Unit={},
- localCounts:Map<String,Int> = emptyMap(),onCompare:()->Unit={}){
+ localCounts:Map<String,Int> = emptyMap(),onCompare:()->Unit={},
+ onInstallAll:()->Unit={}){
  var mode by remember{mutableStateOf("All Apps")}
  val mine=apps.filter{installed(it)>=0}
  val wished=apps.filter{it.id in wishlist}
@@ -908,6 +1157,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
     OutlinedButton(onClick=onCompare,shape=RoundedCornerShape(20.dp)){
      Icon(Icons.Filled.Compare,"Compare apps",tint=Ink,modifier=Modifier.size(18.dp))
      Text("  Compare two apps",color=Ink)}}
+   if(apps.isNotEmpty())BundleCard(apps,installed,onInstallAll)
    Segmented(listOf("All Apps","My Apps","Wishlist"),mode){mode=it}
    when(mode){"All Apps"->CategorySwitch(cat,onCat)
     "My Apps"->Text("${mine.size} installed from R2 Store",color=Dim,fontSize=13.sp,
@@ -967,7 +1217,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  Column(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(24.dp))
   .background(Card).padding(20.dp)){
   Text("Storage cleaner",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp)
-  Text("Downloaded APK files kept by R2 Store. Deleting them does not uninstall any app; the app can be downloaded again.",
+  Text("Downloaded APK files kept by R2 Store, including .part partial downloads kept for resume. Deleting a .part file removes the resume point, so that download starts again from zero. Deleting files does not uninstall any app; the app can be downloaded again.",
    color=Dim,fontSize=13.sp)
   Spacer(Modifier.height(10.dp))
   if(files.isEmpty())Text("No downloaded files. Nothing to clean.",color=Dim,fontSize=13.sp)
@@ -1101,7 +1351,12 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  onAutoUpdate:(Boolean)->Unit={},wifiOnly:Boolean=false,
  onWifiOnly:(Boolean)->Unit={},pinEnabled:Boolean=false,
  onPinEnabled:(Boolean)->Unit={},storeUpdate:Boolean=false,
- storeVn:String="",onSelfUpdate:()->Unit={},selfDl:Dl=Dl.Idle){
+ storeVn:String="",onSelfUpdate:()->Unit={},selfDl:Dl=Dl.Idle,
+ apps:List<StoreApp> = emptyList(),wishlist:Set<String> = emptySet(),
+ onQueueApps:(List<StoreApp>)->Unit={},onRestoreWishlist:(Set<String>)->Unit={},
+ recentsCount:Int=0,onClearRecents:()->Unit={},
+ largeText:Boolean=false,onLargeText:(Boolean)->Unit={},
+ highContrast:Boolean=false,onHighContrast:(Boolean)->Unit={}){
  LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=110.dp)){
   item{Header();OfflineBanner(offline,fromCache)
   Column(Modifier.padding(20.dp).clip(RoundedCornerShape(24.dp)).background(Card).padding(20.dp)){
@@ -1125,11 +1380,15 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   item{CheckRow(checking,lastChecked,onCheck)}
   if(storeUpdate)item{StoreUpdateBanner(storeVn,selfDl,onSelfUpdate)}
   item{LocalProfileCard()}
+  item{BackupCard(apps,wishlist,onQueueApps,onRestoreWishlist)}
+  item{AccessibilityCard(largeText,onLargeText,highContrast,onHighContrast)}
+  item{SearchHistoryCard(recentsCount,onClearRecents)}
   item{DownloadSettingsCard(wifiOnly,onWifiOnly)}
   item{ParentalPinCard(pinEnabled,onPinEnabled)}
   item{NotificationsCard()}
   item{SupabaseSetupCard()}
   item{AutoUpdateRow(autoUpdate,onAutoUpdate)}
+  item{CrashReportCard()}
   item{StorageCleaner()}
   item{Column(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(24.dp))
     .background(Card).padding(20.dp)){
@@ -1164,7 +1423,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     colors=ButtonDefaults.buttonColors(containerColor=Accent,contentColor=Color.Black),
     shape=RoundedCornerShape(20.dp)){
     Text("Open publish panel",fontWeight=FontWeight.SemiBold)}}}
-  item{Text("R2 Store v1.4.0",color=Dim,fontSize=12.sp,
+  item{Text("R2 Store v1.5.0",color=Dim,fontSize=12.sp,
     modifier=Modifier.padding(horizontal=20.dp,vertical=6.dp))}}}
 
 @Composable fun DetailScreen(a:StoreApp,installed:Int,dl:Dl,onBack:()->Unit,onAction:()->Unit,onShare:()->Unit,
@@ -1247,8 +1506,22 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
       modifier=Modifier.padding(top=8.dp))
      Text("Catalog SHA-256: "+(a.sha?:"Not listed in catalog"),color=Dim,fontSize=12.sp)
      Text("Source: "+(try{URL(a.url).host}catch(e:Exception){"Unknown"}),color=Dim,fontSize=13.sp)
-     Text("After download, R2 Store checks the file size and SHA-256, reads the app signature, and shows the result before you install. Delta (partial) updates are not available; updates download the full APK.",
-      color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))}}}
+     Text("After download, R2 Store checks the file size and SHA-256, reads the app signature, and shows the result before you install. Delta (partial) updates are not available; updates download the full APK. Interrupted downloads keep their partial file and resume with an HTTP Range request where the server allows it; if the server ignores that, the download restarts from the beginning.",
+      color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))}
+    Spacer(Modifier.height(14.dp))
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Card).padding(16.dp)){
+     Row(verticalAlignment=Alignment.CenterVertically){
+      Icon(Icons.Filled.Lock,"Permissions",tint=Accent,modifier=Modifier.size(20.dp))
+      Text("  Permissions",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp)}
+     if(a.permissions.isNotEmpty()){
+      Text("Listed in the catalog for this app:",color=Dim,fontSize=13.sp,
+       modifier=Modifier.padding(top=8.dp))
+      permissionLines(a.permissions).forEach{line->
+       Text("•  "+line,color=Ink,fontSize=13.sp,modifier=Modifier.padding(top=3.dp))}
+      Text("The exact list is also read from the downloaded APK and shown in the safety check before you install.",
+       color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=8.dp))}
+     else Text("No permission list is published in the catalog for this app yet. Before you install, R2 Store reads the real permission list from the downloaded APK and shows it in plain English in the safety check, so you can cancel if anything looks wrong.",
+      color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=8.dp))}}}
   if(a.shots.isNotEmpty())item{
    Text("Screenshots",color=Ink,fontSize=18.sp,fontWeight=FontWeight.Bold,
     modifier=Modifier.padding(20.dp,22.dp,20.dp,8.dp))
@@ -1403,6 +1676,18 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     SafetyLine("Package in file",sf.pkg)
     SafetyLine("Version in file",sf.version)
     SafetyLine("Signing certificate SHA-256",sf.signer)
+    Spacer(Modifier.height(8.dp))
+    Text("Permissions this app asks for (read from the downloaded APK)",
+     color=Ink,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
+    if(sf.permissions.isEmpty())
+     Text("No permissions found in this APK, or the list could not be read.",
+      color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=4.dp))
+    else permissionLines(sf.permissions).forEach{line->
+     Text("•  "+line,color=Ink,fontSize=13.sp,modifier=Modifier.padding(top=3.dp))}
+    if(sf.permissions.isNotEmpty())Text(
+     sf.permissions.size.toString()+" permission(s) in the APK: "+
+      sf.permissions.joinToString(", "),
+     color=Dim,fontSize=11.sp,modifier=Modifier.padding(top=6.dp))
     Text("Android will still show its own install confirmation. If the package or version above is not what you expected, cancel.",
      color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=8.dp))}
    Spacer(Modifier.height(16.dp))
@@ -1444,6 +1729,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  var sha by remember{mutableStateOf("")};var bannerUrl by remember{mutableStateOf("")}
  var shots by remember{mutableStateOf("")};var featured by remember{mutableStateOf(false)}
  var videoUrl by remember{mutableStateOf("")};var devVerified by remember{mutableStateOf(false)}
+ var permissions by remember{mutableStateOf("")}
  var generated by remember{mutableStateOf("")}
  var error by remember{mutableStateOf("")}
  fun generate(){
@@ -1469,6 +1755,9 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   o.put("bannerUrl",bannerUrl.trim())
   val sa=JSONArray();shots.split(",").map{it.trim()}.filter{it.isNotBlank()}
    .forEach{sa.put(it)};o.put("screenshots",sa)
+  val permArr=JSONArray();permissions.split(",").map{it.trim()}
+   .filter{it.isNotBlank()}.forEach{permArr.put(it)}
+  if(permArr.length()>0)o.put("permissions",permArr)
   o.put("rating",JSONObject.NULL);o.put("downloads",0)
   o.put("devVerified",devVerified)
   if(videoUrl.isBlank())o.put("videoUrl",JSONObject.NULL) else o.put("videoUrl",videoUrl.trim())
@@ -1513,6 +1802,9 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     PublishField("Screenshot URLs",shots,{shots=it},"Comma-separated https image links",singleLine=false)
     PublishField("Video preview URL",videoUrl,{videoUrl=it},
      "Optional direct https MP4 link; leave empty for no video preview")
+    PublishField("Permissions",permissions,{permissions=it},
+     "Optional comma-separated Android permissions, for example android.permission.INTERNET, android.permission.CAMERA. Shown on the app page; the safety check also reads the real list from the APK.",
+     singleLine=false)
     Row(verticalAlignment=Alignment.CenterVertically){
      Checkbox(checked=featured,onCheckedChange={featured=it},
       colors=CheckboxDefaults.colors(checkedColor=Accent))
@@ -1576,7 +1868,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   Row(verticalAlignment=Alignment.CenterVertically){
    Column(Modifier.weight(1f)){
     Text("Wi-Fi only downloads",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp)
-    Text("When on, app downloads and updates are blocked on mobile data and only run on Wi-Fi, so your mobile data is not used. Saved on this device.",
+    Text("When on, app downloads and updates are blocked on mobile data and only run on Wi-Fi, so your mobile data is not used. Saved on this device. Interrupted downloads keep a partial file and resume where the server allows it (HTTP Range); if the server ignores the resume request, that download restarts from the beginning.",
      color=Dim,fontSize=13.sp)}
    Switch(checked=wifiOnly,onCheckedChange=onWifiOnly,
     colors=SwitchDefaults.colors(checkedThumbColor=Color.Black,checkedTrackColor=Green))}}}
@@ -1674,7 +1966,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  Column(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(24.dp))
   .background(Card).padding(20.dp)){
   Text("New app & update notifications",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp)
-  Text("R2 Store checks the catalog about every 12 hours on this phone and notifies you when a new app is added, an app gets a new version, or R2 Store itself has an update. This works locally with no server.",
+  Text("R2 Store checks the catalog about every 12 hours on this phone and notifies you when a new app is added, an app gets a new version, or R2 Store itself has an update. The notification includes the what's-new text from the catalog. Tapping it opens Updates. The home-screen widget (long-press your home screen, Widgets, R2 Store) shows the update count and also opens Updates. This works locally with no server.",
    color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))
   Text("Instant server push (Firebase Cloud Messaging): NOT CONFIGURED. No Firebase project or push server exists yet, so notifications can arrive up to about 12 hours after a release, not instantly.",
    color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))}}
@@ -1826,3 +2118,195 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  Column(Modifier.padding(vertical=3.dp)){
   Text(label,color=Dim,fontSize=11.sp)
   Text(value,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=13.sp)}}
+
+// ---- v1.5.0 additions ----
+@Composable fun BackupCard(apps:List<StoreApp>,wishlist:Set<String>,
+ onQueueApps:(List<StoreApp>)->Unit,onRestoreWishlist:(Set<String>)->Unit){
+ val ctx=LocalContext.current
+ var importText by remember{mutableStateOf("")}
+ var result by remember{mutableStateOf("")}
+ var missing by remember{mutableStateOf<List<StoreApp>>(emptyList())}
+ fun exportJson():String{
+  val root=JSONObject()
+  root.put("type","r2store-backup");root.put("version",1)
+  root.put("exportedAt",SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH)
+   .format(Date()))
+  root.put("profileName",profileNameState.value)
+  val installed=JSONArray()
+  apps.forEach{a->val vc=installedVcOf(ctx,a.pkg)
+   if(vc>=0){val o=JSONObject();o.put("id",a.id);o.put("name",a.name)
+    o.put("package",a.pkg);o.put("installedVersionCode",vc)
+    o.put("catalogVersionName",a.versionName);installed.put(o)}}
+  root.put("installed",installed)
+  val wish=JSONArray();wishlist.sorted().forEach{wish.put(it)}
+  root.put("wishlist",wish)
+  return root.toString(1)}
+ fun doImport(text:String){
+  try{val root=JSONObject(text.trim())
+   if(root.optString("type")!="r2store-backup"&&!root.has("installed"))
+    throw Exception("This does not look like an R2 Store backup file.")
+   val ids=mutableSetOf<String>()
+   val inst=root.optJSONArray("installed")
+   if(inst!=null)for(i in 0 until inst.length()){
+    val o=inst.optJSONObject(i)
+    val id=o?.optString("id")?:""
+    if(id.isNotBlank())ids+=id}
+   val wishIds=mutableSetOf<String>()
+   val wish=root.optJSONArray("wishlist")
+   if(wish!=null)for(i in 0 until wish.length()){
+    val id=wish.optString(i);if(id.isNotBlank())wishIds+=id}
+   val catalogIds=apps.map{it.id}.toSet()
+   val unknown=(ids+wishIds).filter{it !in catalogIds}
+   missing=apps.filter{it.id in ids&&installedVcOf(ctx,it.pkg)<it.versionCode}
+   val restoredWish=wishIds.filter{it in catalogIds}.toSet()
+   if(restoredWish.isNotEmpty())onRestoreWishlist(restoredWish)
+   val name=root.optString("profileName")
+   result="Backup read"+(if(name.isNotBlank())" (profile: $name)" else "")+
+    ": "+ids.size+" installed app(s) listed, "+
+    restoredWish.size+" wishlist app(s) restored. "+
+    if(missing.isEmpty())"Nothing is missing: every listed app is installed and up to date here."
+    else missing.size.toString()+" app(s) missing or out of date here: "+
+     missing.joinToString(", "){it.name}+". Queue them below to install one by one.")+
+    (if(unknown.isNotEmpty())" Not in the current catalog, so skipped: "+
+     unknown.joinToString(", ")+"." else "")
+  }catch(e:Exception){
+   missing=emptyList()
+   result="Could not read that backup: "+(e.message?:"invalid JSON")+
+    ". Paste the full backup JSON or pick the backup file."}}
+ val saveLauncher=rememberLauncherForActivityResult(
+  ActivityResultContracts.CreateDocument("application/json")){uri->
+  if(uri!=null)try{ctx.contentResolver.openOutputStream(uri)?.use{
+    it.write(exportJson().toByteArray())}
+   Toast.makeText(ctx,"Backup file saved",Toast.LENGTH_SHORT).show()}
+  catch(e:Exception){Toast.makeText(ctx,"Could not save backup file",
+   Toast.LENGTH_SHORT).show()}}
+ val openLauncher=rememberLauncherForActivityResult(
+  ActivityResultContracts.OpenDocument()){uri->
+  if(uri!=null)try{val text=ctx.contentResolver.openInputStream(uri)
+    ?.bufferedReader()?.readText()?:""
+   importText=text;doImport(text)}
+  catch(e:Exception){result="Could not read that file: "+(e.message?:"error")}}
+ Column(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(24.dp))
+  .background(Card).padding(20.dp)){
+  Row(verticalAlignment=Alignment.CenterVertically){
+   Icon(Icons.Filled.Backup,"Backup",tint=Accent,modifier=Modifier.size(20.dp))
+   Text("  Backup installed apps",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp)}
+  Text("Export a JSON list of your installed catalog apps, wishlist and profile name, then import it on another phone to see what is missing and queue those installs. The backup contains no passwords, PIN, API keys or account details.",
+   color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))
+  Spacer(Modifier.height(12.dp))
+  Row{
+   Button(onClick={saveLauncher.launch("r2store-backup.json")},
+    modifier=Modifier.pressScale(),
+    colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
+    shape=RoundedCornerShape(18.dp)){
+    Text("Save backup file",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
+   Spacer(Modifier.width(10.dp))
+   OutlinedButton(onClick={ctx.startActivity(Intent.createChooser(
+      Intent(Intent.ACTION_SEND).setType("application/json")
+       .putExtra(Intent.EXTRA_TEXT,exportJson()),"Share R2 Store backup"))},
+    shape=RoundedCornerShape(18.dp)){
+    Icon(Icons.Filled.Share,"Share backup",tint=Ink,modifier=Modifier.size(16.dp))
+    Text("  Share backup",color=Ink,fontSize=13.sp)}}
+  Spacer(Modifier.height(14.dp))
+  Text("Restore from backup",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
+  OutlinedTextField(value=importText,onValueChange={importText=it},
+   placeholder={Text("Paste backup JSON here",color=Dim)},
+   modifier=Modifier.fillMaxWidth().padding(top=8.dp),minLines=2,maxLines=5,
+   colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Ink,unfocusedTextColor=Ink,
+    focusedBorderColor=Accent,unfocusedBorderColor=Color(0x33FFFFFF)))
+  Spacer(Modifier.height(10.dp))
+  Row{
+   Button(onClick={doImport(importText)},modifier=Modifier.pressScale(),
+    colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
+    shape=RoundedCornerShape(18.dp)){
+    Text("Import pasted backup",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
+   Spacer(Modifier.width(10.dp))
+   OutlinedButton(onClick={openLauncher.launch(arrayOf("application/json","text/plain","*/*"))},
+    shape=RoundedCornerShape(18.dp)){
+    Text("Import from file",color=Ink,fontSize=13.sp)}}
+  if(result.isNotBlank())Text(result,color=Ink,fontSize=13.sp,
+   modifier=Modifier.padding(top=10.dp))
+  if(missing.isNotEmpty()){
+   Spacer(Modifier.height(10.dp))
+   Button(onClick={onQueueApps(missing)},modifier=Modifier.pressScale(),
+    colors=ButtonDefaults.buttonColors(containerColor=Green,contentColor=Color.Black),
+    shape=RoundedCornerShape(18.dp)){
+    Text("Queue missing apps ("+missing.size+")",
+     fontWeight=FontWeight.SemiBold,fontSize=13.sp)}}}}
+
+@Composable fun AccessibilityCard(largeText:Boolean,onLargeText:(Boolean)->Unit,
+ highContrast:Boolean,onHighContrast:(Boolean)->Unit){
+ Column(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(24.dp))
+  .background(Card).padding(20.dp)){
+  Row(verticalAlignment=Alignment.CenterVertically){
+   Icon(Icons.Filled.Accessibility,"Accessibility",tint=Accent,modifier=Modifier.size(20.dp))
+   Text("  Accessibility",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp)}
+  Spacer(Modifier.height(8.dp))
+  Row(verticalAlignment=Alignment.CenterVertically){
+   Column(Modifier.weight(1f)){
+    Text("Large text",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
+    Text("Makes text across R2 Store about 25% larger, on top of your phone font size.",
+     color=Dim,fontSize=13.sp)}
+   Switch(checked=largeText,onCheckedChange=onLargeText,
+    colors=SwitchDefaults.colors(checkedThumbColor=Color.Black,checkedTrackColor=Green))}
+  Spacer(Modifier.height(8.dp))
+  Row(verticalAlignment=Alignment.CenterVertically){
+   Column(Modifier.weight(1f)){
+    Text("High contrast",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
+    Text("Brighter text and stronger card/glass contrast across R2 Store.",
+     color=Dim,fontSize=13.sp)}
+   Switch(checked=highContrast,onCheckedChange=onHighContrast,
+    colors=SwitchDefaults.colors(checkedThumbColor=Color.Black,checkedTrackColor=Green))}
+  Text("Both settings are saved on this device and apply across the whole app.",
+   color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=8.dp))}}
+
+@Composable fun SearchHistoryCard(recentsCount:Int,onClearRecents:()->Unit){
+ Column(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(24.dp))
+  .background(Card).padding(20.dp)){
+  Row(verticalAlignment=Alignment.CenterVertically){
+   Icon(Icons.Filled.History,"Search history",tint=Accent,modifier=Modifier.size(20.dp))
+   Text("  Search history",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp)}
+  Text(if(recentsCount>0)recentsCount.toString()+
+    " recent search(es) saved on this device. They appear as chips in Search."
+   else "No recent searches saved. Searches you open from Search appear here as history.",
+   color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))
+  Spacer(Modifier.height(10.dp))
+  OutlinedButton(onClick=onClearRecents,enabled=recentsCount>0,
+   shape=RoundedCornerShape(18.dp)){
+   Text("Clear search history",color=if(recentsCount>0)Ink else Dim,fontSize=13.sp)}}}
+
+@Composable fun CrashReportCard(){
+ val ctx=LocalContext.current
+ var refresh by remember{mutableStateOf(0)}
+ var expanded by remember{mutableStateOf(false)}
+ val log=remember(refresh){CrashLog.read(ctx)}
+ Column(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(24.dp))
+  .background(Card).padding(20.dp)){
+  Row(verticalAlignment=Alignment.CenterVertically){
+   Icon(Icons.Filled.BugReport,"Crash report",tint=Accent,modifier=Modifier.size(20.dp))
+   Text("  Crash report",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp)}
+  Text(if(log.isBlank())
+    "No crashes recorded. If R2 Store ever crashes, a local log is saved on this phone so you can view or share it. Nothing is sent automatically."
+   else "A crash log is saved on this phone only. Nothing has been sent anywhere. Review it before sharing: it includes the device model, Android version and the error details.",
+   color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))
+  if(log.isNotBlank()){
+   Spacer(Modifier.height(10.dp))
+   Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Card2)
+    .padding(12.dp)){
+    Text(if(expanded)log.takeLast(8000) else log.takeLast(600),
+     color=Dim,fontSize=11.sp)}
+   Spacer(Modifier.height(10.dp))
+   Row{
+    OutlinedButton(onClick={expanded=!expanded},shape=RoundedCornerShape(18.dp)){
+     Text(if(expanded)"Show less" else "View full log",color=Ink,fontSize=13.sp)}
+    Spacer(Modifier.width(8.dp))
+    OutlinedButton(onClick={ctx.startActivity(Intent.createChooser(
+       Intent(Intent.ACTION_SEND).setType("text/plain")
+        .putExtra(Intent.EXTRA_TEXT,log.takeLast(20000)),
+       "Share R2 Store crash log"))},shape=RoundedCornerShape(18.dp)){
+     Icon(Icons.Filled.Share,"Share crash log",tint=Ink,modifier=Modifier.size(16.dp))
+     Text("  Share",color=Ink,fontSize=13.sp)}
+    Spacer(Modifier.width(8.dp))
+    TextButton(onClick={if(CrashLog.clear(ctx)){refresh++;expanded=false
+      Toast.makeText(ctx,"Crash log deleted",Toast.LENGTH_SHORT).show()}}){
+     Text("Delete",color=Color(0xFFFF453A),fontSize=13.sp)}}}}}
