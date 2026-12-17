@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -203,6 +204,7 @@ fun openSupport(ctx:Context,url:String){
    .background(Card).border(1.dp,Line,RoundedCornerShape(26.dp))
    .verticalScroll(rememberScrollState()).padding(22.dp)){
    Text(title,color=Ink,fontSize=20.sp,fontWeight=FontWeight.Bold)
+   Spacer(Modifier.height(8.dp));AnimatedDeveloperCredit()
    Text(body,color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=10.dp))
    Spacer(Modifier.height(16.dp))
    Button(onClick=onClose,modifier=Modifier.pressScale(),
@@ -211,7 +213,7 @@ fun openSupport(ctx:Context,url:String){
     Text("Close",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}}}}
 
 val PRIVACY_POLICY_TEXT=
- "R2 Store is Gyan's own app store. This policy explains, in plain English, "+
+ "Developed by Gyan. R2 Store is Gyan's own app store. This policy explains, in plain English, "+
  "what the store itself does with data.\n\n"+
  "What stays on your phone\n"+
  "• Your profile name and avatar colour, wishlist, ratings, reviews, app "+
@@ -351,3 +353,30 @@ fun dirSize(f:File):Long=try{
       Toast.LENGTH_LONG).show()},
     shape=RoundedCornerShape(18.dp)){
     Text("Clear all cache",color=Color(0xFFFF453A),fontSize=13.sp)}}}}
+
+// ---- Developed by Gyan: animated gradient shine credit ----
+// Smooth moving gradient inside the name. Battery saver / performance
+// mode stops the motion and shows a still gradient instead (no lag).
+@Composable fun AnimatedDeveloperCredit(){
+ val colors=listOf(Color(0xFF0A84FF),Color(0xFF64D2FF),Color(0xFFBF5AF2),
+  Color(0xFFFF375F),Color(0xFFFF9F0A),Color(0xFF0A84FF))
+ val brush=if(animationsOff()){
+  androidx.compose.ui.graphics.Brush.linearGradient(colors)
+ }else{
+  val t=androidx.compose.animation.core.rememberInfiniteTransition(
+   label="gyanShine")
+  val x by t.animateFloat(0f,900f,
+   androidx.compose.animation.core.infiniteRepeatable(
+    androidx.compose.animation.core.tween(2800,
+     easing=androidx.compose.animation.core.LinearEasing),
+    androidx.compose.animation.core.RepeatMode.Restart),label="gyanShineX")
+  androidx.compose.ui.graphics.Brush.linearGradient(colors,
+   start=androidx.compose.ui.geometry.Offset(x-450f,0f),
+   end=androidx.compose.ui.geometry.Offset(x,0f))}
+ Row(verticalAlignment=Alignment.CenterVertically){
+  Icon(Icons.Filled.AutoAwesome,"Developed by Gyan",tint=Accent,
+   modifier=Modifier.size(18.dp))
+  Text("  Developed by ",color=Dim,fontSize=15.sp,
+   fontWeight=FontWeight.SemiBold)
+  Text("Gyan",fontSize=19.sp,fontWeight=FontWeight.ExtraBold,
+   style=androidx.compose.ui.text.TextStyle(brush=brush))}}
