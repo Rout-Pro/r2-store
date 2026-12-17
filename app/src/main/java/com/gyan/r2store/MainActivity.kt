@@ -228,7 +228,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
     if(manual)Toast.makeText(ctx,"Catalog updated",Toast.LENGTH_SHORT).show()}
   }catch(e:Exception){withContext(Dispatchers.Main){
     if(manual)Toast.makeText(ctx,"Check failed: ${e.message}",Toast.LENGTH_LONG).show()}}
-  finally{withContext(Dispatchers.Main){checking=false}}}}}
+  finally{withContext(Dispatchers.Main){checking=false}}}}
 
  LaunchedEffect(Unit){
   apps=parseCatalog(ctx.assets.open("catalog.json").bufferedReader().readText())
