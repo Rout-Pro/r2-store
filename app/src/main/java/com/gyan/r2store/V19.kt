@@ -132,7 +132,8 @@ fun fuzzyTokenScore(token:String,word:String):Int{
 fun fuzzyScore(a:StoreApp,query:String):Int{
  val q=query.trim().lowercase()
  if(q.isBlank())return 0
- val hay=(a.name+" "+a.sub+" "+a.cat+" "+a.dev).lowercase()
+ val hay=(a.name+" "+a.sub+" "+a.cat+" "+a.dev+" "+
+  a.tags.joinToString(" ")).lowercase()
  if(hay.contains(q))return 200
  val words=hay.split(Regex("[^a-z0-9]+")).filter{it.isNotBlank()}
  val tokens=q.split(Regex("[^a-z0-9]+")).filter{it.isNotBlank()}
@@ -146,7 +147,8 @@ fun fuzzyScore(a:StoreApp,query:String):Int{
 
 fun exactSearchMatch(a:StoreApp,query:String):Boolean{
  val q=query.trim()
- return q.isBlank()||(a.name+" "+a.sub+" "+a.cat+" "+a.dev).contains(q,true)}
+ return q.isBlank()||(a.name+" "+a.sub+" "+a.cat+" "+a.dev+" "+
+  a.tags.joinToString(" ")).contains(q,true)}
 
 // ---- 4. Recently viewed (persisted, Home section) ----
 @Composable fun RecentlyViewedSection(recent:List<StoreApp>,
@@ -297,6 +299,14 @@ fun postWishlistNotification(ctx:Context,wishUpdates:List<StoreApp>){
 
 // ---- 7. Store changelog page (Profile / Updates) ----
 val STORE_CHANGELOG=listOf(
+ "2.1.0" to "Pinch zoom in the fullscreen screenshot viewer (pan and "+
+  "double-tap to reset), Pause all / Resume all downloads in the "+
+  "download queue, update-check interval setting (6h / 12h / 24h / "+
+  "weekly / off), font size setting (Small to Extra large), tag "+
+  "search with tappable tag chips on app pages, Recently updated on "+
+  "Home, app-size compare graph for the whole catalog, notification "+
+  "preferences per type, reset store settings (keeps wishlist, "+
+  "ratings, notes and downloads) and an About R2 Store page.",
  "2.0.0" to "App of the day on Home, download history search, app "+
   "language list and compatibility check (Android version, processor, "+
   "storage) on every app page, update download size shown before you "+
@@ -353,7 +363,7 @@ val STORE_CHANGELOG=listOf(
     fontSize=16.sp,modifier=Modifier.weight(1f))
    Text("v"+STORE_VN,color=Accent,fontSize=13.sp,
     fontWeight=FontWeight.SemiBold)}
-  Text("Store changelog, v1.0 to v2.0. You are on v"+STORE_VN+
+  Text("Store changelog, v1.0 to v2.1. You are on v"+STORE_VN+
    " (versionCode "+STORE_VC+").",
    color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))
   Spacer(Modifier.height(10.dp))
@@ -369,7 +379,7 @@ val STORE_CHANGELOG=listOf(
   OutlinedButton(onClick={expanded=!expanded},
    shape=RoundedCornerShape(18.dp)){
    Text(if(expanded)"Show less"
-    else "Show full changelog (v1.0 – v2.0)",color=Ink,fontSize=13.sp)}}}
+    else "Show full changelog (v1.0 - v2.1)",color=Ink,fontSize=13.sp)}}}
 
 // ---- 8. Quick Settings tile (opens Updates) ----
 class StoreTileService:TileService(){
