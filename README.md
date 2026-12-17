@@ -1,6 +1,19 @@
 # R2 Store
 
-Apps by Gyan. Catalog: catalog.json (edit the "apps" list to publish or update an app; the in-app Developer publish panel generates an entry). English UI, black liquid glass, expanding capsule dock, category tab-switch.
+Apps by Gyan. Catalog: catalog.json (edit the "apps" list to publish or update an app; the in-app Developer publish panel generates an entry). English UI, black liquid glass (dark theme; light/system theme in Profile), expanding capsule dock, category tab-switch.
+
+v2.0.0 (versionCode 11) adds:
+
+- App of the day on Home: a big daily spotlight card rotating through the catalog (offset from the Featured rotation so the two picks differ), with banner, rating/downloads/size and Install/Details.
+- Download history search (Profile): search the on-device download/update/install history by app name or event, with result count and clear.
+- App language list: catalog `languages` per app (developer-declared), shown as chips on the app page; publish panel field included. The store itself stays English only.
+- Compatibility check on every app page: catalog `minSdk` and `architectures` checked against this phone's Android version (API), supported ABIs and free storage (download size + about 50 MB working space), each line pass/fail in plain English. Publish panel fields included.
+- Update download size shown before updating: per-app line on the app page when an update is available, and a total + per-app breakdown card on the Updates tab. Full APK only, no delta, stated in the UI.
+- Dark/light/system theme (Profile, Appearance & performance): light is a bright frosted-glass palette, system follows the phone setting, saved on the phone and included in settings backup.
+- Wishlist reminder date (Profile): pick a wishlist app and Tomorrow / 3 days / 1 week / a calendar date; a WorkManager one-time job posts a notification at 10:00 AM that day (Android may delay it slightly), tapping opens the app page. Reminders are listed and cancellable.
+- Developer announcement banner: catalog top-level `announcement` object (`title`, `body`, `appId`) shown on Home with an Open button for the named app and a dismiss button (dismissal saved per announcement text). Edit it in catalog.json to change the message; no store update needed.
+- QR scan with camera (Search and Profile): Camera2 preview + ZXing decode on the phone, camera permission asked only when scanning, R2 Store app QR codes open that app page, other codes are reported honestly. Camera feature is optional in the manifest.
+- Performance mode (Profile): stops entry/press/shimmer animation and makes screen changes instant for slower phones, saved on the phone and included in settings backup.
 
 v1.9.0 (versionCode 10) adds:
 
