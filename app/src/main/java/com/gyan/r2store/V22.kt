@@ -193,6 +193,9 @@ fun updateLauncherBadge(ctx:Context,count:Int){
 // ---- 6/7/8. Support link, Privacy policy, Terms ----
 fun openSupport(ctx:Context,url:String){
  val target=url.ifBlank{catalogSupportUrl}
+ if(!target.startsWith("https://")){
+  Toast.makeText(ctx,"Support link blocked: only secure https links open.",
+   Toast.LENGTH_LONG).show();return}
  try{ctx.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(target))
   .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))}
  catch(e:Exception){Toast.makeText(ctx,"No browser found to open the support link",
