@@ -299,7 +299,7 @@ fun permissionLabel(p:String):String{
   "READ_CALENDAR","WRITE_CALENDAR"->"Calendar: Read or change calendar"
   "BODY_SENSORS","ACTIVITY_RECOGNITION"->"Health & sensors: Body/activity sensors"
   else->"Other: "+k.lowercase().replace('_',' ').replaceFirstChar{it.uppercase()}}}
-fun permissionLines(perms:List<String>):List<String>=
+fun permissionLines(perms:List<String>):List<String> =
  perms.map{permissionLabel(it)}.distinct().sorted()
 
 fun fetchCatalog():Pair<List<StoreApp>,Int>{
@@ -2164,7 +2164,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
    result="Backup read"+(if(name.isNotBlank())" (profile: $name)" else "")+
     ": "+ids.size+" installed app(s) listed, "+
     restoredWish.size+" wishlist app(s) restored. "+
-    if(missing.isEmpty())"Nothing is missing: every listed app is installed and up to date here."
+    (if(missing.isEmpty())"Nothing is missing: every listed app is installed and up to date here."
     else missing.size.toString()+" app(s) missing or out of date here: "+
      missing.joinToString(", "){it.name}+". Queue them below to install one by one.")+
     (if(unknown.isNotEmpty())" Not in the current catalog, so skipped: "+
