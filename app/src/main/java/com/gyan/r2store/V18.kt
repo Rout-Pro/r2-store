@@ -473,7 +473,7 @@ private data class Rec18(val app:StoreApp,val score:Int,val reason:String)
     Row(verticalAlignment=Alignment.CenterVertically){
      Text("Gyan",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp)
      Spacer(Modifier.width(6.dp));VerifiedBadge(compact=true)}
-    Text("Developer page — all apps by Gyan",color=Dim,fontSize=13.sp)}}}
+    Text("Developer page — all apps by Gyan",color=Dim,fontSize=13.sp)}}
   Spacer(Modifier.height(12.dp))
   Button(onClick=onOpenDeveloper,modifier=Modifier.pressScale(),
    colors=ButtonDefaults.buttonColors(containerColor=Ink,
@@ -542,4 +542,4 @@ private data class Rec18(val app:StoreApp,val score:Int,val reason:String)
       colors=ButtonDefaults.buttonColors(containerColor=Ink,
        contentColor=Color.Black),shape=RoundedCornerShape(18.dp)){
       Text(if(step<steps.size-1)"Next" else "Start using R2 Store",
-       fontWeight=FontWeight.SemiBold,fontSize=13.sp)}}}}}
+       fontWeight=FontWeight.SemiBold,fontSize=13.sp)}}}}}}
