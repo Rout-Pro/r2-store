@@ -3453,3 +3453,4 @@ fun shareCardImage(ctx:Context,title:String,subtitle:String,version:String,
  }catch(e:Exception){
   Toast.makeText(ctx,"Could not make the share card image: "+(e.message?:"error"),
    Toast.LENGTH_LONG).show()}}
+}
