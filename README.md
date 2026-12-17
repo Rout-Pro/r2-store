@@ -130,3 +130,14 @@ v1.4.0 (versionCode 5) adds:
 - Wi-Fi only downloads toggle (Profile, persisted): downloads blocked on mobile data with a clear message.
 - Parental PIN lock for installs (Profile): 4-6 digit PIN stored as a salted SHA-256 hash locally, required before every install when enabled, wrong PIN blocked. Local lock only.
 - Store self-update banner (Home/Updates/Profile) when the catalog `storeVersionCode` is newer than installed; Update downloads the permanent APK through the same queue/safety/PIN flow. Catalog fields `storeDownloadUrl`, `storeSizeBytes`, `storeSha256` describe the store APK.
+
+
+## v2.2.0
+
+- Update calendar: expected next-update dates estimated from each app's catalog release history (average gap, one-week floor), clearly labelled not a promise.
+- Download priority: reorder the waiting queue (Next / up / down) in the queue card and Updates tab.
+- Search widget: home-screen widget opening Search in one tap, plus the existing long-press Search shortcut.
+- Icon badge: quiet notification carrying the update count so launchers that support badges show it on the R2 Store icon; toggle in Profile.
+- Offline catalog date: when the catalog was last downloaded and whether the live, saved or bundled copy is in use.
+- Support link (catalog `supportUrl`, per-app override), in-app Privacy policy and Terms pages.
+- Uninstall shortcut on app pages (Android's own uninstall screen) and Clear cache (image/temporary/saved-catalog cache with sizes; downloads and user data kept).
