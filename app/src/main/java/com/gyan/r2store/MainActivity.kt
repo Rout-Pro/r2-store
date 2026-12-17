@@ -64,7 +64,7 @@ fun iconFor(a:StoreApp):ImageVector=when(a.id){
  "iris"->Icons.Filled.AutoAwesome; "r2ble"->Icons.Filled.Bluetooth; "r2pro"->Icons.Filled.PlayCircle
  "agentx"->Icons.Filled.SmartToy; "rout"->Icons.Filled.Brush; "max"->Icons.Filled.Chat
  else->Icons.Filled.Apps}
-fun colorsFor(a:StoreApp):List<Color>=when(a.id){
+fun colorsFor(a:StoreApp):List<Color> = when(a.id){
  "iris"->listOf(Color(0xFF123B4F),Color(0xFF0E7C86)); "r2ble"->listOf(Color(0xFF0A2A5E),Color(0xFF0A84FF))
  "r2pro"->listOf(Color(0xFF3B0A4F),Color(0xFFBF5AF2)); "agentx"->listOf(Color(0xFF0B3D2E),Color(0xFF30D158))
  "rout"->listOf(Color(0xFF4F2A0A),Color(0xFFFF9F0A)); else->listOf(Color(0xFF2C2C34),Color(0xFF636366))}
