@@ -96,8 +96,8 @@ import java.util.zip.ZipInputStream
 
 const val CATALOG_URL="https://raw.githubusercontent.com/Rout-Pro/r2-store/main/catalog.json"
 const val STORE_LINK="https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk"
-const val STORE_VC=9
-const val STORE_VN="1.8.0"
+const val STORE_VC=10
+const val STORE_VN="1.9.0"
 
 data class Hist(val version:String,val date:String,val notes:String)
 data class StoreApp(val id:String,val name:String,val dev:String,val cat:String,val sub:String,
@@ -108,7 +108,9 @@ data class StoreApp(val id:String,val name:String,val dev:String,val cat:String,
  val permissions:List<String> = emptyList(),
  val betaVersionName:String="",val betaVersionCode:Int=0,val betaUrl:String="",
  val betaSizeBytes:Long=0,val betaSha:String?=null,val betaNotes:String="",
- val price:String="Free",val free:Boolean=true)
+ val price:String="Free",val free:Boolean=true,
+ val ageRating:String="Everyone",val dsCollected:String="",
+ val dsShared:String="",val dsNote:String="")
 
 sealed interface Dl { object Idle:Dl; data class Queued(val pos:Int):Dl
  data class Running(val pct:Int,val paused:Boolean=false,val speedBps:Long=0,val etaSec:Long=-1,
@@ -249,6 +251,7 @@ fun parseCatalog(json:String):List<StoreApp>{
   if(ha!=null)for(j in 0 until ha.length()){val h=ha.getJSONObject(j)
    hist+=Hist(h.optString("version"),h.optString("date"),h.optString("notes"))}
   val beta=if(o.isNull("beta"))null else o.optJSONObject("beta")
+  val ds=if(o.isNull("dataSafety"))null else o.optJSONObject("dataSafety")
   val perms=mutableListOf<String>(); val pa=o.optJSONArray("permissions")
   if(pa!=null)for(j in 0 until pa.length())perms+=pa.optString(j)
   out+=StoreApp(o.getString("id"),o.getString("name"),o.optString("dev","Gyan"),o.getString("cat"),
@@ -263,7 +266,10 @@ fun parseCatalog(json:String):List<StoreApp>{
    beta?.optString("downloadUrl")?:"",beta?.optLong("sizeBytes",0)?:0,
    beta?.optString("sha256")?.ifBlank{null},beta?.optString("notes")?:"",
    o.optString("price","Free").ifBlank{"Free"},
-   o.optBoolean("free",o.optString("price","Free").equals("Free",true)))}
+   o.optBoolean("free",o.optString("price","Free").equals("Free",true)),
+   o.optString("ageRating","Everyone").ifBlank{"Everyone"},
+   ds?.optString("collected")?:"",ds?.optString("shared")?:"",
+   ds?.optString("note")?:"")}
  return out}
 
 fun iconFor(a:StoreApp):ImageVector=when(a.id){
@@ -465,6 +471,12 @@ class UpdateWorker(ctx:Context,params:WorkerParameters):CoroutineWorker(ctx,para
    val shownNewApps=if(favDev&&!favNotify)emptyList() else newApps
    if(notifyUpdates.isNotEmpty()||storeNew||shownNewApps.isNotEmpty())
     postUpdateNotification(applicationContext,notifyUpdates,shownNewApps,storeNew,catalogStoreVn)
+   // Wishlist update reminder: a wishlisted app got a new version since
+   // the last check (installed or not).
+   val wishIds=prefs.getStringSet("wishlist",emptySet())?:emptySet()
+   val wishBumped=bumped.filter{it.id in wishIds}
+   if(wishBumped.isNotEmpty())
+    postWishlistNotification(applicationContext,wishBumped)
    Result.success()
   }catch(e:Exception){Result.retry()}}}
 
@@ -482,13 +494,15 @@ class MainActivity:ComponentActivity(){
   WorkManager.getInstance(this).enqueueUniquePeriodicWork("r2store-updates",
    ExistingPeriodicWorkPolicy.KEEP,req)
   if(bootPrefs.getBoolean("nightWifi",false))scheduleNightDownloads(this)
-  val startTab=intent?.getIntExtra("tab",0)?:0
+  val startTab=(intent?.getIntExtra("tab",-1)?.takeIf{it>=0}
+   ?:intent?.getStringExtra("tab")?.toIntOrNull()?:0).coerceIn(0,4)
   val startAppId=intent?.getStringExtra("appId")?:""
+  val startAppsMode=intent?.getStringExtra("appsMode")?:""
   setContent{MaterialTheme(colorScheme=darkColorScheme(background=Bg,surface=Card,onBackground=Ink,onSurface=Ink)){
    val baseDensity=LocalDensity.current
    val density=if(largeTextState.value)
     Density(baseDensity.density,baseDensity.fontScale*1.25f) else baseDensity
-   CompositionLocalProvider(LocalDensity provides density){StoreRoot(startTab,startAppId)}}}}}
+   CompositionLocalProvider(LocalDensity provides density){StoreRoot(startTab,startAppId,startAppsMode)}}}}}
 
 // ---- remote image with memory+disk cache + shimmer placeholder ----
 val imgCache=mutableMapOf<String,Bitmap>()
@@ -527,7 +541,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
   tween(if(batterySaverState.value)1 else 380),label="enter")
  Box(Modifier.alpha(a).offset(y=((1f-a)*18).dp)){content()}}
 
-@Composable fun StoreRoot(startTab:Int=0,startAppId:String=""){
+@Composable fun StoreRoot(startTab:Int=0,startAppId:String="",startAppsMode:String=""){
  val ctx=LocalContext.current; val scope=rememberCoroutineScope()
  val prefs=remember{ctx.getSharedPreferences("r2store",Context.MODE_PRIVATE)}
  var apps by remember{mutableStateOf<List<StoreApp>>(emptyList())}
@@ -564,6 +578,14 @@ val imgCache=mutableMapOf<String,Bitmap>()
  var safetyFor by remember{mutableStateOf<Pair<StoreApp,File>?>(null)}
  var wishlist by remember{mutableStateOf(
   prefs.getStringSet("wishlist",emptySet())!!.toSet())}
+ var recentlyViewed by remember{mutableStateOf(
+  prefs.getString("recentlyViewed","")!!.split("\n").filter{it.isNotBlank()})}
+ fun openApp(a:StoreApp){detail=a
+  recentlyViewed=(listOf(a.id)+recentlyViewed.filter{it!=a.id}).take(10)
+  prefs.edit().putString("recentlyViewed",recentlyViewed.joinToString("\n")).apply()}
+ fun clearRecentlyViewed(){recentlyViewed=emptyList()
+  prefs.edit().remove("recentlyViewed").apply()
+  Toast.makeText(ctx,"Recently viewed cleared",Toast.LENGTH_SHORT).show()}
  var accentName by remember{mutableStateOf(prefs.getString("accent","Blue")!!)}
  val localCounts=remember{mutableStateMapOf<String,Int>()}
  LaunchedEffect(Unit){ACCENTS.firstOrNull{it.first==accentName}?.let{accentState.value=it.second}
@@ -623,7 +645,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
   checkUpdates(false)}
  LaunchedEffect(tab,detail){refresh++}
  LaunchedEffect(apps){if(startAppId.isNotBlank()&&!startAppHandled&&apps.isNotEmpty()){
-  startAppHandled=true;apps.firstOrNull{it.id==startAppId}?.let{detail=it}}}
+  startAppHandled=true;apps.firstOrNull{it.id==startAppId}?.let{openApp(it)}}}
  // Keep the home-screen widget count in step with the catalog check.
  LaunchedEffect(apps,refresh){
   if(apps.isNotEmpty()){
@@ -676,6 +698,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
    // Resume state: the .part file itself plus this meta record, so a partial
    // download from an older version/URL is never resumed by mistake.
    val meta=a.url+"|"+a.sizeBytes+"|"+a.versionCode
+   var dailyRecordedUpTo=-1L
    try{
     if(prefs.getString("partialMeta_"+a.id,"")!=meta&&part.exists())part.delete()
     if(a.sizeBytes>0&&part.exists()&&part.length()>a.sizeBytes)part.delete()
@@ -711,6 +734,9 @@ val imgCache=mutableMapOf<String,Bitmap>()
       else->1L}
      prefs.edit().putString("partialMeta_"+a.id,meta)
       .putLong("partialBytes_"+a.id,done).apply()
+     // Daily download limit accounting: only bytes fetched in this run
+     // count (resumed bytes were counted when first downloaded).
+     dailyRecordedUpTo=done
      val buf=ByteArray(64*1024)
      var lastT=System.currentTimeMillis(); var lastBytes=done; var speed=0.0
      conn.inputStream.use{input->
@@ -724,11 +750,16 @@ val imgCache=mutableMapOf<String,Bitmap>()
         val now=System.currentTimeMillis()
         if(now-lastT>=400){val inst=(done-lastBytes)*1000.0/(now-lastT)
          speed=if(speed==0.0)inst else speed*0.7+inst*0.3;lastT=now;lastBytes=done
-         prefs.edit().putLong("partialBytes_"+a.id,done).apply()}
+         prefs.edit().putLong("partialBytes_"+a.id,done).apply()
+         if(done>dailyRecordedUpTo){
+          recordDailyBytes(ctx,done-dailyRecordedUpTo)
+          dailyRecordedUpTo=done}}
         val pct=(done*100/total).toInt().coerceIn(0,100)
         val eta=if(speed>0)((total-done)/speed).toLong() else -1
         withContext(Dispatchers.Main){
          downloads[a.id]=Dl.Running(pct,false,speed.toLong(),eta,resumedFrom)}}}}}
+    if(dailyRecordedUpTo>=0&&done>dailyRecordedUpTo)
+     recordDailyBytes(ctx,done-dailyRecordedUpTo)
     if(a.sizeBytes>0&&done!=a.sizeBytes)
      throw Exception("Download incomplete: got $done of ${a.sizeBytes} bytes. Partial file kept — tap Retry to resume.")
     if(a.sha!=null){val md=MessageDigest.getInstance("SHA-256")
@@ -752,6 +783,8 @@ val imgCache=mutableMapOf<String,Bitmap>()
      prefs.edit().putInt("dlcount_"+a.id,n).apply();localCounts[a.id]=n
      safetyFor=a to apk}
    }catch(e:CancellationException){
+    if(dailyRecordedUpTo>=0&&part.exists()&&part.length()>dailyRecordedUpTo)
+     recordDailyBytes(ctx,part.length()-dailyRecordedUpTo)
     // Keep the partial file so the next attempt can resume.
     prefs.edit().putString("partialMeta_"+a.id,meta)
      .putLong("partialBytes_"+a.id,if(part.exists())part.length() else 0).apply()
@@ -761,6 +794,8 @@ val imgCache=mutableMapOf<String,Bitmap>()
       else Dl.Idle
      processQueue()}}
    catch(e:Exception){
+    if(dailyRecordedUpTo>=0&&part.exists()&&part.length()>dailyRecordedUpTo)
+     recordDailyBytes(ctx,part.length()-dailyRecordedUpTo)
     prefs.edit().putString("partialMeta_"+a.id,meta)
      .putLong("partialBytes_"+a.id,if(part.exists())part.length() else 0).apply()
     withContext(Dispatchers.Main){activeDl=null
@@ -779,6 +814,12 @@ val imgCache=mutableMapOf<String,Bitmap>()
   if(wifiOnly&&!isOnWifi(ctx)){
    Toast.makeText(ctx,"Wi-Fi only downloads is ON and you are not on Wi-Fi. Download blocked to save mobile data. Connect to Wi-Fi or turn the toggle off in Profile.",
     Toast.LENGTH_LONG).show();return}
+  val partFile=File(File(ctx.filesDir,"downloads"),a.id+".part")
+  val remaining=(a.sizeBytes-(if(partFile.exists())partFile.length() else 0L))
+   .coerceAtLeast(0)
+  val dailyBlock=dailyLimitBlockMessage(ctx,a.name,remaining)
+  if(dailyBlock!=null){
+   Toast.makeText(ctx,dailyBlock,Toast.LENGTH_LONG).show();return}
   if(jobs[a.id]?.isActive==true||a.id in queue){
    Toast.makeText(ctx,a.name+" is already downloading or queued",Toast.LENGTH_SHORT).show();return}
   if(activeDl==null&&safetyFor==null)downloadNow(a)
@@ -827,6 +868,11 @@ val imgCache=mutableMapOf<String,Bitmap>()
    Toast.makeText(ctx,"Wi-Fi only downloads is ON and you are not on Wi-Fi. Nothing was queued. Connect to Wi-Fi or turn the toggle off in Profile.",
     Toast.LENGTH_LONG).show();return}
   val totalSize=pending.sumOf{it.sizeBytes};val freeNow=freeSpaceBytes(ctx)
+  val dailyBlockAll=dailyLimitBlockMessage(ctx,"These "+pending.size+
+   " app(s) together",totalSize)
+  if(dailyBlockAll!=null){
+   Toast.makeText(ctx,dailyBlockAll+" Nothing was queued.",
+    Toast.LENGTH_LONG).show();return}
   if(totalSize>0&&freeNow<totalSize+50_000_000L){
    Toast.makeText(ctx,"Not enough free storage: these apps need "+
     fmtSize(totalSize)+" plus working space, but only "+fmtSize(freeNow)+
@@ -858,12 +904,12 @@ val imgCache=mutableMapOf<String,Bitmap>()
     slideOutHorizontally(tween(ms)){-it/6}+fadeOut(tween(ms))},label="screen"){key->
    Box(Modifier.fillMaxSize()){
    if(showDeveloper){DeveloperScreen(apps,{showDeveloper=false},
-     {detail=it;showDeveloper=false},{installedVc(it.pkg)},downloads,
+     {openApp(it);showDeveloper=false},{installedVc(it.pkg)},downloads,
      {act(it)},wishlist,{toggleWish(it)},localCounts)}
    else if(collection!=null&&detail==null&&!showCompare&&!showPublish){
-    CollectionScreen(collection!!,apps,{collection=null},{detail=it},
+    CollectionScreen(collection!!,apps,{collection=null},{openApp(it)},
      {installedVc(it.pkg)},downloads,{act(it)},wishlist,{toggleWish(it)},localCounts)}
-   else if(showCompare){CompareScreen(apps,{showCompare=false},{detail=it;showCompare=false},
+   else if(showCompare){CompareScreen(apps,{showCompare=false},{openApp(it);showCompare=false},
      {installedVc(it.pkg)},downloads,{act(it)},localCounts)}
    else if(showPublish){PublishScreen({showPublish=false})}
    else if(detail!=null){val d=detail!!
@@ -872,7 +918,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
     DetailScreen(d,installedVc(d.pkg),downloads[d.id]?:Dl.Idle,{detail=null},{act(d)},{shareApp(d)},
      d.id in wishlist,{toggleWish(d)},localCounts[d.id]?:0,
      {qrTitle="Get "+d.name+" on R2 Store";qrText=STORE_LINK+"#app="+d.id},
-     related,{detail=it},{installedVc(it.pkg)},downloads,{act(it)},wishlist,{toggleWish(it)},localCounts,
+     related,{openApp(it)},{installedVc(it.pkg)},downloads,{act(it)},wishlist,{toggleWish(it)},localCounts,
      {betaApp->enqueueDownload(betaApp.copy(
        versionName=betaApp.betaVersionName.ifBlank{betaApp.versionName},
        versionCode=if(betaApp.betaVersionCode>0)betaApp.betaVersionCode else betaApp.versionCode,
@@ -880,17 +926,19 @@ val imgCache=mutableMapOf<String,Bitmap>()
        url=betaApp.betaUrl,sha=betaApp.betaSha))},{showDeveloper=true})
    }else{
     when(tab){
-     0->HomeScreen(apps,cat,{cat=it},{detail=it},{installedVc(it.pkg)},downloads,{act(it)},{tab=1},
+     0->HomeScreen(apps,cat,{cat=it},{openApp(it)},{installedVc(it.pkg)},downloads,{act(it)},{tab=1},
         offline,catalogFromCache,wishlist,{toggleWish(it)},localCounts,
         storeUpdateAvailable,catalogStoreVn,{startSelfUpdate()},
-        downloads["r2store-self"]?:Dl.Idle,{installAllBundle()},{collection=it})
-     1->SearchScreen(apps,query,{query=it},{saveRecent(it.name);detail=it},recents,
+        downloads["r2store-self"]?:Dl.Idle,{installAllBundle()},{collection=it},
+        recentlyViewed.mapNotNull{id->apps.firstOrNull{it.id==id}},
+        {clearRecentlyViewed()})
+     1->SearchScreen(apps,query,{query=it},{saveRecent(it.name);openApp(it)},recents,
         {query=it},{clearRecents()},
         {installedVc(it.pkg)},downloads,{act(it)},offline,wishlist,{toggleWish(it)},localCounts)
-     2->AppsScreen(apps,cat,{cat=it},{detail=it},{installedVc(it.pkg)},downloads,{act(it)},ctx,
+     2->AppsScreen(apps,cat,{cat=it},{openApp(it)},{installedVc(it.pkg)},downloads,{act(it)},ctx,
         offline,wishlist,{toggleWish(it)},localCounts,{showCompare=true},
-        {installAllBundle()})
-     3->UpdatesScreen(updates,{detail=it},{enqueueDownload(it)},downloads,checking,lastChecked,
+        {installAllBundle()},startAppsMode)
+     3->UpdatesScreen(updates,{openApp(it)},{enqueueDownload(it)},downloads,checking,lastChecked,
         offline,wishlist,{toggleWish(it)},localCounts,autoUpdate,
         {on->autoUpdate=on;prefs.edit().putBoolean("autoUpdate",on).apply()},
         {updates.forEach{enqueueDownload(it)}},
@@ -917,7 +965,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
         highContrast,{on->highContrast=on;highContrastState.value=on
          prefs.edit().putBoolean("highContrast",on).apply()},
         {a,f->safetyFor=a to f},storePinEnabled,{on->storePinEnabled=on},
-        {detail=it},{showDeveloper=true},{showTour=true})
+        {openApp(it)},{showDeveloper=true},{showTour=true})
     }}}}
   if(storeUnlocked&&detail==null&&collection==null&&!showPublish&&!showCompare&&!showDeveloper)
    Dock(tab,updates.size){tab=it}
@@ -1115,7 +1163,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
       modifier=Modifier.size(15.dp))}}
    Text(a.sub,color=Dim,fontSize=13.sp)
    Row(verticalAlignment=Alignment.CenterVertically){FreeBadge(a)
-    Text("  ${ratingText(a)}  •  ${downloadsText(a,local)}  •  ${fmtSize(a.sizeBytes)}",color=Dim,fontSize=12.sp)}}
+    Text("  ${ratingText(a)}  •  ${downloadsText(a,local)}  •  ${fmtSize(a.sizeBytes)}  •  ${a.ageRating}",color=Dim,fontSize=12.sp)}}
   IconButton(onClick=onWish,modifier=Modifier.size(36.dp)){
    Icon(if(wished)Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
     if(wished)"Saved to Wishlist" else "Save to Wishlist",
@@ -1163,7 +1211,8 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
  offline:Boolean=false,fromCache:Boolean=false,wishlist:Set<String> = emptySet(),
  onWish:(StoreApp)->Unit={},localCounts:Map<String,Int> = emptyMap(),
  storeUpdate:Boolean=false,storeVn:String="",onSelfUpdate:()->Unit={},
- selfDl:Dl=Dl.Idle,onInstallAll:()->Unit={},onCollection:(String)->Unit={}){
+ selfDl:Dl=Dl.Idle,onInstallAll:()->Unit={},onCollection:(String)->Unit={},
+ recentApps:List<StoreApp> = emptyList(),onClearRecent:()->Unit={}){
  // Featured rotation: deterministic by day of year. With more than one
  // catalog-flagged featured app it rotates among those; otherwise it
  // rotates through the whole catalog so the pick really changes daily.
@@ -1200,6 +1249,8 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
     Row{ActionButton(featured,installed(featured),downloads[featured.id]?:Dl.Idle){onAction(featured)}
      Spacer(Modifier.width(10.dp))
      OutlinedButton(onClick={onOpen(featured)},shape=RoundedCornerShape(20.dp)){Text("Details",color=Ink)}}}}}}}
+  if(recentApps.isNotEmpty())item{RecentlyViewedSection(recentApps,onOpen,
+   onClearRecent,installed,downloads,onAction,wishlist,onWish,localCounts)}
   if(apps.isNotEmpty())item{BundleCard(apps,installed,onInstallAll)}
   if(apps.isNotEmpty())item{AppNewsCard(apps,onOpen)}
   if(apps.isNotEmpty())item{RecommendedSection(apps,installed,downloads,
@@ -1285,14 +1336,18 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
  var sizeFilter by remember{mutableStateOf("Any size")}
  var catFilter by remember{mutableStateOf("All categories")}
  var ratingFilter by remember{mutableStateOf("Any rating")}
- val list=apps.filter{a->
-  (query.isBlank()||(a.name+" "+a.sub+" "+a.cat+" "+a.dev).contains(query,true))&&
+ val scored=apps.map{a->a to fuzzyScore(a,query)}
+ val list=scored.filter{(a,score)->
+  (query.isBlank()||score>=0)&&
   (catFilter=="All categories"||a.cat==catFilter)&&
   (when(sizeFilter){"Small (<10 MB)"->a.sizeBytes<10_000_000
     "Medium (10-50 MB)"->a.sizeBytes>=10_000_000L&&a.sizeBytes<=50_000_000L
     "Large (>50 MB)"->a.sizeBytes>50_000_000;else->true})&&
   (when(ratingFilter){"Rated"->a.rating!=null;"New (not rated yet)"->a.rating==null
     else->true})}
+  .sortedByDescending{it.second}.map{it.first}
+ val fuzzyHint=query.isNotBlank()&&list.isNotEmpty()&&
+  list.none{exactSearchMatch(it,query)}
  val ctx=LocalContext.current
  val voiceLauncher=rememberLauncherForActivityResult(
   ActivityResultContracts.StartActivityForResult()){res->
@@ -1331,8 +1386,13 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
     items(listOf("Any rating","Rated","New (not rated yet)")){f->
      Chip(f,ratingFilter==f){ratingFilter=f}}}
    Text(list.size.toString()+" app(s) match. Rating filter uses the catalog "+
-    "rating; apps with no catalog rating yet count as New.",
-    color=Dim,fontSize=12.sp,modifier=Modifier.padding(horizontal=20.dp,vertical=4.dp))}
+    "rating; apps with no catalog rating yet count as New. Search is "+
+    "spelling-tolerant: small typos still find apps.",
+    color=Dim,fontSize=12.sp,modifier=Modifier.padding(horizontal=20.dp,vertical=4.dp))
+   if(fuzzyHint)Text("Showing results for \""+query.trim()+
+    "\" — no exact match, so spelling-tolerant (fuzzy) matches are shown.",
+    color=Accent,fontSize=13.sp,fontWeight=FontWeight.SemiBold,
+    modifier=Modifier.padding(horizontal=20.dp,vertical=4.dp))}
   if(query.isBlank()&&recents.isNotEmpty())item{
    Row(Modifier.padding(20.dp,6.dp,20.dp,2.dp),verticalAlignment=Alignment.CenterVertically){
     Text("Recent searches",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
@@ -1359,8 +1419,10 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
  installed:(StoreApp)->Int,downloads:Map<String,Dl>,onAction:(StoreApp)->Unit,ctx:Context,
  offline:Boolean=false,wishlist:Set<String> = emptySet(),onWish:(StoreApp)->Unit={},
  localCounts:Map<String,Int> = emptyMap(),onCompare:()->Unit={},
- onInstallAll:()->Unit={}){
- var mode by remember{mutableStateOf("All Apps")}
+ onInstallAll:()->Unit={},initialMode:String=""){
+ var mode by remember{mutableStateOf(
+  if(initialMode in listOf("All Apps","My Apps","Wishlist"))initialMode
+  else "All Apps")}
  val mine=apps.filter{installed(it)>=0}
  val wished=apps.filter{it.id in wishlist}
  val list=when(mode){"My Apps"->mine;"Wishlist"->wished
@@ -1499,6 +1561,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
    NightScheduleCard()
    DownloadedFilesCard(emptyList(),onOfflineInstall)
    UpdateHistoryCard()
+   StoreChangelogCard()
    if(updates.size>1)Button(onClick=onUpdateAll,modifier=Modifier.padding(horizontal=20.dp,vertical=6.dp).pressScale(),
     colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
     shape=RoundedCornerShape(18.dp)){
@@ -1623,6 +1686,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   item{AccessibilityCard(largeText,onLargeText,highContrast,onHighContrast)}
   item{SearchHistoryCard(recentsCount,onClearRecents)}
   item{DownloadSettingsCard(wifiOnly,onWifiOnly)}
+  item{DailyLimitCard()}
   item{ParentalPinCard(pinEnabled,onPinEnabled)}
   item{NotificationsCard()}
   item{SupabaseSetupCard()}
@@ -1670,6 +1734,8 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   item{StatisticsCard(apps,wishlistCount)}
   item{MultiDeviceCard(apps,onQueueApps)}
   item{HelpCard()}
+  item{FeedbackCard()}
+  item{StoreChangelogCard()}
   item{Column(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(24.dp))
     .background(Card).padding(20.dp)){
    Row(verticalAlignment=Alignment.CenterVertically){
@@ -1768,7 +1834,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     Spacer(Modifier.height(10.dp))
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Card).padding(16.dp),
      horizontalArrangement=Arrangement.SpaceBetween){
-     Stat("Category",a.cat)
+     Stat("Category",a.cat);Stat("Age rating",a.ageRating)
      Stat("Status",when{installed<0->"Not installed";installed<a.versionCode->"Update available";else->"Installed"})}
     Spacer(Modifier.height(18.dp))
     Row(verticalAlignment=Alignment.CenterVertically){
@@ -1847,6 +1913,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
      .clickable{viewerIndex=i+(if(a.banner.isNotBlank())1 else 0)})}}
    Text("Tap a screenshot to view fullscreen, then swipe between them.",
     color=Dim,fontSize=12.sp,modifier=Modifier.padding(horizontal=20.dp,vertical=6.dp))}
+  item{DataSafetyCard(a)}
   item{BetaDetailCard(a,installed,dl){onBetaAction(a)}}
   item{AppNoteCard(a)}
   item{Column(Modifier.padding(horizontal=20.dp)){
@@ -2048,6 +2115,10 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  var shots by remember{mutableStateOf("")};var featured by remember{mutableStateOf(false)}
  var videoUrl by remember{mutableStateOf("")};var devVerified by remember{mutableStateOf(false)}
  var permissions by remember{mutableStateOf("")}
+ var ageRating by remember{mutableStateOf("Everyone")}
+ var dsCollected by remember{mutableStateOf("")}
+ var dsShared by remember{mutableStateOf("")}
+ var dsNote by remember{mutableStateOf("")}
  var generated by remember{mutableStateOf("")}
  var error by remember{mutableStateOf("")}
  fun generate(){
@@ -2076,6 +2147,10 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
   val permArr=JSONArray();permissions.split(",").map{it.trim()}
    .filter{it.isNotBlank()}.forEach{permArr.put(it)}
   if(permArr.length()>0)o.put("permissions",permArr)
+  o.put("ageRating",ageRating.trim().ifBlank{"Everyone"})
+  val ds=JSONObject();ds.put("collected",dsCollected.trim())
+  ds.put("shared",dsShared.trim());ds.put("note",dsNote.trim())
+  o.put("dataSafety",ds)
   o.put("rating",JSONObject.NULL);o.put("downloads",0)
   o.put("devVerified",devVerified)
   if(videoUrl.isBlank())o.put("videoUrl",JSONObject.NULL) else o.put("videoUrl",videoUrl.trim())
@@ -2120,6 +2195,16 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     PublishField("Screenshot URLs",shots,{shots=it},"Comma-separated https image links",singleLine=false)
     PublishField("Video preview URL",videoUrl,{videoUrl=it},
      "Optional direct https MP4 link; leave empty for no video preview")
+    PublishField("Age rating",ageRating,{ageRating=it},
+     "Developer-declared, for example Everyone, Teen or Mature 17+")
+    PublishField("Data safety: data collected",dsCollected,{dsCollected=it},
+     "Developer-declared. What the app collects, or that everything stays on the phone. Shown on the app page.",
+     singleLine=false)
+    PublishField("Data safety: data shared",dsShared,{dsShared=it},
+     "Developer-declared. What is shared and with whom, or that nothing is shared.",
+     singleLine=false)
+    PublishField("Data safety: note",dsNote,{dsNote=it},
+     "Optional extra note for the Data safety section.",singleLine=false)
     PublishField("Permissions",permissions,{permissions=it},
      "Optional comma-separated Android permissions, for example android.permission.INTERNET, android.permission.CAMERA. Shown on the app page; the safety check also reads the real list from the APK.",
      singleLine=false)
@@ -2811,6 +2896,7 @@ class NightDownloadWorker(ctx:Context,params:WorkerParameters):
    val dir=File(applicationContext.filesDir,"downloads").apply{mkdirs()}
    var downloaded=0
    for(a in pending){
+    if(dailyLimitBlockMessage(applicationContext,a.name,a.sizeBytes)!=null)continue
     if(freeSpaceBytes(applicationContext)<a.sizeBytes+50_000_000L)continue
     try{
      val part=File(dir,a.id+".part")
@@ -2842,6 +2928,7 @@ class NightDownloadWorker(ctx:Context,params:WorkerParameters):
       part.delete();if(!found)continue
      }else{apk.delete();part.renameTo(apk)}
      downloaded++
+     recordDailyBytes(applicationContext,a.sizeBytes)
      HistoryLog.add(applicationContext,"Night download",a.name,
       "versionCode "+installedVcOf(applicationContext,a.pkg),a.versionName)
     }catch(e:Exception){}}
