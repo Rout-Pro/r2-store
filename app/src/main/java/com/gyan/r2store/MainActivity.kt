@@ -11,6 +11,14 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.app.usage.StorageStatsManager
+import android.os.Process
+import android.os.StatFs
+import android.os.storage.StorageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
@@ -88,8 +96,8 @@ import java.util.zip.ZipInputStream
 
 const val CATALOG_URL="https://raw.githubusercontent.com/Rout-Pro/r2-store/main/catalog.json"
 const val STORE_LINK="https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk"
-const val STORE_VC=6
-const val STORE_VN="1.5.0"
+const val STORE_VC=7
+const val STORE_VN="1.6.0"
 
 data class Hist(val version:String,val date:String,val notes:String)
 data class StoreApp(val id:String,val name:String,val dev:String,val cat:String,val sub:String,
@@ -119,6 +127,7 @@ val ACCENTS=listOf("Blue" to Color(0xFF0A84FF),"Purple" to Color(0xFFBF5AF2),
 val Green=Color(0xFF30D158)
 val Glass:Color get()=if(highContrastState.value)Color(0xF20A0A0E) else Color(0xE61A1A20)
 val profileNameState=mutableStateOf("Gyan")
+val favDevState=mutableStateOf(false)
 val profileColorState=mutableStateOf("Blue")
 fun profileColor():Color=ACCENTS.firstOrNull{it.first==profileColorState.value}?.second?:Accent
 fun profileInitial():String=profileNameState.value.trim().firstOrNull()?.uppercase()?: "G"
@@ -142,7 +151,7 @@ fun supabaseReq(method:String,path:String,body:JSONObject?):Pair<Int,String>{
  c.setRequestProperty("apikey",supabaseAnonKey)
  c.setRequestProperty("Authorization","Bearer "+supabaseAnonKey)
  c.setRequestProperty("Content-Type","application/json")
- c.setRequestProperty("User-Agent","R2Store/1.5")
+ c.setRequestProperty("User-Agent","R2Store/1.6")
  if(body!=null){c.doOutput=true;c.outputStream.use{it.write(body.toString().toByteArray())}}
  val code=c.responseCode
  val text=try{(if(code in 200..299)c.inputStream else c.errorStream)?.bufferedReader()?.readText()?:""}catch(e:Exception){""}
@@ -188,7 +197,7 @@ fun backendPost(path:String,body:JSONObject):Boolean{
  if(!backendReady())return false
  return try{val c=URL(backendCfg.baseUrl.trimEnd('/')+path).openConnection() as HttpURLConnection
   c.requestMethod="POST";c.connectTimeout=8000;c.readTimeout=8000;c.doOutput=true
-  c.setRequestProperty("Content-Type","application/json");c.setRequestProperty("User-Agent","R2Store/1.5")
+  c.setRequestProperty("Content-Type","application/json");c.setRequestProperty("User-Agent","R2Store/1.6")
   c.outputStream.use{it.write(body.toString().toByteArray())}
   c.responseCode in 200..299}catch(e:Exception){false}}
 fun backendPostRating(appId:String,stars:Int,review:String):Boolean=
@@ -210,7 +219,7 @@ fun backendFetchAggregates(appId:String):JSONObject?{
  if(!backendReady())return null
  return try{val c=URL(backendCfg.baseUrl.trimEnd('/')+"/apps/"+appId+"/aggregates")
    .openConnection() as HttpURLConnection
-  c.connectTimeout=8000;c.readTimeout=8000;c.setRequestProperty("User-Agent","R2Store/1.5")
+  c.connectTimeout=8000;c.readTimeout=8000;c.setRequestProperty("User-Agent","R2Store/1.6")
   if(c.responseCode!=200)null else JSONObject(c.inputStream.bufferedReader().readText())
  }catch(e:Exception){null}}
 var catalogStoreVc=STORE_VC; var catalogStoreVn=STORE_VN
@@ -304,13 +313,13 @@ fun permissionLines(perms:List<String>):List<String> =
 
 fun fetchCatalog():Pair<List<StoreApp>,Int>{
  val c=URL(CATALOG_URL).openConnection() as HttpURLConnection
- c.connectTimeout=8000;c.readTimeout=8000;c.setRequestProperty("User-Agent","R2Store/1.5")
+ c.connectTimeout=8000;c.readTimeout=8000;c.setRequestProperty("User-Agent","R2Store/1.6")
  if(c.responseCode!=200)throw Exception("Server ${c.responseCode}")
  val json=c.inputStream.bufferedReader().readText()
  return parseCatalog(json) to JSONObject(json).optInt("storeVersionCode",STORE_VC)}
 fun fetchCatalogCached(ctx:Context):Pair<List<StoreApp>,Int>{
  val c=URL(CATALOG_URL).openConnection() as HttpURLConnection
- c.connectTimeout=8000;c.readTimeout=8000;c.setRequestProperty("User-Agent","R2Store/1.5")
+ c.connectTimeout=8000;c.readTimeout=8000;c.setRequestProperty("User-Agent","R2Store/1.6")
  if(c.responseCode!=200)throw Exception("Server ${c.responseCode}")
  val json=c.inputStream.bufferedReader().readText()
  try{File(ctx.filesDir,"catalog_cache.json").writeText(json)}catch(e:Exception){}
@@ -436,8 +445,14 @@ class UpdateWorker(ctx:Context,params:WorkerParameters):CoroutineWorker(ctx,para
    val storeNew=storeVc>STORE_VC
    updateStoreWidget(applicationContext,updates.size+(if(storeNew)1 else 0))
    val notifyUpdates=(updates+bumped).distinctBy{it.id}
-   if(notifyUpdates.isNotEmpty()||storeNew||newApps.isNotEmpty())
-    postUpdateNotification(applicationContext,notifyUpdates,newApps,storeNew,catalogStoreVn)
+   // Favourite developer: if Gyan is favourited and new-app alerts for the
+   // favourite developer are off, new-app lines are held back (updates and
+   // store updates still notify). If alerts are on, they notify as usual.
+   val favDev=prefs.getBoolean("favDev_Gyan",false)
+   val favNotify=prefs.getBoolean("favDevNotify",true)
+   val shownNewApps=if(favDev&&!favNotify)emptyList() else newApps
+   if(notifyUpdates.isNotEmpty()||storeNew||shownNewApps.isNotEmpty())
+    postUpdateNotification(applicationContext,notifyUpdates,shownNewApps,storeNew,catalogStoreVn)
    Result.success()
   }catch(e:Exception){Result.retry()}}}
 
@@ -451,6 +466,7 @@ class MainActivity:ComponentActivity(){
    .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build()
   WorkManager.getInstance(this).enqueueUniquePeriodicWork("r2store-updates",
    ExistingPeriodicWorkPolicy.KEEP,req)
+  if(bootPrefs.getBoolean("nightWifi",false))scheduleNightDownloads(this)
   val startTab=intent?.getIntExtra("tab",0)?:0
   setContent{MaterialTheme(colorScheme=darkColorScheme(background=Bg,surface=Card,onBackground=Ink,onSurface=Ink)){
    val baseDensity=LocalDensity.current
@@ -510,11 +526,16 @@ val imgCache=mutableMapOf<String,Bitmap>()
  var largeText by remember{mutableStateOf(prefs.getBoolean("largeText",false))}
  var highContrast by remember{mutableStateOf(prefs.getBoolean("highContrast",false))}
  var pinEnabled by remember{mutableStateOf(prefs.getBoolean("pinEnabled",false))}
+ var storePinEnabled by remember{mutableStateOf(prefs.getBoolean("storePinEnabled",false))}
+ var storeUnlocked by remember{mutableStateOf(!prefs.getBoolean("storePinEnabled",false))}
+ var collection by remember{mutableStateOf<String?>(null)}
+ var storageWarnFor by remember{mutableStateOf<StoreApp?>(null)}
  var pinPromptFor by remember{mutableStateOf<File?>(null)}
  var selfApp by remember{mutableStateOf<StoreApp?>(null)}
  var storeVcSeen by remember{mutableStateOf(STORE_VC)}
  LaunchedEffect(Unit){supabaseUrl=prefs.getString("supabaseUrl","")?:""
-  supabaseAnonKey=prefs.getString("supabaseAnonKey","")?:""}
+  supabaseAnonKey=prefs.getString("supabaseAnonKey","")?:""
+  favDevState.value=prefs.getBoolean("favDev_Gyan",false)}
  var qrText by remember{mutableStateOf<String?>(null)}
  var qrTitle by remember{mutableStateOf("")}
  var safetyFor by remember{mutableStateOf<Pair<StoreApp,File>?>(null)}
@@ -555,6 +576,12 @@ val imgCache=mutableMapOf<String,Bitmap>()
     offline=false;catalogFromCache=false
     lastChecked=System.currentTimeMillis()
     prefs.edit().putLong("lastChecked",lastChecked).apply(); refresh++
+    parsed.forEach{a->val v=installedVcOf(ctx,a.pkg)
+     if(v>=0&&a.versionCode>v){
+      val key="histUpd_"+a.id+"_"+a.versionCode
+      if(!prefs.getBoolean(key,false)){prefs.edit().putBoolean(key,true).apply()
+       HistoryLog.add(ctx,"Update available",a.name,
+        "versionCode $v",a.versionName+" (versionCode "+a.versionCode+")")}}}
     if(manual)Toast.makeText(ctx,"Catalog updated",Toast.LENGTH_SHORT).show()}
   }catch(e:Exception){withContext(Dispatchers.Main){offline=!isOnline(ctx)||true
     if(manual)Toast.makeText(ctx,
@@ -626,7 +653,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
      fun openConn(url:String):HttpURLConnection{
       val c=URL(url).openConnection() as HttpURLConnection
       c.instanceFollowRedirects=true;c.connectTimeout=15000;c.readTimeout=30000
-      c.setRequestProperty("User-Agent","R2Store/1.5")
+      c.setRequestProperty("User-Agent","R2Store/1.6")
       if(resumedFrom>0)c.setRequestProperty("Range","bytes="+resumedFrom+"-")
       return c}
      var conn=openConn(a.url)
@@ -685,6 +712,8 @@ val imgCache=mutableMapOf<String,Bitmap>()
     }else{apk.delete();part.renameTo(apk)}
     prefs.edit().remove("partialMeta_"+a.id).remove("partialBytes_"+a.id).apply()
     backendPostDownload(a.id)
+    HistoryLog.add(ctx,"Downloaded",a.name,
+     "versionCode "+installedVcOf(ctx,a.pkg),a.versionName)
     withContext(Dispatchers.Main){activeDl=null;downloads[a.id]=Dl.Done(apk)
      val n=(prefs.getInt("dlcount_"+a.id,0))+1
      prefs.edit().putInt("dlcount_"+a.id,n).apply();localCounts[a.id]=n
@@ -710,7 +739,10 @@ val imgCache=mutableMapOf<String,Bitmap>()
      processQueue()}}
   }}
 
- fun enqueueDownload(a:StoreApp){
+ fun enqueueDownload(a:StoreApp,skipStorageCheck:Boolean=false){
+  if(!skipStorageCheck&&a.sizeBytes>0){
+   val free=freeSpaceBytes(ctx);val need=a.sizeBytes+50_000_000L
+   if(free<need*2){storageWarnFor=a;return}}
   if(wifiOnly&&!isOnWifi(ctx)){
    Toast.makeText(ctx,"Wi-Fi only downloads is ON and you are not on Wi-Fi. Download blocked to save mobile data. Connect to Wi-Fi or turn the toggle off in Profile.",
     Toast.LENGTH_LONG).show();return}
@@ -761,7 +793,16 @@ val imgCache=mutableMapOf<String,Bitmap>()
   if(wifiOnly&&!isOnWifi(ctx)){
    Toast.makeText(ctx,"Wi-Fi only downloads is ON and you are not on Wi-Fi. Nothing was queued. Connect to Wi-Fi or turn the toggle off in Profile.",
     Toast.LENGTH_LONG).show();return}
-  pending.forEach{enqueueDownload(it)}
+  val totalSize=pending.sumOf{it.sizeBytes};val freeNow=freeSpaceBytes(ctx)
+  if(totalSize>0&&freeNow<totalSize+50_000_000L){
+   Toast.makeText(ctx,"Not enough free storage: these apps need "+
+    fmtSize(totalSize)+" plus working space, but only "+fmtSize(freeNow)+
+    " is free. Free up space first (Profile, Storage cleaner). Nothing was queued.",
+    Toast.LENGTH_LONG).show();return}
+  if(totalSize>0&&freeNow<(totalSize+50_000_000L)*2)
+   Toast.makeText(ctx,"Low storage warning: "+fmtSize(freeNow)+" free for a "+
+    fmtSize(totalSize)+" download. Continuing.",Toast.LENGTH_LONG).show()
+  pending.forEach{enqueueDownload(it,skipStorageCheck=true)}
   Toast.makeText(ctx,label+": "+pending.size+
    " app(s) queued one by one. A safety check"+
    (if(pinEnabled)" and parental PIN" else "")+
@@ -777,11 +818,15 @@ val imgCache=mutableMapOf<String,Bitmap>()
  val storeUpdateAvailable=storeVcSeen>STORE_VC
  val updates=apps.filter{val v=installedVc(it.pkg);v>=0&&it.versionCode>v}
  Box(Modifier.fillMaxSize().background(Bg)){
-  AnimatedContent(targetState=detail?.id?:("tab"+tab),
+  if(!storeUnlocked){StoreLockScreen{storeUnlocked=true}}
+  else AnimatedContent(targetState=detail?.id?:collection?.let{"col:"+it}?:("tab"+tab),
    transitionSpec={slideInHorizontally(tween(320)){it/6}+fadeIn(tween(320)) togetherWith
     slideOutHorizontally(tween(320)){-it/6}+fadeOut(tween(220))},label="screen"){key->
    Box(Modifier.fillMaxSize()){
-   if(showCompare){CompareScreen(apps,{showCompare=false},{detail=it;showCompare=false},
+   if(collection!=null&&detail==null&&!showCompare&&!showPublish){
+    CollectionScreen(collection!!,apps,{collection=null},{detail=it},
+     {installedVc(it.pkg)},downloads,{act(it)},wishlist,{toggleWish(it)},localCounts)}
+   else if(showCompare){CompareScreen(apps,{showCompare=false},{detail=it;showCompare=false},
      {installedVc(it.pkg)},downloads,{act(it)},localCounts)}
    else if(showPublish){PublishScreen({showPublish=false})}
    else if(detail!=null){val d=detail!!
@@ -796,7 +841,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
      0->HomeScreen(apps,cat,{cat=it},{detail=it},{installedVc(it.pkg)},downloads,{act(it)},{tab=1},
         offline,catalogFromCache,wishlist,{toggleWish(it)},localCounts,
         storeUpdateAvailable,catalogStoreVn,{startSelfUpdate()},
-        downloads["r2store-self"]?:Dl.Idle,{installAllBundle()})
+        downloads["r2store-self"]?:Dl.Idle,{installAllBundle()},{collection=it})
      1->SearchScreen(apps,query,{query=it},{saveRecent(it.name);detail=it},recents,
         {query=it},{clearRecents()},
         {installedVc(it.pkg)},downloads,{act(it)},offline,wishlist,{toggleWish(it)},localCounts)
@@ -809,7 +854,8 @@ val imgCache=mutableMapOf<String,Bitmap>()
         {updates.forEach{enqueueDownload(it)}},
         queue.mapNotNull{id->apps.firstOrNull{it.id==id}},{cancelQueued(it)},
         storeUpdateAvailable,catalogStoreVn,{startSelfUpdate()},
-        downloads["r2store-self"]?:Dl.Idle){checkUpdates(true)}
+        downloads["r2store-self"]?:Dl.Idle,
+        {a,f->safetyFor=a to f}){checkUpdates(true)}
      else->ProfileScreen(apps.size,updates.size,checking,lastChecked,{checkUpdates(true)},{shareStore()},
         offline,catalogFromCache,accentName,{name->accentName=name
          ACCENTS.firstOrNull{it.first==name}?.let{accentState.value=it.second}
@@ -827,9 +873,41 @@ val imgCache=mutableMapOf<String,Bitmap>()
         largeText,{on->largeText=on;largeTextState.value=on
          prefs.edit().putBoolean("largeText",on).apply()},
         highContrast,{on->highContrast=on;highContrastState.value=on
-         prefs.edit().putBoolean("highContrast",on).apply()})
+         prefs.edit().putBoolean("highContrast",on).apply()},
+        {a,f->safetyFor=a to f},storePinEnabled,{on->storePinEnabled=on})
     }}}}
-  if(detail==null&&!showPublish&&!showCompare)Dock(tab,updates.size){tab=it}
+  if(storeUnlocked&&detail==null&&collection==null&&!showPublish&&!showCompare)
+   Dock(tab,updates.size){tab=it}
+  if(storageWarnFor!=null){val a=storageWarnFor!!
+   val free=freeSpaceBytes(ctx);val need=a.sizeBytes+50_000_000L
+   val insufficient=free<need
+   Dialog(onDismissRequest={storageWarnFor=null}){
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Card)
+     .border(1.dp,Color(0x55FF9F0A),RoundedCornerShape(26.dp)).padding(22.dp)){
+     Row(verticalAlignment=Alignment.CenterVertically){
+      Icon(Icons.Filled.Warning,"Storage warning",tint=Color(0xFFFF9F0A),
+       modifier=Modifier.size(24.dp))
+      Text(if(insufficient)"  Not enough storage" else "  Low storage",
+       color=Ink,fontSize=18.sp,fontWeight=FontWeight.Bold)}
+     Text(a.name+" needs "+fmtSize(a.sizeBytes)+" to download, plus about "+
+      "50 MB working space to install ("+fmtSize(need)+" total). Free space "+
+      "on this phone right now: "+fmtSize(free)+"."+
+      if(insufficient)" The download will very likely fail or Android will "+
+       "refuse the install. Free up space first (Profile, Storage cleaner), "+
+       "then try again."
+      else " It should fit, but space will be tight afterwards.",
+      color=Dim,fontSize=13.sp,modifier=Modifier.padding(vertical=10.dp))
+     Row{
+      OutlinedButton(onClick={storageWarnFor=null},shape=RoundedCornerShape(18.dp)){
+       Text("Cancel",color=Ink)}
+      Spacer(Modifier.width(10.dp))
+      Button(onClick={storageWarnFor=null;enqueueDownload(a,skipStorageCheck=true)},
+       colors=ButtonDefaults.buttonColors(
+        containerColor=if(insufficient)Color(0xFFFF453A) else Ink,
+        contentColor=if(insufficient)Color.White else Color.Black),
+       shape=RoundedCornerShape(18.dp)){
+       Text(if(insufficient)"Download anyway" else "Continue download",
+        fontWeight=FontWeight.SemiBold)}}}}}
   if(!showPublish&&!showCompare&&(activeDl!=null||queue.isNotEmpty())){
    val activeApp=apps.firstOrNull{it.id==activeDl}?:selfApp?.takeIf{it.id==activeDl}
    Box(Modifier.fillMaxSize().padding(start=14.dp,end=14.dp,
@@ -854,7 +932,9 @@ val imgCache=mutableMapOf<String,Bitmap>()
   if(qrText!=null)QrDialog(qrTitle,qrText!!){qrText=null}
   if(safetyFor!=null){val (sa,sf)=safetyFor!!
    SafetyDialog(sa,sf,{safetyFor=null;processQueue()},
-    {if(pinEnabled){pinPromptFor=sf;safetyFor=null}
+    {HistoryLog.add(ctx,"Install confirmed",sa.name,
+      "versionCode "+installedVcOf(ctx,sa.pkg),sa.versionName)
+     if(pinEnabled){pinPromptFor=sf;safetyFor=null}
      else{safetyFor=null;install(sf);processQueue()}})}
   if(pinPromptFor!=null)PinPromptDialog(
    onCancel={pinPromptFor=null;processQueue()},
@@ -971,7 +1051,11 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
   Column(Modifier.weight(1f)){
    Row(verticalAlignment=Alignment.CenterVertically){
     Text(a.name,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp)
-    if(a.devVerified){Spacer(Modifier.width(5.dp));VerifiedBadge(compact=true)}}
+    if(a.devVerified){Spacer(Modifier.width(5.dp));VerifiedBadge(compact=true)}
+    if(favDevState.value&&a.dev=="Gyan"){
+     Spacer(Modifier.width(5.dp))
+     Icon(Icons.Filled.Star,"Favourite developer",tint=Color(0xFFFFD60A),
+      modifier=Modifier.size(15.dp))}}
    Text(a.sub,color=Dim,fontSize=13.sp)
    Text("${ratingText(a)}  •  ${downloadsText(a,local)}  •  ${fmtSize(a.sizeBytes)}",color=Dim,fontSize=12.sp)}
   IconButton(onClick=onWish,modifier=Modifier.size(36.dp)){
@@ -1021,7 +1105,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
  offline:Boolean=false,fromCache:Boolean=false,wishlist:Set<String> = emptySet(),
  onWish:(StoreApp)->Unit={},localCounts:Map<String,Int> = emptyMap(),
  storeUpdate:Boolean=false,storeVn:String="",onSelfUpdate:()->Unit={},
- selfDl:Dl=Dl.Idle,onInstallAll:()->Unit={}){
+ selfDl:Dl=Dl.Idle,onInstallAll:()->Unit={},onCollection:(String)->Unit={}){
  // Featured rotation: deterministic by day of year. With more than one
  // catalog-flagged featured app it rotates among those; otherwise it
  // rotates through the whole catalog so the pick really changes daily.
@@ -1059,6 +1143,44 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
      Spacer(Modifier.width(10.dp))
      OutlinedButton(onClick={onOpen(featured)},shape=RoundedCornerShape(20.dp)){Text("Details",color=Ink)}}}}}}}
   if(apps.isNotEmpty())item{BundleCard(apps,installed,onInstallAll)}
+  if(apps.isNotEmpty())item{
+   Text("Collections",color=Ink,fontSize=20.sp,fontWeight=FontWeight.Bold,
+    modifier=Modifier.padding(20.dp,16.dp,20.dp,2.dp))
+   Text("Curated groups from the catalog categories. Tap a collection to see its apps.",
+    color=Dim,fontSize=12.sp,modifier=Modifier.padding(horizontal=20.dp,vertical=2.dp))
+   val cols=listOf(
+    Triple("AI Apps","AI","Assistants and agents by Gyan"),
+    Triple("Tools","Tools","Utilities for your phone"),
+    Triple("Entertainment","Entertainment","Watch and play"),
+    Triple("Create","Create","Make images and video"),
+    Triple("All by Gyan","All","Every app in R2 Store"))
+   LazyRow(contentPadding=PaddingValues(horizontal=20.dp,vertical=8.dp),
+    horizontalArrangement=Arrangement.spacedBy(12.dp)){
+    items(cols){(title,key,sub)->
+     val count=if(key=="All")apps.size else apps.count{it.cat==key}
+     Column(Modifier.width(168.dp).clip(RoundedCornerShape(24.dp)).background(Card)
+      .border(1.dp,Color(0x22FFFFFF),RoundedCornerShape(24.dp)).pressScale()
+      .clickable{onCollection(key)}.padding(16.dp)){
+      Icon(when(key){"AI"->Icons.Filled.AutoAwesome;"Tools"->Icons.Filled.Build
+        "Entertainment"->Icons.Filled.PlayCircle;"Create"->Icons.Filled.Brush
+        else->Icons.Filled.Apps},title,tint=Accent,modifier=Modifier.size(26.dp))
+      Text(title,color=Ink,fontWeight=FontWeight.Bold,fontSize=16.sp,
+       modifier=Modifier.padding(top=10.dp))
+      Text(sub,color=Dim,fontSize=12.sp)
+      Text(count.toString()+" app(s)",color=Accent,fontSize=12.sp,
+       fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(top=6.dp))}}}}
+  if(favDevState.value&&apps.isNotEmpty()){
+   item{Row(Modifier.padding(20.dp,16.dp,20.dp,2.dp),
+     verticalAlignment=Alignment.CenterVertically){
+     Icon(Icons.Filled.Star,"Favourite developer",tint=Color(0xFFFFD60A),
+      modifier=Modifier.size(20.dp))
+     Text("  From your favourite developer",color=Ink,fontSize=20.sp,
+      fontWeight=FontWeight.Bold)}
+    Text("Apps by Gyan, your favourite developer. Manage this in Profile.",
+     color=Dim,fontSize=12.sp,modifier=Modifier.padding(horizontal=20.dp,vertical=2.dp))}
+   itemsIndexed(apps.filter{it.dev=="Gyan"}){i,a->EnterAnim(i){
+    AppCard(a,installed(a),downloads[a.id]?:Dl.Idle,{onOpen(a)},{onAction(a)},
+     a.id in wishlist,{onWish(a)},localCounts[a.id]?:0)}}}
   item{Text("Top charts",color=Ink,fontSize=20.sp,fontWeight=FontWeight.Bold,
     modifier=Modifier.padding(20.dp,16.dp,20.dp,2.dp))
    Text("Ranked by catalog starting download counts plus downloads on this device. There is no server download count yet, so this is not a worldwide chart.",
@@ -1087,18 +1209,29 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
     a.id in wishlist,{onWish(a)},localCounts[a.id]?:0)}}
   if(list.isEmpty())item{Text("No apps in this category yet.",color=Dim,modifier=Modifier.padding(20.dp))}}}
 
-@Composable fun Chip(text:String,onClick:()->Unit){
- Box(Modifier.clip(RoundedCornerShape(18.dp)).background(Card2)
+@Composable fun Chip(text:String,selected:Boolean=false,onClick:()->Unit){
+ Box(Modifier.clip(RoundedCornerShape(18.dp)).background(if(selected)Ink else Card2)
   .border(1.dp,Color(0x22FFFFFF),RoundedCornerShape(18.dp)).pressScale()
   .clickable{onClick()}.padding(horizontal=14.dp,vertical=8.dp)){
-  Text(text,color=Ink,fontSize=13.sp)}}
+  Text(text,color=if(selected)Color.Black else Ink,fontSize=13.sp,
+   fontWeight=if(selected)FontWeight.SemiBold else FontWeight.Normal)}}
 
 @Composable fun SearchScreen(apps:List<StoreApp>,query:String,onQuery:(String)->Unit,onOpen:(StoreApp)->Unit,
  recents:List<String>,onPick:(String)->Unit,onClearRecents:()->Unit,
  installed:(StoreApp)->Int,downloads:Map<String,Dl>,onAction:(StoreApp)->Unit,
  offline:Boolean=false,wishlist:Set<String> = emptySet(),onWish:(StoreApp)->Unit={},
  localCounts:Map<String,Int> = emptyMap()){
- val list=apps.filter{query.isBlank()||(it.name+" "+it.sub+" "+it.cat).contains(query,true)}
+ var sizeFilter by remember{mutableStateOf("Any size")}
+ var catFilter by remember{mutableStateOf("All categories")}
+ var ratingFilter by remember{mutableStateOf("Any rating")}
+ val list=apps.filter{a->
+  (query.isBlank()||(a.name+" "+a.sub+" "+a.cat+" "+a.dev).contains(query,true))&&
+  (catFilter=="All categories"||a.cat==catFilter)&&
+  (when(sizeFilter){"Small (<10 MB)"->a.sizeBytes<10_000_000
+    "Medium (10-50 MB)"->a.sizeBytes>=10_000_000L&&a.sizeBytes<=50_000_000L
+    "Large (>50 MB)"->a.sizeBytes>50_000_000;else->true})&&
+  (when(ratingFilter){"Rated"->a.rating!=null;"New (not rated yet)"->a.rating==null
+    else->true})}
  val ctx=LocalContext.current
  val voiceLauncher=rememberLauncherForActivityResult(
   ActivityResultContracts.StartActivityForResult()){res->
@@ -1121,7 +1254,24 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
   (apps.map{it.name}+apps.map{it.cat}.distinct())
    .filter{it.contains(query,true)&&!it.equals(query,true)}.distinct().take(6)
  LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=110.dp)){
-  item{Header();OfflineBanner(offline,false);SearchPill(query,onQuery,onMic={startVoiceSearch()})}
+  item{Header();OfflineBanner(offline,false);SearchPill(query,onQuery,onMic={startVoiceSearch()})
+   Text("Filters",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=14.sp,
+    modifier=Modifier.padding(20.dp,4.dp,20.dp,0.dp))
+   LazyRow(contentPadding=PaddingValues(horizontal=20.dp,vertical=5.dp),
+    horizontalArrangement=Arrangement.spacedBy(8.dp)){
+    items(listOf("Any size","Small (<10 MB)","Medium (10-50 MB)","Large (>50 MB)")){f->
+     Chip(f,sizeFilter==f){sizeFilter=f}}}
+   LazyRow(contentPadding=PaddingValues(horizontal=20.dp,vertical=5.dp),
+    horizontalArrangement=Arrangement.spacedBy(8.dp)){
+    items(listOf("All categories")+apps.map{it.cat}.distinct()){f->
+     Chip(f,catFilter==f){catFilter=f}}}
+   LazyRow(contentPadding=PaddingValues(horizontal=20.dp,vertical=5.dp),
+    horizontalArrangement=Arrangement.spacedBy(8.dp)){
+    items(listOf("Any rating","Rated","New (not rated yet)")){f->
+     Chip(f,ratingFilter==f){ratingFilter=f}}}
+   Text(list.size.toString()+" app(s) match. Rating filter uses the catalog "+
+    "rating; apps with no catalog rating yet count as New.",
+    color=Dim,fontSize=12.sp,modifier=Modifier.padding(horizontal=20.dp,vertical=4.dp))}
   if(query.isBlank()&&recents.isNotEmpty())item{
    Row(Modifier.padding(20.dp,6.dp,20.dp,2.dp),verticalAlignment=Alignment.CenterVertically){
     Text("Recent searches",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
@@ -1139,7 +1289,10 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
   itemsIndexed(list){i,a->EnterAnim(i){
    AppCard(a,installed(a),downloads[a.id]?:Dl.Idle,{onOpen(a)},{onAction(a)},
     a.id in wishlist,{onWish(a)},localCounts[a.id]?:0)}}
-  if(list.isEmpty())item{Text("No app found for \"$query\".",color=Dim,modifier=Modifier.padding(20.dp))}}}
+  if(list.isEmpty())item{Text(
+   if(query.isBlank())"No app matches these filters. Try Any size / All categories / Any rating."
+   else "No app found for \"$query\" with these filters.",
+   color=Dim,modifier=Modifier.padding(20.dp))}}}
 
 @Composable fun AppsScreen(apps:List<StoreApp>,cat:String,onCat:(String)->Unit,onOpen:(StoreApp)->Unit,
  installed:(StoreApp)->Int,downloads:Map<String,Dl>,onAction:(StoreApp)->Unit,ctx:Context,
@@ -1272,7 +1425,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  onAutoUpdate:(Boolean)->Unit={},onUpdateAll:()->Unit={},
  queuedApps:List<StoreApp> = emptyList(),onCancelQueued:(StoreApp)->Unit={},
  storeUpdate:Boolean=false,storeVn:String="",onSelfUpdate:()->Unit={},
- selfDl:Dl=Dl.Idle,
+ selfDl:Dl=Dl.Idle,onOfflineInstall:(StoreApp,File)->Unit={_,_->},
  onCheck:()->Unit){
  LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=110.dp)){
   item{Header();OfflineBanner(offline,false)
@@ -1282,6 +1435,9 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
    Text("Delta (partial) updates: not available. R2 Store downloads the full APK, because no patch files are published for these apps.",
     color=Dim,fontSize=12.sp,modifier=Modifier.padding(horizontal=20.dp,vertical=4.dp))
    AutoUpdateRow(autoUpdate,onAutoUpdate)
+   NightScheduleCard()
+   DownloadedFilesCard(emptyList(),onOfflineInstall)
+   UpdateHistoryCard()
    if(updates.size>1)Button(onClick=onUpdateAll,modifier=Modifier.padding(horizontal=20.dp,vertical=6.dp).pressScale(),
     colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
     shape=RoundedCornerShape(18.dp)){
@@ -1356,7 +1512,9 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  onQueueApps:(List<StoreApp>)->Unit={},onRestoreWishlist:(Set<String>)->Unit={},
  recentsCount:Int=0,onClearRecents:()->Unit={},
  largeText:Boolean=false,onLargeText:(Boolean)->Unit={},
- highContrast:Boolean=false,onHighContrast:(Boolean)->Unit={}){
+ highContrast:Boolean=false,onHighContrast:(Boolean)->Unit={},
+ onOfflineInstall:(StoreApp,File)->Unit={_,_->},
+ storePinEnabled:Boolean=false,onStorePinEnabled:(Boolean)->Unit={}){
  LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=110.dp)){
   item{Header();OfflineBanner(offline,fromCache)
   Column(Modifier.padding(20.dp).clip(RoundedCornerShape(24.dp)).background(Card).padding(20.dp)){
@@ -1376,10 +1534,24 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     Spacer(Modifier.width(10.dp))
     OutlinedButton(onClick=onQr,shape=RoundedCornerShape(20.dp)){
      Icon(Icons.Filled.QrCode2,"QR code",tint=Ink,modifier=Modifier.size(18.dp))
-     Text("  QR code",color=Ink)}}}}
+     Text("  QR code",color=Ink)}}
+   Spacer(Modifier.height(10.dp))
+   val profCtx=LocalContext.current
+   OutlinedButton(onClick={shareCardImage(profCtx,"R2 Store",
+      "Apps by Gyan — direct downloads","v"+STORE_VN,"",STORE_LINK,"R2",
+      listOf(0xFF0A2A5E.toInt(),0xFF0A84FF.toInt()))},
+    shape=RoundedCornerShape(20.dp)){
+    Icon(Icons.Filled.Image,"Share card image",tint=Ink,modifier=Modifier.size(18.dp))
+    Text("  Share card image",color=Ink)}}}
   item{CheckRow(checking,lastChecked,onCheck)}
   if(storeUpdate)item{StoreUpdateBanner(storeVn,selfDl,onSelfUpdate)}
   item{LocalProfileCard()}
+  item{FavouriteDevCard(apps)}
+  item{InstalledSizeGraphCard(apps)}
+  item{DownloadedFilesCard(apps,onOfflineInstall)}
+  item{UpdateHistoryCard()}
+  item{NightScheduleCard()}
+  item{StorePinCard(storePinEnabled,onStorePinEnabled)}
   item{BackupCard(apps,wishlist,onQueueApps,onRestoreWishlist)}
   item{AccessibilityCard(largeText,onLargeText,highContrast,onHighContrast)}
   item{SearchHistoryCard(recentsCount,onClearRecents)}
@@ -1423,7 +1595,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     colors=ButtonDefaults.buttonColors(containerColor=Accent,contentColor=Color.Black),
     shape=RoundedCornerShape(20.dp)){
     Text("Open publish panel",fontWeight=FontWeight.SemiBold)}}}
-  item{Text("R2 Store v1.5.0",color=Dim,fontSize=12.sp,
+  item{Text("R2 Store v"+STORE_VN,color=Dim,fontSize=12.sp,
     modifier=Modifier.padding(horizontal=20.dp,vertical=6.dp))}}}
 
 @Composable fun DetailScreen(a:StoreApp,installed:Int,dl:Dl,onBack:()->Unit,onAction:()->Unit,onShare:()->Unit,
@@ -1470,7 +1642,17 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
       Text(a.sub,color=Dim)
       Row(verticalAlignment=Alignment.CenterVertically){
        Text("by ${a.dev}",color=Accent,fontSize=13.sp)
-       if(a.devVerified){Spacer(Modifier.width(8.dp));VerifiedBadge()}}
+       if(a.devVerified){Spacer(Modifier.width(8.dp));VerifiedBadge()}
+       if(a.dev=="Gyan"){Spacer(Modifier.width(4.dp))
+        IconButton(onClick={val on=!favDevState.value;favDevState.value=on
+          prefs.edit().putBoolean("favDev_Gyan",on).apply()
+          Toast.makeText(ctx,if(on)"Gyan is now your favourite developer"
+           else "Favourite developer removed",Toast.LENGTH_SHORT).show()},
+         modifier=Modifier.size(34.dp)){
+         Icon(if(favDevState.value)Icons.Filled.Star else Icons.Filled.StarBorder,
+          "Favourite developer",
+          tint=if(favDevState.value)Color(0xFFFFD60A) else Dim,
+          modifier=Modifier.size(20.dp))}}}
       if(a.devVerified)Text("Verified developer means this app is published by the store owner (Gyan) in this catalog.",
        color=Dim,fontSize=12.sp)}}
     Spacer(Modifier.height(18.dp))
@@ -1497,6 +1679,18 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
      OutlinedButton(onClick=onShare,shape=RoundedCornerShape(20.dp)){
       Icon(Icons.Filled.Share,"Share",tint=Ink,modifier=Modifier.size(18.dp))
       Text("  Share",color=Ink)}}
+    Spacer(Modifier.height(10.dp))
+    OutlinedButton(onClick={val cols=colorsFor(a)
+       shareCardImage(ctx,a.name,a.sub+"  •  by "+a.dev,a.versionName,
+        fmtSize(a.sizeBytes),STORE_LINK,
+        a.name.trim().firstOrNull()?.uppercase()?:"R",
+        listOf(android.graphics.Color.argb(255,
+          (cols[0].red*255).toInt(),(cols[0].green*255).toInt(),(cols[0].blue*255).toInt()),
+         android.graphics.Color.argb(255,
+          (cols[1].red*255).toInt(),(cols[1].green*255).toInt(),(cols[1].blue*255).toInt())))},
+     shape=RoundedCornerShape(20.dp)){
+     Icon(Icons.Filled.Image,"Share card image",tint=Ink,modifier=Modifier.size(18.dp))
+     Text("  Share card image",color=Ink)}
     Spacer(Modifier.height(16.dp))
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Card).padding(16.dp)){
      Row(verticalAlignment=Alignment.CenterVertically){
@@ -2310,3 +2504,540 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     TextButton(onClick={if(CrashLog.clear(ctx)){refresh++;expanded=false
       Toast.makeText(ctx,"Crash log deleted",Toast.LENGTH_SHORT).show()}}){
      Text("Delete",color=Color(0xFFFF453A),fontSize=13.sp)}}}}}
+
+// ---- v1.6.0 additions ----
+
+// Free space on the volume that holds R2 Store files (StatFs, real value).
+fun freeSpaceBytes(ctx:Context):Long=try{
+ StatFs(ctx.filesDir.absolutePath).availableBytes}catch(e:Exception){0L}
+fun totalSpaceBytes(ctx:Context):Long=try{
+ StatFs(ctx.filesDir.absolutePath).totalBytes}catch(e:Exception){0L}
+
+// Persistent update/download/install history log (on this device only).
+object HistoryLog{
+ data class Entry(val time:Long,val event:String,val app:String,
+  val from:String,val to:String)
+ fun add(ctx:Context,event:String,app:String,from:String,to:String){
+  try{val prefs=ctx.getSharedPreferences("r2store",Context.MODE_PRIVATE)
+   val old=prefs.getString("historyLog","")?:""
+   val line=JSONObject().put("t",System.currentTimeMillis()).put("e",event)
+    .put("a",app).put("f",from).put("to",to).toString()
+   val lines=(listOf(line)+old.split("\n").filter{it.isNotBlank()}).take(100)
+   prefs.edit().putString("historyLog",lines.joinToString("\n")).apply()
+  }catch(e:Exception){}}
+ fun read(ctx:Context):List<Entry>{
+  val prefs=ctx.getSharedPreferences("r2store",Context.MODE_PRIVATE)
+  val raw=prefs.getString("historyLog","")?:""
+  return raw.split("\n").filter{it.isNotBlank()}.mapNotNull{line->
+   try{val o=JSONObject(line);Entry(o.optLong("t"),o.optString("e"),
+    o.optString("a"),o.optString("f"),o.optString("to"))}catch(e:Exception){null}}}
+ fun clear(ctx:Context){
+  ctx.getSharedPreferences("r2store",Context.MODE_PRIVATE).edit()
+   .remove("historyLog").apply()}}
+
+@Composable fun UpdateHistoryCard(){
+ val ctx=LocalContext.current
+ var refresh by remember{mutableStateOf(0)}
+ val entries=remember(refresh){HistoryLog.read(ctx)}
+ Column(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(24.dp))
+  .background(Card).padding(20.dp)){
+  Row(verticalAlignment=Alignment.CenterVertically){
+   Icon(Icons.Filled.History,"Update history",tint=Accent,modifier=Modifier.size(20.dp))
+   Text("  Update history",color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp)}
+  Text("Downloads, updates found and installs confirmed in R2 Store, saved "+
+   "on this device only (latest 100). Android does not tell R2 Store whether "+
+   "you finished or cancelled the system install screen, so \"Install "+
+   "confirmed\" means you confirmed in the safety check.",
+   color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))
+  Spacer(Modifier.height(8.dp))
+  if(entries.isEmpty())Text("No history yet. Downloads and updates will appear here.",
+   color=Dim,fontSize=13.sp)
+  else{
+   entries.take(20).forEach{e->
+    Column(Modifier.fillMaxWidth().padding(vertical=4.dp)
+     .clip(RoundedCornerShape(16.dp)).background(Card2).padding(12.dp)){
+     Row{Text(e.event+" — "+e.app,color=Ink,fontWeight=FontWeight.SemiBold,
+       fontSize=13.sp,modifier=Modifier.weight(1f))
+      Text(SimpleDateFormat("d MMM, h:mm a",Locale.ENGLISH).format(Date(e.time)),
+       color=Dim,fontSize=11.sp)}
+     Text(e.from+"  →  "+e.to,color=Dim,fontSize=12.sp)}}
+   if(entries.size>20)Text("+ "+(entries.size-20)+" older entr(ies) saved.",
+    color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=4.dp))
+   Spacer(Modifier.height(8.dp))
+   OutlinedButton(onClick={HistoryLog.clear(ctx);refresh++
+     Toast.makeText(ctx,"Update history cleared",Toast.LENGTH_SHORT).show()},
+    shape=RoundedCornerShape(18.dp)){
+    Text("Clear history",color=Color(0xFFFF453A),fontSize=13.sp)}}}}
+
+// Night Wi-Fi downloads: WorkManager, unmetered network only, ~2-5am window.
+fun nextNightDelayMs():Long{
+ val now=Calendar.getInstance()
+ val target=Calendar.getInstance().apply{
+  set(Calendar.HOUR_OF_DAY,2);set(Calendar.MINUTE,0);set(Calendar.SECOND,0)
+  set(Calendar.MILLISECOND,0)}
+ if(!target.after(now))target.add(Calendar.DAY_OF_YEAR,1)
+ return target.timeInMillis-now.timeInMillis}
+fun scheduleNightDownloads(ctx:Context){
+ val constraints=Constraints.Builder()
+  .setRequiredNetworkType(NetworkType.UNMETERED).build()
+ val req=PeriodicWorkRequestBuilder<NightDownloadWorker>(24,TimeUnit.HOURS)
+  .setInitialDelay(nextNightDelayMs(),TimeUnit.MILLISECONDS)
+  .setConstraints(constraints).build()
+ WorkManager.getInstance(ctx).enqueueUniquePeriodicWork("r2store-night-wifi",
+  ExistingPeriodicWorkPolicy.UPDATE,req)}
+fun cancelNightDownloads(ctx:Context){
+ WorkManager.getInstance(ctx).cancelUniqueWork("r2store-night-wifi")
+ WorkManager.getInstance(ctx).cancelUniqueWork("r2store-night-once")}
+
+class NightDownloadWorker(ctx:Context,params:WorkerParameters):
+ CoroutineWorker(ctx,params){
+ override suspend fun doWork():Result=withContext(Dispatchers.IO){
+  try{
+   val prefs=applicationContext.getSharedPreferences("r2store",Context.MODE_PRIVATE)
+   if(!prefs.getBoolean("nightWifi",false))return@withContext Result.success()
+   val hour=Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+   // Periodic work can drift; only download inside the 2-5am window,
+   // otherwise wait for the next night instead of using daytime data.
+   if(hour !in 2..4)return@withContext Result.success()
+   val (apps,_)=fetchCatalog()
+   val wishlist=prefs.getStringSet("wishlist",emptySet())?:emptySet()
+   val pending=apps.filter{a->val v=installedVcOf(applicationContext,a.pkg)
+    (v>=0&&a.versionCode>v)||(a.id in wishlist&&v<a.versionCode)}
+   if(pending.isEmpty())return@withContext Result.success()
+   val dir=File(applicationContext.filesDir,"downloads").apply{mkdirs()}
+   var downloaded=0
+   for(a in pending){
+    if(freeSpaceBytes(applicationContext)<a.sizeBytes+50_000_000L)continue
+    try{
+     val part=File(dir,a.id+".part")
+     var conn=URL(a.url).openConnection() as HttpURLConnection
+     conn.instanceFollowRedirects=true;conn.connectTimeout=15000
+     conn.readTimeout=60000;conn.setRequestProperty("User-Agent","R2Store/1.6")
+     var code=conn.responseCode;var hops=0
+     while(code in 300..399&&hops<6){
+      val loc=conn.getHeaderField("Location")?:break;conn.disconnect()
+      conn=URL(loc).openConnection() as HttpURLConnection
+      conn.instanceFollowRedirects=true;conn.connectTimeout=15000
+      conn.readTimeout=60000;conn.setRequestProperty("User-Agent","R2Store/1.6")
+      code=conn.responseCode;hops++}
+     if(code!=200){conn.disconnect();continue}
+     conn.inputStream.use{input->FileOutputStream(part).use{out->
+      val buf=ByteArray(64*1024);while(true){val n=input.read(buf)
+       if(n<0)break;out.write(buf,0,n)}}}
+     if(a.sizeBytes>0&&part.length()!=a.sizeBytes)continue
+     if(a.sha!=null){val md=MessageDigest.getInstance("SHA-256")
+      part.inputStream().use{val b=ByteArray(64*1024);while(true){
+       val n=it.read(b);if(n<0)break;md.update(b,0,n)}}
+      val hex=md.digest().joinToString(""){"%02x".format(it)}
+      if(hex!=a.sha){part.delete();continue}}
+     val apk=File(dir,a.id+".apk")
+     if(a.archive=="zip"){var found=false
+      ZipInputStream(part.inputStream()).use{z->var e=z.nextEntry
+       while(e!=null){if(e.name.endsWith(".apk",true)){
+        apk.outputStream().use{z.copyTo(it)};found=true;break};e=z.nextEntry}}
+      part.delete();if(!found)continue
+     }else{apk.delete();part.renameTo(apk)}
+     downloaded++
+     HistoryLog.add(applicationContext,"Night download",a.name,
+      "versionCode "+installedVcOf(applicationContext,a.pkg),a.versionName)
+    }catch(e:Exception){}}
+   if(downloaded>0){
+    val nm=applicationContext.getSystemService(NotificationManager::class.java)
+    nm.createNotificationChannel(NotificationChannel("updates","App updates",
+     NotificationManager.IMPORTANCE_DEFAULT))
+    val intent=Intent(applicationContext,MainActivity::class.java)
+     .putExtra("tab",3)
+     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+    val pi=PendingIntent.getActivity(applicationContext,9,intent,
+     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    nm.notify(43,NotificationCompat.Builder(applicationContext,"updates")
+     .setSmallIcon(android.R.drawable.stat_sys_download_done)
+     .setContentTitle("Night downloads ready")
+     .setContentText(downloaded.toString()+" app(s) downloaded on Wi-Fi. "+
+      "Open R2 Store to review the safety check and install.")
+     .setContentIntent(pi).setAutoCancel(true).build())}
+   Result.success()
+  }catch(e:Exception){Result.retry()}}}
+
+@Composable fun NightScheduleCard(){
+ val ctx=LocalContext.current
+ val prefs=remember{ctx.getSharedPreferences("r2store",Context.MODE_PRIVATE)}
+ var enabled by remember{mutableStateOf(prefs.getBoolean("nightWifi",false))}
+ Column(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(24.dp))
+  .background(Card).padding(20.dp)){
+  Row(verticalAlignment=Alignment.CenterVertically){
+   Column(Modifier.weight(1f)){
+    Row(verticalAlignment=Alignment.CenterVertically){
+     Icon(Icons.Filled.Nightlight,"Night Wi-Fi downloads",tint=Accent,
+      modifier=Modifier.size(20.dp))
+     Text("  Night Wi-Fi downloads",color=Ink,fontWeight=FontWeight.SemiBold,
+      fontSize=16.sp)}
+    Text("When on, R2 Store downloads pending updates and wishlist apps "+
+     "that are not installed yet, at night (about 2-5am) and only on an "+
+     "unmetered network such as Wi-Fi. Mobile data is not used.",
+     color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))}
+   Switch(checked=enabled,onCheckedChange={on->enabled=on
+     prefs.edit().putBoolean("nightWifi",on).apply()
+     if(on)scheduleNightDownloads(ctx) else cancelNightDownloads(ctx)
+     Toast.makeText(ctx,if(on)"Night Wi-Fi downloads on (about 2-5am, Wi-Fi only)"
+      else "Night Wi-Fi downloads off",Toast.LENGTH_SHORT).show()},
+    colors=SwitchDefaults.colors(checkedThumbColor=Color.Black,
+     checkedTrackColor=Green))}
+  Text("Downloads only: nothing installs by itself at night. In the morning "+
+   "you open R2 Store, review the safety check (and parental PIN, if on) "+
+   "and confirm each install, because Android does not allow silent "+
+   "installs. Exact start time is decided by Android battery rules inside "+
+   "the night window.",
+   color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=8.dp))
+  if(enabled){
+   Spacer(Modifier.height(10.dp))
+   OutlinedButton(onClick={
+     val req=OneTimeWorkRequestBuilder<NightDownloadWorker>()
+      .setInitialDelay(nextNightDelayMs(),TimeUnit.MILLISECONDS)
+      .setConstraints(Constraints.Builder()
+       .setRequiredNetworkType(NetworkType.UNMETERED).build()).build()
+     WorkManager.getInstance(ctx).enqueueUniqueWork("r2store-night-once",
+      ExistingWorkPolicy.REPLACE,req)
+     Toast.makeText(ctx,"Scheduled for tonight (about 2am, Wi-Fi only)",
+      Toast.LENGTH_LONG).show()},
+    shape=RoundedCornerShape(18.dp)){
+    Text("Schedule for tonight",color=Ink,fontSize=13.sp)}}}}
+
+// Installed app sizes: real StorageStats when Android allows it, else the
+// real APK file size, labelled honestly either way.
+fun appSizeInfo(ctx:Context,a:StoreApp):Pair<Long,String>{
+ try{
+  val ssm=ctx.getSystemService(StorageStatsManager::class.java)
+  val stats=ssm.queryStatsForPackage(StorageManager.UUID_DEFAULT,a.pkg,
+   Process.myUserHandle())
+  val total=stats.appBytes+stats.dataBytes+stats.cacheBytes
+  if(total>0)return total to "app + data + cache (Android storage stats)"
+ }catch(e:Exception){}
+ val apkSize=try{File(ctx.packageManager.getApplicationInfo(a.pkg,0)
+  .sourceDir).length()}catch(e:Exception){0L}
+ return apkSize to "APK file size on this phone (data/cache not included)"}
+
+@Composable fun InstalledSizeGraphCard(apps:List<StoreApp>){
+ val ctx=LocalContext.current
+ val rows=remember(apps){apps.filter{installedVcOf(ctx,it.pkg)>=0}
+  .map{a->val (size,label)=appSizeInfo(ctx,a);Triple(a,size,label)}
+  .sortedByDescending{it.second}}
+ val maxSize=rows.maxOfOrNull{it.second}?:1L
+ val total=rows.sumOf{it.second}
+ val free=freeSpaceBytes(ctx);val totalSpace=totalSpaceBytes(ctx)
+ Column(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(24.dp))
+  .background(Card).padding(20.dp)){
+  Row(verticalAlignment=Alignment.CenterVertically){
+   Icon(Icons.Filled.BarChart,"Installed app sizes",tint=Accent,
+    modifier=Modifier.size(20.dp))
+   Text("  Installed app sizes",color=Ink,fontWeight=FontWeight.SemiBold,
+    fontSize=16.sp)}
+  Text("Free space: "+fmtSize(free)+
+   if(totalSpace>0)" of "+fmtSize(totalSpace)+" total on this phone." else ".",
+   color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))
+  Spacer(Modifier.height(10.dp))
+  if(rows.isEmpty())Text("No catalog apps installed yet, so there is nothing to chart.",
+   color=Dim,fontSize=13.sp)
+  else{
+   Text(rows.size.toString()+" installed app(s)  •  "+fmtSize(total)+" total shown",
+    color=Ink,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
+   Spacer(Modifier.height(8.dp))
+   rows.forEach{(a,size,label)->
+    Column(Modifier.padding(vertical=5.dp)){
+     Row(verticalAlignment=Alignment.CenterVertically){
+      AppIcon(a,32);Spacer(Modifier.width(10.dp))
+      Text(a.name,color=Ink,fontSize=13.sp,fontWeight=FontWeight.SemiBold,
+       modifier=Modifier.weight(1f))
+      Text(fmtSize(size),color=Ink,fontSize=13.sp,fontWeight=FontWeight.SemiBold)}
+     Spacer(Modifier.height(5.dp))
+     Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp))
+      .background(Card2)){
+      Box(Modifier.fillMaxWidth(
+        if(maxSize>0)(size.toFloat()/maxSize).coerceIn(0.03f,1f) else 0.03f)
+       .fillMaxHeight().clip(RoundedCornerShape(5.dp)).background(Accent))}
+     Text(label,color=Dim,fontSize=11.sp,modifier=Modifier.padding(top=3.dp))}}
+   Text("Sizes are read from this phone. Where Android does not grant "+
+    "storage-stats access, only the APK file size is shown and labelled "+
+    "as such; app data and cache are then not counted.",
+    color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=8.dp))}}}
+
+@Composable fun FavouriteDevCard(apps:List<StoreApp>){
+ val ctx=LocalContext.current
+ val prefs=remember{ctx.getSharedPreferences("r2store",Context.MODE_PRIVATE)}
+ var fav by remember{mutableStateOf(prefs.getBoolean("favDev_Gyan",false))}
+ var notify by remember{mutableStateOf(prefs.getBoolean("favDevNotify",true))}
+ val devApps=apps.filter{it.dev=="Gyan"}
+ Column(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(24.dp))
+  .background(Card).padding(20.dp)){
+  Row(verticalAlignment=Alignment.CenterVertically){
+   Icon(if(fav)Icons.Filled.Star else Icons.Filled.StarBorder,
+    "Favourite developer",
+    tint=if(fav)Color(0xFFFFD60A) else Dim,modifier=Modifier.size(22.dp))
+   Text("  Favourite developer",color=Ink,fontWeight=FontWeight.SemiBold,
+    fontSize=16.sp)}
+  Text("Star Gyan as your favourite developer. Favourite apps get a gold "+
+   "star badge and a \"From your favourite developer\" section on Home. "+
+   devApps.size.toString()+" app(s) by Gyan in the catalog. Saved on this device.",
+   color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))
+  Spacer(Modifier.height(10.dp))
+  Row(verticalAlignment=Alignment.CenterVertically){
+   Text("Gyan is my favourite developer",color=Ink,fontSize=14.sp,
+    modifier=Modifier.weight(1f))
+   Switch(checked=fav,onCheckedChange={on->fav=on;favDevState.value=on
+     prefs.edit().putBoolean("favDev_Gyan",on).apply()},
+    colors=SwitchDefaults.colors(checkedThumbColor=Color.Black,
+     checkedTrackColor=Green))}
+  Row(verticalAlignment=Alignment.CenterVertically){
+   Column(Modifier.weight(1f)){
+    Text("New-app alerts from favourite developer",color=Ink,fontSize=14.sp)
+    Text("Uses the existing 12-hour catalog check. When off and Gyan is "+
+     "favourited, new-app notifications are held back; update "+
+     "notifications still arrive.",color=Dim,fontSize=12.sp)}
+   Switch(checked=notify,onCheckedChange={on->notify=on
+     prefs.edit().putBoolean("favDevNotify",on).apply()},
+    colors=SwitchDefaults.colors(checkedThumbColor=Color.Black,
+     checkedTrackColor=Green))}}}
+
+// Offline install: APK files already in the store downloads folder.
+@Composable fun DownloadedFilesCard(apps:List<StoreApp>,
+ onInstall:(StoreApp,File)->Unit){
+ val ctx=LocalContext.current
+ var refresh by remember{mutableStateOf(0)}
+ val files=remember(refresh){val dir=File(ctx.filesDir,"downloads")
+  (dir.listFiles()?.toList()?:emptyList())
+   .filter{it.name.endsWith(".apk",true)}.sortedByDescending{it.lastModified()}}
+ Column(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(24.dp))
+  .background(Card).padding(20.dp)){
+  Row(verticalAlignment=Alignment.CenterVertically){
+   Icon(Icons.Filled.Folder,"Downloaded files",tint=Accent,
+    modifier=Modifier.size(20.dp))
+   Text("  Downloaded files (offline install)",color=Ink,
+    fontWeight=FontWeight.SemiBold,fontSize=16.sp)}
+  Text("APK files already downloaded by R2 Store. Installing from here "+
+   "needs no internet: the same safety check (and parental PIN, if on) "+
+   "is shown first, then Android asks you to confirm.",
+   color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))
+  Spacer(Modifier.height(8.dp))
+  if(files.isEmpty())Text("No downloaded APK files yet. Download an app first, "+
+   "then it can be installed from here offline.",color=Dim,fontSize=13.sp)
+  else files.forEach{f->
+   val match=apps.firstOrNull{it.id+".apk"==f.name}
+   var label=f.name;var sub=fmtSize(f.length())
+   if(match!=null){label=match.name+" "+match.versionName
+    sub=fmtSize(f.length())+"  •  "+match.cat}
+   else try{
+    val pi=ctx.packageManager.getPackageArchiveInfo(f.absolutePath,0)
+    if(pi!=null){label=(pi.packageName?:"Unknown app")+" "+(pi.versionName?:"")
+     sub=fmtSize(f.length())+"  •  not in current catalog"}
+   }catch(e:Exception){}
+   Row(Modifier.fillMaxWidth().padding(vertical=5.dp)
+    .clip(RoundedCornerShape(16.dp)).background(Card2).padding(12.dp),
+    verticalAlignment=Alignment.CenterVertically){
+    Column(Modifier.weight(1f)){
+     Text(label,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=13.sp)
+     Text(sub,color=Dim,fontSize=12.sp)}
+    Button(onClick={
+      val app=match?:run{
+       var pkg="unknown";var vn="";var vc=0
+       try{val pi=ctx.packageManager.getPackageArchiveInfo(f.absolutePath,0)
+        if(pi!=null){pkg=pi.packageName?:"unknown";vn=pi.versionName?:""
+         vc=if(Build.VERSION.SDK_INT>=28)pi.longVersionCode.toInt()
+          else @Suppress("DEPRECATION")pi.versionCode}}catch(e:Exception){}
+       StoreApp(f.name.removeSuffix(".apk"),pkg,"Gyan","Tools",
+        "Downloaded file","APK file already on this phone.","",pkg,vn,vc,
+        f.length(),"","apk",null,false,"",emptyList(),null,0,emptyList(),
+        false,"","")}
+      onInstall(app,f)},
+     modifier=Modifier.pressScale(),
+     colors=ButtonDefaults.buttonColors(containerColor=Ink,
+      contentColor=Color.Black),shape=RoundedCornerShape(16.dp),
+     contentPadding=PaddingValues(horizontal=14.dp,vertical=6.dp)){
+     Text("Install",fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
+    TextButton(onClick={if(f.delete()){refresh++
+      Toast.makeText(ctx,"Deleted "+f.name,Toast.LENGTH_SHORT).show()}}){
+     Text("Delete",color=Color(0xFFFF453A),fontSize=13.sp)}}}}}
+
+// Optional store PIN lock (separate from the parental install PIN).
+@Composable fun StorePinCard(enabled:Boolean,onEnabled:(Boolean)->Unit){
+ val ctx=LocalContext.current
+ val prefs=remember{ctx.getSharedPreferences("r2store",Context.MODE_PRIVATE)}
+ var current by remember{mutableStateOf("")}
+ var newPin by remember{mutableStateOf("")}
+ var confirm by remember{mutableStateOf("")}
+ var msg by remember{mutableStateOf("")}
+ fun verify(pin:String):Boolean{
+  val salt=prefs.getString("storePinSalt","")?:""
+  val hash=prefs.getString("storePinHash","")?:""
+  return salt.isNotBlank()&&hash.isNotBlank()&&pinHash(salt,pin)==hash}
+ Column(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(24.dp))
+  .background(Card).padding(20.dp)){
+  Row(verticalAlignment=Alignment.CenterVertically){
+   Icon(Icons.Filled.Lock,"Store PIN lock",tint=Accent,modifier=Modifier.size(20.dp))
+   Text("  Store PIN lock (optional)",color=Ink,fontWeight=FontWeight.SemiBold,
+    fontSize=16.sp)}
+  Text(if(enabled)"ON: R2 Store asks for this PIN every time it opens. "+
+    "This is separate from the parental install PIN. Stored only on this "+
+    "phone as a salted hash, never in plain text."
+   else "OFF: set a 4-6 digit PIN and R2 Store will ask for it when the "+
+    "app opens. This is separate from the parental install PIN. Stored "+
+    "only on this phone as a salted hash, never in plain text.",
+   color=Dim,fontSize=13.sp,modifier=Modifier.padding(top=6.dp))
+  Text("Forgot the PIN? There is no reset inside the app: clear R2 Store "+
+   "app data in Android Settings (Apps, R2 Store, Storage, Clear data). "+
+   "That also removes wishlist, ratings and settings saved in the app.",
+   color=Color(0xFFFF9F0A),fontSize=12.sp,modifier=Modifier.padding(top=6.dp))
+  if(enabled)PinField("Current store PIN",current,{current=it})
+  PinField(if(enabled)"New store PIN (4-6 digits)" else "Set store PIN (4-6 digits)",
+   newPin,{newPin=it})
+  PinField("Confirm store PIN",confirm,{confirm=it})
+  if(msg.isNotBlank())Text(msg,color=Color(0xFFFF9F0A),fontSize=13.sp,
+   modifier=Modifier.padding(vertical=4.dp))
+  Row(Modifier.padding(top=8.dp)){
+   Button(onClick={
+     when{
+      enabled&&!verify(current)->msg="Wrong current PIN. PIN not changed."
+      newPin.length<4->msg="PIN must be 4 to 6 digits."
+      newPin!=confirm->msg="PIN and confirm PIN do not match."
+      else->{val salt=UUID.randomUUID().toString()
+       prefs.edit().putString("storePinSalt",salt)
+        .putString("storePinHash",pinHash(salt,newPin))
+        .putBoolean("storePinEnabled",true).apply();onEnabled(true)
+       current="";newPin="";confirm=""
+       msg="Store PIN saved. It will be asked next time R2 Store opens."
+       Toast.makeText(ctx,"Store PIN saved",Toast.LENGTH_SHORT).show()}}},
+    modifier=Modifier.pressScale(),
+    colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
+    shape=RoundedCornerShape(18.dp)){
+    Text(if(enabled)"Change store PIN" else "Set store PIN",
+     fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
+   if(enabled){Spacer(Modifier.width(10.dp))
+    OutlinedButton(onClick={
+      if(verify(current)){
+       prefs.edit().remove("storePinSalt").remove("storePinHash")
+        .putBoolean("storePinEnabled",false).apply();onEnabled(false)
+       current="";newPin="";confirm="";msg="Store PIN removed."
+       Toast.makeText(ctx,"Store PIN removed",Toast.LENGTH_SHORT).show()}
+      else msg="Wrong current PIN. PIN not removed."},
+     shape=RoundedCornerShape(18.dp)){Text("Remove store PIN",color=Ink)}}}}}
+
+@Composable fun StoreLockScreen(onUnlock:()->Unit){
+ val ctx=LocalContext.current
+ val prefs=remember{ctx.getSharedPreferences("r2store",Context.MODE_PRIVATE)}
+ var pin by remember{mutableStateOf("")}
+ var error by remember{mutableStateOf("")}
+ Column(Modifier.fillMaxSize().background(Bg).padding(28.dp),
+  horizontalAlignment=Alignment.CenterHorizontally,
+  verticalArrangement=Arrangement.Center){
+  Box(Modifier.size(76.dp).clip(RoundedCornerShape(22.dp)).background(Card2)
+   .border(1.dp,Color(0x33FFFFFF),RoundedCornerShape(22.dp)),
+   contentAlignment=Alignment.Center){
+   Icon(Icons.Filled.Lock,"Locked",tint=Ink,modifier=Modifier.size(34.dp))}
+  Text("R2 Store is locked",color=Ink,fontSize=24.sp,fontWeight=FontWeight.Bold,
+   modifier=Modifier.padding(top=18.dp))
+  Text("Enter your store PIN to open R2 Store. This PIN only locks this "+
+   "app on this phone.",color=Dim,fontSize=13.sp,
+   modifier=Modifier.padding(top=8.dp))
+  Spacer(Modifier.height(18.dp))
+  PinField("Store PIN",pin,{pin=it;error=""})
+  if(error.isNotBlank())Text(error,color=Color(0xFFFF453A),fontSize=13.sp)
+  Spacer(Modifier.height(14.dp))
+  Button(onClick={
+    val salt=prefs.getString("storePinSalt","")?:""
+    val hash=prefs.getString("storePinHash","")?:""
+    if(salt.isNotBlank()&&pinHash(salt,pin)==hash)onUnlock()
+    else{error="Wrong PIN. Try again.";pin=""}},
+   modifier=Modifier.fillMaxWidth().pressScale(),
+   colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=Color.Black),
+   shape=RoundedCornerShape(20.dp)){
+   Text("Unlock R2 Store",fontWeight=FontWeight.SemiBold,fontSize=15.sp)}
+  Text("Forgot the PIN? Clear R2 Store app data in Android Settings "+
+   "(Apps, R2 Store, Storage, Clear data). There is no reset inside the app.",
+   color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=16.dp))}}
+
+// Collection list screen (derived from catalog categories).
+@Composable fun CollectionScreen(key:String,apps:List<StoreApp>,onBack:()->Unit,
+ onOpen:(StoreApp)->Unit,installed:(StoreApp)->Int,downloads:Map<String,Dl>,
+ onAction:(StoreApp)->Unit,wishlist:Set<String>,onWish:(StoreApp)->Unit,
+ localCounts:Map<String,Int>){
+ val title=when(key){"AI"->"AI Apps";"All"->"All by Gyan";else->key}
+ val list=if(key=="All")apps else apps.filter{it.cat==key}
+ LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=60.dp)){
+  item{
+   Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically){
+    IconButton(onClick=onBack){Icon(Icons.Filled.ArrowBack,"Back",tint=Ink)}
+    Column{Text(title,color=Ink,fontSize=20.sp,fontWeight=FontWeight.Bold)
+     Text(list.size.toString()+" app(s) in this collection, from the catalog.",
+      color=Dim,fontSize=12.sp)}}}
+  itemsIndexed(list){i,a->EnterAnim(i){
+   AppCard(a,installed(a),downloads[a.id]?:Dl.Idle,{onOpen(a)},{onAction(a)},
+    a.id in wishlist,{onWish(a)},localCounts[a.id]?:0)}}
+  if(list.isEmpty())item{Text("No apps in this collection yet.",color=Dim,
+   modifier=Modifier.padding(20.dp))}}}
+
+// Share card image generated on-device with Canvas, shared via FileProvider.
+fun shareCardImage(ctx:Context,title:String,subtitle:String,version:String,
+ sizeText:String,link:String,initial:String,colors:List<Int>){
+ try{
+  val w=1080;val h=1350
+  val bmp=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888)
+  val canvas=Canvas(bmp)
+  val paint=Paint(Paint.ANTI_ALIAS_FLAG)
+  paint.color=android.graphics.Color.BLACK;canvas.drawRect(0f,0f,w.toFloat(),h.toFloat(),paint)
+  // glass panel
+  paint.color=android.graphics.Color.rgb(16,16,20)
+  canvas.drawRoundRect(RectF(60f,60f,w-60f,h-60f),64f,64f,paint)
+  paint.style=Paint.Style.STROKE;paint.strokeWidth=3f
+  paint.color=android.graphics.Color.argb(70,255,255,255)
+  canvas.drawRoundRect(RectF(60f,60f,w-60f,h-60f),64f,64f,paint)
+  paint.style=Paint.Style.FILL
+  // icon tile with the app colours
+  paint.shader=android.graphics.LinearGradient(140f,180f,420f,460f,
+   colors.getOrElse(0){android.graphics.Color.DKGRAY},
+   colors.getOrElse(1){android.graphics.Color.GRAY},
+   android.graphics.Shader.TileMode.CLAMP)
+  canvas.drawRoundRect(RectF(140f,180f,420f,460f),72f,72f,paint)
+  paint.shader=null
+  paint.color=android.graphics.Color.WHITE;paint.textAlign=Paint.Align.CENTER
+  paint.typeface=Typeface.create(Typeface.DEFAULT,Typeface.BOLD);paint.textSize=150f
+  canvas.drawText(initial,280f,375f,paint)
+  paint.textAlign=Paint.Align.LEFT
+  paint.textSize=44f;paint.color=android.graphics.Color.rgb(10,132,255)
+  canvas.drawText("R2 STORE  •  APPS BY GYAN",140f,580f,paint)
+  paint.color=android.graphics.Color.WHITE;paint.textSize=104f
+  var titleText=title
+  while(paint.measureText(titleText)>w-280&&titleText.length>3)
+   titleText=titleText.dropLast(1)
+  if(titleText!=title)titleText=titleText.trimEnd()+"…"
+  canvas.drawText(titleText,140f,700f,paint)
+  paint.typeface=Typeface.DEFAULT;paint.textSize=48f
+  paint.color=android.graphics.Color.rgb(154,154,163)
+  var sub=subtitle
+  while(paint.measureText(sub)>w-280&&sub.length>3)sub=sub.dropLast(1)
+  if(sub!=subtitle)sub=sub.trimEnd()+"…"
+  canvas.drawText(sub,140f,775f,paint)
+  val meta=listOf(version,sizeText).filter{it.isNotBlank()}.joinToString("  •  ")
+  if(meta.isNotBlank()){paint.textSize=52f
+   paint.color=android.graphics.Color.WHITE
+   canvas.drawText(meta,140f,875f,paint)}
+  paint.textSize=40f;paint.color=android.graphics.Color.rgb(154,154,163)
+  canvas.drawText("Get it on R2 Store:",140f,1010f,paint)
+  paint.textSize=36f;paint.color=android.graphics.Color.rgb(100,210,255)
+  // wrap the link by characters so the whole URL stays readable
+  var rest=link;var y=1075f
+  while(rest.isNotEmpty()){
+   var n=rest.length
+   while(n>1&&paint.measureText(rest.substring(0,n))>w-280)n--
+   canvas.drawText(rest.substring(0,n),140f,y,paint)
+   rest=rest.substring(n);y+=52f}
+  val dir=File(ctx.cacheDir,"sharecards").apply{mkdirs()}
+  val file=File(dir,"share-"+title.lowercase().replace(Regex("[^a-z0-9]+"),"-")+".png")
+  FileOutputStream(file).use{bmp.compress(Bitmap.CompressFormat.PNG,100,it)}
+  val uri=FileProvider.getUriForFile(ctx,"com.gyan.r2store.files",file)
+  val intent=Intent(Intent.ACTION_SEND).setType("image/png")
+   .putExtra(Intent.EXTRA_STREAM,uri)
+   .putExtra(Intent.EXTRA_TEXT,"Get "+title+" on R2 Store (apps by Gyan):\n"+link)
+   .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+  ctx.startActivity(Intent.createChooser(intent,"Share "+title+" card"))
+ }catch(e:Exception){
+  Toast.makeText(ctx,"Could not make the share card image: "+(e.message?:"error"),
+   Toast.LENGTH_LONG).show()}}
