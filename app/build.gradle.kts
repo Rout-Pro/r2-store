@@ -1,7 +1,8 @@
 plugins{id("com.android.application");id("org.jetbrains.kotlin.android");id("org.jetbrains.kotlin.plugin.compose")}
 android{namespace="com.gyan.r2store";compileSdk=34
- defaultConfig{applicationId="com.gyan.r2store";minSdk=26;targetSdk=34;versionCode=18;versionName="2.5.1"}
- buildTypes{release{isMinifyEnabled=false;signingConfig=signingConfigs.getByName("debug")}}
+ defaultConfig{applicationId="com.gyan.r2store";minSdk=26;targetSdk=34;versionCode=19;versionName="2.5.2"}
+ signingConfigs{create("release"){val ks=System.getenv("R2STORE_KEYSTORE_FILE");if(!ks.isNullOrBlank()){storeFile=file(ks);storePassword=System.getenv("R2STORE_KEYSTORE_PASSWORD");keyAlias=System.getenv("R2STORE_KEY_ALIAS");keyPassword=System.getenv("R2STORE_KEY_PASSWORD")}}}
+ buildTypes{release{isMinifyEnabled=false;signingConfig=if(System.getenv("R2STORE_KEYSTORE_FILE").isNullOrBlank())signingConfigs.getByName("debug")else signingConfigs.getByName("release")}}
  compileOptions{sourceCompatibility=JavaVersion.VERSION_17;targetCompatibility=JavaVersion.VERSION_17}
  kotlinOptions{jvmTarget="17"};buildFeatures{compose=true}}
 dependencies{
