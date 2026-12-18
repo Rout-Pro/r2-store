@@ -55,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -101,8 +102,8 @@ import java.util.zip.ZipInputStream
 
 const val CATALOG_URL="https://raw.githubusercontent.com/Rout-Pro/r2-store/main/catalog.json"
 const val STORE_LINK="https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk"
-const val STORE_VC=21
-const val STORE_VN="3.0.1"
+const val STORE_VC=22
+const val STORE_VN="3.1.0"
 
 data class Hist(val version:String,val date:String,val notes:String)
 data class StoreApp(val id:String,val name:String,val dev:String,val cat:String,val sub:String,
@@ -130,9 +131,9 @@ val highContrastState=mutableStateOf(false)
 val largeTextState=mutableStateOf(false)
 val Bg:Color get()=if(lightThemeState.value)Color(0xFFF2F2F7) else Color(0xFF000000)
 val Card:Color get()=when{lightThemeState.value->Color(0xFFFFFFFF)
- highContrastState.value->Color(0xFF1B1B22);else->Color(0xFF14141A)}
+ highContrastState.value->Color(0xFF1B1B22);else->Color(0xFF101016)}
 val Card2:Color get()=when{lightThemeState.value->Color(0xFFE9E9F0)
- highContrastState.value->Color(0xFF26262F);else->Color(0xFF1D1D24)}
+ highContrastState.value->Color(0xFF26262F);else->Color(0xFF1A1A21)}
 val Ink:Color get()=when{lightThemeState.value->Color(0xFF111116)
  highContrastState.value->Color(0xFFFFFFFF);else->Color(0xFFF5F5F7)}
 val OnInk:Color get()=if(lightThemeState.value)Color(0xFFFFFFFF) else Color(0xFF000000)
@@ -149,8 +150,13 @@ val ACCENTS=listOf("Red" to Color(0xFFFF2A2A),"Blue" to Color(0xFF0A84FF),"Purpl
  "Green" to Color(0xFF30D158),"Orange" to Color(0xFFFF9F0A),
  "Pink" to Color(0xFFFF375F),"Teal" to Color(0xFF64D2FF))
 val Green=Color(0xFF30D158)
-val Glass:Color get()=when{lightThemeState.value->Color(0xF2FFFFFF)
- highContrastState.value->Color(0xF20A0A0E);else->Color(0xE61A1A20)}
+// Heavy frosted glass: fully opaque so text behind the dock / floating
+// bars is never visible or readable (no ghosting), in every theme.
+val Glass:Color get()=when{lightThemeState.value->Color(0xFFFFFFFF)
+ highContrastState.value->Color(0xFF0A0A0E);else->Color(0xFF17171E)}
+val DockGlass:Brush get()=Brush.verticalGradient(
+ if(lightThemeState.value)listOf(Color(0xFFFFFFFF),Color(0xFFF0F0F5))
+ else listOf(Color(0xFF23232C),Color(0xFF111116)))
 val profileNameState=mutableStateOf("Gyan")
 val batterySaverState=mutableStateOf(false)
 val betaChannelState=mutableStateOf(false)
@@ -641,10 +647,10 @@ val imgCache=mutableMapOf<String,Bitmap>()
 @Composable fun EnterAnim(index:Int,content:@Composable ()->Unit){
  var shown by remember{mutableStateOf(false)}
  LaunchedEffect(Unit){if(!animationsOff())
-  delay((index.coerceAtMost(6)*30).toLong());shown=true}
+  delay((index.coerceAtMost(6)*24).toLong());shown=true}
  val a by animateFloatAsState(if(shown)1f else 0f,
-  tween(if(animationsOff())1 else 260),label="enter")
- Box(Modifier.alpha(a).offset(y=((1f-a)*10).dp)){content()}}
+  tween(if(animationsOff())1 else 320,easing=FastOutSlowInEasing),label="enter")
+ Box(Modifier.alpha(a).offset(y=((1f-a)*8).dp)){content()}}
 
 @Composable fun StoreRoot(startTab:Int=0,startAppId:String="",startAppsMode:String=""){
  val ctx=LocalContext.current; val scope=rememberCoroutineScope()
@@ -1371,36 +1377,51 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    }else download()}}
 
 @Composable fun Dock(tab:Int,badge:Int,onTab:(Int)->Unit){
- // R2 Store's own expanding capsule dock: floating frosted black/red
- // capsule, selected tab expands with its label, others icon only.
+ // R2 Store's own expanding capsule dock: floating heavy-frosted
+ // black/red capsule. Material is fully opaque with a soft scrim
+ // behind it, so content/text scrolling underneath is never visible
+ // or readable through the dock (no ghosting). Selected tab expands
+ // with its label on a solid red pill; others stay icon only.
  val items=listOf(Triple("For you",Icons.Filled.Home,0),
   Triple("Apps",Icons.Filled.GridView,2),Triple("Search",Icons.Filled.Search,1),
   Triple("Updates",Icons.Filled.Download,3),Triple("You",Icons.Filled.Person,4))
  Box(Modifier.fillMaxSize(),contentAlignment=Alignment.BottomCenter){
+  // Scrim: fades scrolling content into the background before it
+  // reaches the dock, so nothing shows around/through the capsule.
+  Box(Modifier.fillMaxWidth().height(124.dp).align(Alignment.BottomCenter)
+   .background(Brush.verticalGradient(
+    listOf(Color.Transparent,Bg.copy(alpha=0.88f),Bg))))
   Row(Modifier.padding(horizontal=16.dp,vertical=14.dp)
-   .clip(RoundedCornerShape(50)).background(Glass)
-   .border(1.dp,LineStrong,RoundedCornerShape(50))
-   .padding(horizontal=8.dp,vertical=8.dp)
-   .animateContentSize(tween(260)),
+   .shadow(18.dp,RoundedCornerShape(50),clip=false)
+   .clip(RoundedCornerShape(50)).background(DockGlass)
+   .border(1.dp,if(lightThemeState.value)LineStrong else Color(0x33FF2A2A),
+    RoundedCornerShape(50))
+   .padding(horizontal=7.dp,vertical=7.dp)
+   .animateContentSize(tween(300,easing=FastOutSlowInEasing)),
    verticalAlignment=Alignment.CenterVertically,
-   horizontalArrangement=Arrangement.spacedBy(4.dp)){
+   horizontalArrangement=Arrangement.spacedBy(3.dp)){
    items.forEach{(label,icon,idx)->val sel=tab==idx
-    Row(Modifier.clip(RoundedCornerShape(50))
-     .background(if(sel)R2Red.copy(alpha=0.22f) else Color.Transparent)
+    val pill by animateColorAsState(
+     if(sel)R2Red else Color.Transparent,tween(240),label="dockPill")
+    Row(Modifier.clip(RoundedCornerShape(50)).background(pill)
      .pressScale().clickable{onTab(idx)}
-     .padding(horizontal=if(sel)16.dp else 13.dp,vertical=10.dp)
-     .animateContentSize(tween(260)),
+     .padding(horizontal=if(sel)15.dp else 12.dp,vertical=9.dp)
+     .animateContentSize(tween(300,easing=FastOutSlowInEasing)),
      verticalAlignment=Alignment.CenterVertically){
      Box(contentAlignment=Alignment.Center){
-      Icon(icon,label,tint=if(sel)R2Red else Dim,
-       modifier=Modifier.size(22.dp))
+      Icon(icon,label,tint=if(sel)Color.White else Dim,
+       modifier=Modifier.size(21.dp))
       if(idx==3&&badge>0)Box(Modifier.align(Alignment.TopEnd)
        .offset(11.dp,(-7).dp).size(16.dp).clip(CircleShape)
-       .background(R2Red),contentAlignment=Alignment.Center){
-       Text("$badge",color=Color.White,fontSize=9.sp,
+       .background(if(sel)Color.White else R2Red),
+       contentAlignment=Alignment.Center){
+       Text("$badge",color=if(sel)R2Red else Color.White,fontSize=9.sp,
         fontWeight=FontWeight.Bold,maxLines=1,softWrap=false)}}
-     if(sel)Text("  "+label,color=Ink,fontSize=13.sp,
-      fontWeight=FontWeight.SemiBold,maxLines=1,softWrap=false)}}}}}
+     AnimatedVisibility(sel,
+      enter=fadeIn(tween(200))+expandHorizontally(tween(280)),
+      exit=fadeOut(tween(120))+shrinkHorizontally(tween(200))){
+      Text("  "+label,color=Color.White,fontSize=13.sp,
+       fontWeight=FontWeight.SemiBold,maxLines=1,softWrap=false)}}}}}}
 
 // Fixed (sticky) top bar: stays pinned while the list scrolls under it.
 // Opaque background + hairline divider so scrolled content never shows
@@ -1427,7 +1448,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
  // Play-Store-system top bar in R2 black/red: R2 mark, update and
  // notification badge pills, profile avatar. Badges are real counts
  // (app updates + store update, wishlist saves), never fake numbers.
- Row(Modifier.fillMaxWidth().padding(16.dp,12.dp,16.dp,6.dp),
+ Row(Modifier.fillMaxWidth().padding(16.dp,10.dp,16.dp,4.dp),
   verticalAlignment=Alignment.CenterVertically){
   Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(Color.Black)
    .border(1.dp,Color(0xFF5E0000),RoundedCornerShape(13.dp)),
@@ -1438,7 +1459,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
     Text("R2",fontWeight=FontWeight.Bold,fontSize=10.sp,color=R2Red,
      lineHeight=10.sp)}}
   Spacer(Modifier.width(10.dp))
-  Column{Text("R2 Store",fontSize=19.sp,fontWeight=FontWeight.Bold,color=Ink)
+  Column{Text("R2 Store",fontSize=18.sp,fontWeight=FontWeight.Bold,color=Ink)
    if(storeUpdateState.value)Text("Update available — tap Updates",
     color=R2Red,fontSize=11.sp,fontWeight=FontWeight.SemiBold)
    else Text("Apps by Gyan",color=Dim,fontSize=11.sp)}
@@ -1458,7 +1479,7 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    Text(profileInitial(),color=Color.White,fontWeight=FontWeight.Bold,fontSize=16.sp)}}}
 
 @Composable fun SearchPill(query:String,onQuery:(String)->Unit,enabled:Boolean=true,onClick:()->Unit={},onMic:(()->Unit)?=null){
- Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=6.dp).height(46.dp)
+ Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=6.dp).height(44.dp)
   .clip(RoundedCornerShape(22.dp))
   .background(Card).border(1.dp,Line,RoundedCornerShape(22.dp))
   .clickable(enabled=!enabled){onClick()}.padding(horizontal=14.dp),verticalAlignment=Alignment.CenterVertically){
@@ -1478,11 +1499,11 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
   horizontalArrangement=Arrangement.spacedBy(9.dp)){
   items(options){c->val s=sel==c
    Box(Modifier.clip(RoundedCornerShape(20.dp))
-    .background(if(s)R2Red.copy(alpha=0.20f) else Card)
+    .background(if(s)R2Red else Card)
     .border(1.dp,if(s)R2Red else Line,RoundedCornerShape(20.dp))
     .pressScale().clickable{onSel(c)}
     .padding(horizontal=15.dp,vertical=9.dp)){
-    Text(c,color=if(s)Ink else Dim,fontSize=13.sp,
+    Text(c,color=if(s)Color.White else Dim,fontSize=13.sp,
      fontWeight=if(s)FontWeight.SemiBold else FontWeight.Normal)}}}}
 
 @Composable fun CategorySwitch(cat:String,onCat:(String)->Unit)=
@@ -1543,9 +1564,10 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
  // ellipsis), by-dev/category, rating/size/age/Free on ONE ellipsised
  // line (Free is inline text, never a squeezed badge that wraps
  // vertically), small heart, small Install/Update/Open pill.
- Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=6.dp)
-  .clip(RoundedCornerShape(16.dp)).pressScale()
-  .clickable{onOpen()}.padding(vertical=2.dp),
+ Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=4.dp)
+  .clip(RoundedCornerShape(20.dp)).background(Card)
+  .border(1.dp,Line,RoundedCornerShape(20.dp)).pressScale()
+  .clickable{onOpen()}.padding(horizontal=12.dp,vertical=10.dp),
   verticalAlignment=Alignment.CenterVertically){
   if(rank!=null)Text("$rank",color=if(rank==1)R2Red else Dim,
    fontWeight=FontWeight.Bold,fontSize=16.sp,maxLines=1,softWrap=false,
@@ -1613,16 +1635,16 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
 
 @Composable fun PlayChip(label:String,icon:ImageVector,selected:Boolean,onClick:()->Unit){
  Row(Modifier.clip(RoundedCornerShape(20.dp))
-  .background(if(selected)R2Red.copy(alpha=0.20f) else Card)
+  .background(if(selected)R2Red else Card)
   .border(1.dp,if(selected)R2Red else Line,RoundedCornerShape(20.dp))
   .pressScale().clickable{onClick()}
-  .padding(horizontal=15.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically){
-  Icon(icon,label,tint=if(selected)R2Red else Dim,modifier=Modifier.size(17.dp))
-  Text("  "+label,color=if(selected)Ink else Dim,fontSize=13.sp,
+  .padding(horizontal=14.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically){
+  Icon(icon,label,tint=if(selected)Color.White else Dim,modifier=Modifier.size(16.dp))
+  Text("  "+label,color=if(selected)Color.White else Dim,fontSize=13.sp,
    fontWeight=if(selected)FontWeight.SemiBold else FontWeight.Normal)}}
 
 @Composable fun SectionTitle(title:String,sub:String=""){
- Column{Text(title,color=Ink,fontSize=17.sp,fontWeight=FontWeight.Bold,
+ Column{Text(title,color=Ink,fontSize=18.sp,fontWeight=FontWeight.Bold,letterSpacing=(-0.2).sp,
   maxLines=1,overflow=TextOverflow.Ellipsis,
   modifier=Modifier.padding(16.dp,14.dp,16.dp,2.dp))
   if(sub.isNotBlank())Text(sub,color=Dim,fontSize=12.sp,
@@ -1670,10 +1692,10 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
   // PREVIEW text, crop or overlay clash) + compact app row.
   if(featured!=null)item{EnterAnim(0){
    Column(Modifier.padding(horizontal=16.dp,vertical=8.dp)
-    .clip(RoundedCornerShape(22.dp)).background(Card)
-    .border(1.dp,Line,RoundedCornerShape(22.dp))){
+    .clip(RoundedCornerShape(24.dp)).background(Card)
+    .border(1.dp,Color(0x33FF2A2A),RoundedCornerShape(24.dp))){
     Column(Modifier.fillMaxWidth()
-     .background(Brush.linearGradient(listOf(Color(0xFF2A0000),Color.Black)))
+     .background(Brush.linearGradient(listOf(Color(0xFF3D0505),Color(0xFF12060A),Color.Black)))
      .pressScale().clickable{onOpen(featured)}
      .padding(horizontal=16.dp,vertical=14.dp)){
      Box(Modifier.clip(RoundedCornerShape(50))
