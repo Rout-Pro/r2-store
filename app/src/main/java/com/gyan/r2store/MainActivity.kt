@@ -767,9 +767,9 @@ val imgCache=mutableMapOf<String,Bitmap>()
  var pendingInstall by remember{mutableStateOf<File?>(null)}
  var appResumed by remember{mutableStateOf(true)}
  var pendingAutoInstall by remember{mutableStateOf<Pair<StoreApp,File>?>(null)}
- fun install(file:File){
+ fun install(file:File):Boolean{
   if(!file.exists()){
-   Toast.makeText(ctx,"Downloaded file is missing. Tap Install to download again.",Toast.LENGTH_LONG).show();return}
+   Toast.makeText(ctx,"Downloaded file is missing. Tap Install to download again.",Toast.LENGTH_LONG).show();return false}
   if(Build.VERSION.SDK_INT>=26&&!ctx.packageManager.canRequestPackageInstalls()){
    // Remember the file: when the user returns after allowing installs,
    // the installer opens by itself, no second Install tap needed.
@@ -777,13 +777,13 @@ val imgCache=mutableMapOf<String,Bitmap>()
    Toast.makeText(ctx,"Allow R2 Store to install apps. The install will open by itself when you come back.",Toast.LENGTH_LONG).show()
    try{ctx.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+ctx.packageName)))}
    catch(e:Exception){Toast.makeText(ctx,"Open Settings, Apps, R2 Store, Install unknown apps, and allow it.",Toast.LENGTH_LONG).show()}
-   return}
-  try{
+   return true}
+  return try{
    val uri=FileProvider.getUriForFile(ctx,"com.gyan.r2store.files",file)
    ctx.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/vnd.android.package-archive")
     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
-  }catch(e:Exception){
-   Toast.makeText(ctx,"Android could not open the installer: "+(e.message?:"unknown error"),Toast.LENGTH_LONG).show()}}
+   true
+  }catch(e:Exception){false}}
  // Resume after the unknown-apps permission screen: continue the install.
  val lifecycleOwner=ctx as? androidx.activity.ComponentActivity
  DisposableEffect(lifecycleOwner){
@@ -806,10 +806,18 @@ val imgCache=mutableMapOf<String,Bitmap>()
     if(sf!=null&&safetyPassed(a,sf)){
      HistoryLog.add(ctx,"Install opened",a.name,
       "versionCode "+installedVcOf(ctx,a.pkg),a.versionName)
-     DownloadBridge.stop(ctx)
+     // NEVER stop the foreground service before the installer is
+     // launched: stopping it first killed the background-launch /
+     // FGS-start exemption, the ready notification silently failed,
+     // and the user had to tap Install a second time. The service
+     // stops itself after posting the ready notification.
      if(pinEnabled){pinPromptFor=file
-      if(!appResumed)DownloadBridge.installReady(ctx,a.id,a.name,file,true)}
-     else if(appResumed)install(file)
+      if(!appResumed)DownloadBridge.installReady(ctx,a.id,a.name,file,true)
+      else DownloadBridge.stop(ctx)}
+     else if(appResumed){
+      if(install(file))DownloadBridge.stop(ctx)
+      else{pendingAutoInstall=a to file
+       DownloadBridge.installReady(ctx,a.id,a.name,file,false)}}
      else{
       // User navigated away / app is in background: Android blocks
       // starting the installer silently, so post a full-screen-intent
