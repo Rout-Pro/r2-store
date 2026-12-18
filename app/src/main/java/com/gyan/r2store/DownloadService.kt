@@ -70,13 +70,12 @@ object DownloadBridge {
  // parental PIN prompt is shown first.
  fun installReady(ctx: Context, id: String, name: String, file: File,
   needsPin: Boolean) {
-  val i = Intent(ctx, DownloadService::class.java)
-   .setAction(DownloadService.ACTION_INSTALL_READY)
-   .putExtra("appId", id).putExtra("appName", name)
-   .putExtra("path", file.absolutePath)
-   .putExtra("needsPin", needsPin)
-  try { ContextCompat.startForegroundService(ctx, i) } catch (e: Exception) {
-   try { ctx.startService(i) } catch (e2: Exception) {} }
+  // Post directly from the app context. Routing this through
+  // startForegroundService from the background can throw
+  // ForegroundServiceStartNotAllowedException on Android 12+, which
+  // silently ate the ready-to-install notification (root cause).
+  postInstallReadyNotification(ctx, id, name, file.absolutePath, needsPin)
+  stop(ctx)
  }
 
  fun stop(ctx: Context) {
@@ -87,6 +86,87 @@ object DownloadBridge {
   } catch (e: Exception) {}
  }
 }
+
+fun r2AppIconBitmap(name: String): Bitmap {
+ val size = 144
+ val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+ val canvas = Canvas(bmp)
+ val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+ paint.shader = LinearGradient(0f, 0f, size.toFloat(), size.toFloat(),
+  0xFF000000.toInt(), 0xFF8F0000.toInt(), Shader.TileMode.CLAMP)
+ canvas.drawRoundRect(RectF(0f, 0f, size.toFloat(), size.toFloat()),
+  36f, 36f, paint)
+ paint.shader = null
+ paint.color = 0xFFFFFFFF.toInt()
+ paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+ paint.textSize = 64f
+ paint.textAlign = Paint.Align.CENTER
+ val initial = name.trim().firstOrNull()?.uppercase() ?: "R"
+ val y = size / 2f - (paint.descent() + paint.ascent()) / 2f
+ canvas.drawText(initial, size / 2f, y, paint)
+ return bmp
+}
+
+fun postInstallReadyNotification(ctx: Context, appId: String, name: String,
+ path: String, needsPin: Boolean) {
+ val file = File(path)
+ if (!file.exists()) return
+ val nm = ctx.getSystemService(NotificationManager::class.java)
+ val channel = "install_ready"
+ if (nm.getNotificationChannel(channel) == null) {
+  val ch = NotificationChannel(channel, "Ready to install",
+   NotificationManager.IMPORTANCE_HIGH)
+  ch.description = "Opens the install screen when a download finishes"
+  ch.setShowBadge(true)
+  ch.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+  nm.createNotificationChannel(ch)
+ }
+ val pi: PendingIntent = if (needsPin) {
+  val open = Intent(ctx, MainActivity::class.java)
+   .putExtra("tab", 3).putExtra("appId", appId)
+   .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or
+    Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+  PendingIntent.getActivity(ctx, 4206, open,
+   PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+ } else {
+  val uri: Uri = FileProvider.getUriForFile(ctx,
+   "com.gyan.r2store.files", file)
+  val install = Intent(Intent.ACTION_VIEW)
+   .setDataAndType(uri, "application/vnd.android.package-archive")
+   .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or
+    Intent.FLAG_ACTIVITY_NEW_TASK)
+  install.clipData = android.content.ClipData.newUri(
+   ctx.contentResolver, name, uri)
+  val installers = mutableSetOf("com.android.packageinstaller",
+   "com.google.android.packageinstaller")
+  try {
+   ctx.packageManager.queryIntentActivities(install, 0)
+    .forEach { installers += it.activityInfo.packageName }
+  } catch (e: Exception) {}
+  for (pkg in installers) {
+   try {
+    ctx.grantUriPermission(pkg, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+   } catch (e: Exception) {}
+  }
+  PendingIntent.getActivity(ctx, 4207, install,
+   PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
+ }
+ val b = Notification.Builder(ctx, channel)
+  .setSmallIcon(R.drawable.ic_r2_download)
+  .setLargeIcon(r2AppIconBitmap(name))
+  .setContentTitle("$name is ready to install")
+  .setContentText(
+   if (needsPin) "Tap to open R2 Store and enter the PIN to install $name"
+   else "Tap to install $name — no need to open R2 Store again")
+  .setSubText("R2 Store")
+  .setCategory(Notification.CATEGORY_CALL)
+  .setVisibility(Notification.VISIBILITY_PUBLIC)
+  .setAutoCancel(true)
+  .setContentIntent(pi)
+  .setFullScreenIntent(pi, true)
+ try { nm.notify(4205, b.build()) } catch (e: Exception) {}
+}
+
 
 class DownloadService : Service() {
  companion object {
@@ -122,7 +202,7 @@ class DownloadService : Service() {
     stopSelf()
    }
    ACTION_INSTALL_READY -> {
-    showInstallReady(intent.getStringExtra("appId") ?: "",
+    postInstallReadyNotification(this, intent.getStringExtra("appId") ?: "",
      intent.getStringExtra("appName") ?: "App",
      intent.getStringExtra("path") ?: "",
      intent.getBooleanExtra("needsPin", false))
@@ -177,61 +257,6 @@ class DownloadService : Service() {
   val y = size / 2f - (paint.descent() + paint.ascent()) / 2f
   canvas.drawText(initial, size / 2f, y, paint)
   return bmp
- }
-
- private fun showInstallReady(appId: String, name: String, path: String,
-  needsPin: Boolean) {
-  val file = File(path)
-  if (!file.exists()) return
-  val nm = getSystemService(NotificationManager::class.java)
-  val channel = "install_ready"
-  if (nm.getNotificationChannel(channel) == null) {
-   val ch = NotificationChannel(channel, "Ready to install",
-    NotificationManager.IMPORTANCE_HIGH)
-   ch.description = "Opens the install screen when a download finishes"
-   ch.setShowBadge(true)
-   ch.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-   nm.createNotificationChannel(ch)
-  }
-  val pi: PendingIntent = if (needsPin) {
-   val open = Intent(this, MainActivity::class.java)
-    .putExtra("tab", 3).putExtra("appId", appId)
-    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or
-     Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-   PendingIntent.getActivity(this, 4206, open,
-    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-  } else {
-   val uri: Uri = FileProvider.getUriForFile(this,
-    "com.gyan.r2store.files", file)
-   for (pkg in listOf("com.android.packageinstaller",
-    "com.google.android.packageinstaller")) {
-    try {
-     grantUriPermission(pkg, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    } catch (e: Exception) {}
-   }
-   val install = Intent(Intent.ACTION_VIEW)
-    .setDataAndType(uri, "application/vnd.android.package-archive")
-    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or
-     Intent.FLAG_ACTIVITY_NEW_TASK)
-   install.clipData = android.content.ClipData.newUri(
-    contentResolver, name, uri)
-   PendingIntent.getActivity(this, 4207, install,
-    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
-  }
-  val b = Notification.Builder(this, channel)
-   .setSmallIcon(R.drawable.ic_r2_download)
-   .setLargeIcon(appIconBitmap(name))
-   .setContentTitle("$name is ready to install")
-   .setContentText(
-    if (needsPin) "Tap to open R2 Store and enter the PIN to install $name"
-    else "Tap to install $name — no need to open R2 Store again")
-   .setSubText("R2 Store")
-   .setCategory(Notification.CATEGORY_CALL)
-   .setVisibility(Notification.VISIBILITY_PUBLIC)
-   .setAutoCancel(true)
-   .setContentIntent(pi)
-   .setFullScreenIntent(pi, true)
-  try { nm.notify(4205, b.build()) } catch (e: Exception) {}
  }
 
  private fun build(): Notification {
