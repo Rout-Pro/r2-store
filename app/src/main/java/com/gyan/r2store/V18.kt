@@ -53,7 +53,8 @@ import java.util.Locale
  Box(Modifier.clip(RoundedCornerShape(8.dp))
   .background(if(label=="FREE")Green else Accent)
   .padding(horizontal=7.dp,vertical=2.dp)){
-  Text(label,color=Color.Black,fontSize=10.sp,fontWeight=FontWeight.Bold)}}
+  Text(label,color=Color.Black,fontSize=10.sp,fontWeight=FontWeight.Bold,
+   maxLines=1,softWrap=false)}}
 
 // ---- 1. Fullscreen screenshot viewer (swipe, counter, close) ----
 @Composable fun ScreenshotViewer(images:List<String>,startIndex:Int,onClose:()->Unit){
