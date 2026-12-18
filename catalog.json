@@ -1,14 +1,14 @@
 {
-  "version": 25,
+  "version": 26,
   "backend": {
     "enabled": false,
     "baseUrl": "",
     "note": "Reviews/downloads backend NOT CONFIGURED until the owner sets up Supabase in the app (Profile > Supabase backend setup: step-by-step guide, tables/RLS SQL, project URL + publishable anon key entered in app only). No credentials belong in this file, the repo or chat. Never paste a service_role key in the app."
   },
   "announcement": {
-    "title": "R2 Store 3.0 is here",
-    "body": "Play-Store-system redesign in R2 black and red: badge top bar, Top charts / Premium / Kids / Categories chips, hero banner, Suggested for you, and For you / Apps / Search / Updates / You navigation. Install is one tap: after download the install screen opens by itself. Update from inside R2 Store.",
-    "appId": "iris"
+    "title": "R2 Store 3.0.1 is here",
+    "body": "Compact rows, expanding capsule dock and clean hero are back. Install and update fixes included — update from inside R2 Store.",
+    "appId": ""
   },
   "apps": [
     {
@@ -469,10 +469,10 @@
       "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
     }
   ],
-  "storeVersionCode": 20,
-  "storeVersionName": "3.0.0",
+  "storeVersionCode": 21,
+  "storeVersionName": "3.0.1",
   "storeDownloadUrl": "https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk",
-  "storeSizeBytes": 11808863,
-  "storeSha256": "3103f045cedf8f0f9f35a6aa8c67b7a9e792127583c4d5b07df29313ebd71892",
+  "storeSizeBytes": 11825379,
+  "storeSha256": "e1877ead2bbf2241e80200a0a2f8290306c0c1dda26e09d795e75749780544e0",
   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
 }
