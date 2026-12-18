@@ -12,6 +12,9 @@
   <package android:name="com.aura.aura_ui.feature"/><package android:name="com.gyan.r2ble"/>
   <package android:name="com.gyan.r2pro"/><package android:name="com.gyan.agentx"/>
   <package android:name="com.gyan.rout"/><package android:name="com.gyan.max"/>
+  <package android:name="com.termux"/><package android:name="com.gyan.r2store"/>
+  <intent><action android:name="android.intent.action.VIEW"/>
+   <data android:mimeType="application/vnd.android.package-archive"/></intent>
    <intent><action android:name="android.speech.RecognitionService"/></intent>
   <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>
  </queries>
