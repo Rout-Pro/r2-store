@@ -1,13 +1,13 @@
 {
- "version": 21,
+ "version": 24,
  "backend": {
   "enabled": false,
   "baseUrl": "",
   "note": "Reviews/downloads backend NOT CONFIGURED until the owner sets up Supabase in the app (Profile > Supabase backend setup: step-by-step guide, tables/RLS SQL, project URL + publishable anon key entered in app only). No credentials belong in this file, the repo or chat. Never paste a service_role key in the app."
  },
  "announcement": {
-  "title": "R2 Store 2.5.2 is here",
-  "body": "Stable signing fix: future R2 Store updates now install over the top from inside the store, and install is truly one tap even if you leave the store while downloading. One time only: if updating from 2.5.1 or older shows a package conflict, uninstall the old R2 Store once, then install 2.5.2. After that, updates work normally.",
+  "title": "R2 Store 3.0 is here",
+  "body": "Play-Store-system redesign in R2 black and red: badge top bar, Top charts / Premium / Kids / Categories chips, hero banner, Suggested for you, and For you / Apps / Search / Updates / You navigation. Install is one tap: after download the install screen opens by itself. Update from inside R2 Store.",
   "appId": "iris"
  },
  "apps": [
@@ -459,10 +459,10 @@
    "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
   }
  ],
- "storeVersionCode": 19,
- "storeVersionName": "2.5.2",
+ "storeVersionCode": 20,
+ "storeVersionName": "3.0.0",
  "storeDownloadUrl": "https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk",
- "storeSizeBytes": 11792443,
- "storeSha256": "42fa080d0ffd69753f0b476abb8d8e35b6b4675f9c7746ff09b1957e65c6eb00",
+ "storeSizeBytes": 11808863,
+ "storeSha256": "3103f045cedf8f0f9f35a6aa8c67b7a9e792127583c4d5b07df29313ebd71892",
  "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
 }
