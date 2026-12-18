@@ -289,7 +289,7 @@ fun openUninstall(ctx:Context,a:StoreApp){
     fontSize=15.sp,maxLines=1)
    Spacer(Modifier.weight(1f))
    TextButton(onClick={refresh++}){
-    Text("Re-check",color=R2Red,fontSize=12.sp)}}}
+    Text("Re-check",color=R2Red,fontSize=12.sp)}}
   Text("One tap on Install/Update downloads, checks the file and opens "+
    "Android's install screen by itself. These phone settings decide "+
    "whether Android allows that:",
