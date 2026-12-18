@@ -1,5 +1,5 @@
 {
- "version": 33,
+ "version": 34,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -599,17 +599,17 @@
    "cat": "AI",
    "sub": "AI character - voice, memory, personality",
    "about": "Sora is an original AI character by Gyan who lives on your phone: a cinematic sci-fi character presence you talk to by voice in Hindi, Hinglish or English. Choose her personality (Assistant, Mentor, Best Friend or your own custom), she remembers your name and what you tell her to remember, keeps notes and reminders, and helps with everyday things by voice: open apps, play YouTube/music, search the web, weather, time, battery, storage, torch and volume. Call mode keeps the conversation going hands-free like a phone call, with listening, thinking and speaking character states. General AI conversation uses your own Gemini API key entered only inside the app and stored encrypted on the phone; without a key the AI brain is honestly NOT CONFIGURED and local commands still work. No fake replies, no bundled model, no developer server. All artwork and interface are original.",
-   "whatsNew": "v1.0.0 first release: cinematic AI character with voice states, call mode, personalities, on-device memory, notes, reminders, daily brief, app/music/search/weather commands, Gemini API key in Settings (encrypted on phone).",
+   "whatsNew": "v2.0.0 flagship UI: original luminous light-character center stage with wired MEMORY / SKILLS / CHARACTER / SETTING nodes, YOUR WORLD daily picks (your memory + live headlines), VISUAL HUB cards and prompts, VOICE | NOTES panel, and a full-screen call screen with timer, Speaker, Mute, Pocket and End. All v1 voice, memory and command features kept.",
    "package": "com.gyan.soraai",
-   "versionName": "1.0.0",
-   "versionCode": 1,
-   "sizeBytes": 29796,
+   "versionName": "2.0.0",
+   "versionCode": 2,
+   "sizeBytes": 161420,
    "downloadUrl": "https://github.com/Rout-Pro/sora-ai/releases/download/store/SoraAI-arm64.apk",
    "archive": "apk",
-   "sha256": "43b3103b065358c85a8fbf059ffa9d787a8e036d6953bec124d57a52fe7c50e0",
-   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/soraai-banner.png",
+   "sha256": "75196b75686c9dd81114b465902d8ec6dd1c69af1e2c978667544421dacad2b8",
+   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/soraai-v2-banner.png",
    "screenshots": [
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/soraai-shot1.png",
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/soraai-v2-shot1.png",
     "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/soraai-shot2.png",
     "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/soraai-shot3.png"
    ],
@@ -618,6 +618,11 @@
    "devVerified": true,
    "videoUrl": null,
    "history": [
+    {
+     "version": "2.0.0",
+     "date": "2026-12-18",
+     "notes": "Flagship character UI with wired nodes, Your World, Visual Hub and call screen."
+    },
     {
      "version": "1.0.0",
      "date": "2026-12-18",
@@ -652,21 +657,24 @@
     "hindi",
     "hinglish",
     "sora",
-    "companion"
+    "companion",
+    "your-world",
+    "visual-hub",
+    "call-mode"
    ],
    "supportUrl": "https://github.com/Rout-Pro/sora-ai/issues",
    "versionHistory": [
     {
-     "versionName": "1.1.0",
+     "versionName": "2.0.0",
      "versionCode": 2,
      "date": "2026-12-18",
-     "notes": "v1.1.0 flagship: one-handed lower-third search with shortcuts upper-middle, blocked + MB-saved stats, swipe search bar to switch tabs / swipe up for tab grid, pull to refresh, background audio with media controls, tab hibernation after 10 minutes with thumbnails, pro downloads (pause/resume/open/share), optional biometric lock for incognito and downloads, OLED reader mode, algorithmic darkening, WebRTC mic/camera, Material 3 #0A0A0F theme."
+     "notes": "v2.0.0 flagship UI: original luminous light-character center stage with wired MEMORY / SKILLS / CHARACTER / SETTING nodes, YOUR WORLD daily picks (your memory + live headlines), VISUAL HUB cards and prompts, VOICE | NOTES panel, and a full-screen call screen with timer, Speaker, Mute, Pocket and End. All v1 voice, memory and command features kept."
     },
     {
      "versionName": "1.0.0",
      "versionCode": 1,
      "date": "2026-12-18",
-     "notes": "First release of Sora Browser."
+     "notes": "First release of Sora AI."
     }
    ]
   }
