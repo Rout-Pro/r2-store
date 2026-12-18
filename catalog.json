@@ -1,5 +1,5 @@
 {
- "version": 22,
+ "version": 23,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -405,14 +405,14 @@
    "cat": "Tools",
    "sub": "Terminal + Kali Linux + KaliGPT",
    "about": "RoutX is a black & red Android terminal and Linux environment by Gyan, based on Termux (GPLv3 only; terminal libraries Apache 2.0, full source at github.com/Rout-Pro/routx). Bottom dock: Terminal, Linux, KaliGPT, Settings. Tap Linux and Kali Linux installs automatically inside RoutX using the official Kali NetHunter Rootless method (proot, no root) with live progress, then the Kali shell opens by itself; later taps open Kali directly. Tap KaliGPT to fetch and run the official upstream installer of KaliGPT by Krishna Dwivedi | SudoHopeX (SudoHopeX Non-Commercial Software License 2025, non-commercial use only; not bundled in RoutX) and enter your own API key in the terminal. The Android package name stays com.termux because bootstrap paths are hardcoded - if official Termux is installed, uninstall it first if Android reports a signature conflict. Use Kali/KaliGPT only for lawful, ethical security work.",
-   "whatsNew": "1.0.1: proper dragon Linux icon + KaliGPT chat-dragon icon, full RoutX branding everywhere (notifications, settings, About, help), Welcome to RoutX terminal message (existing installs auto-updated, custom MOTD preserved), engine audit fixes for sessions and Kali/KaliGPT installers.",
+   "whatsNew": "1.0.2: stable signing fix (future updates install over the top; one time only - if updating from 1.0.1 or older shows a package conflict, uninstall old RoutX once, then install 1.0.2), Kali install repair (base packages upgraded first, broken wget/libssl fixed, download tools verified with curl/python fallback, package noise kept in a log), Kali header on every Linux tap, Welcome to RoutX MOTD migration fixed.",
    "package": "com.termux",
-   "versionName": "1.0.1",
-   "versionCode": 1001,
-   "sizeBytes": 38498509,
-   "downloadUrl": "https://github.com/Rout-Pro/routx/releases/download/store/RoutX-v1.0.1-arm64.apk",
+   "versionName": "1.0.2",
+   "versionCode": 1002,
+   "sizeBytes": 33511629,
+   "downloadUrl": "https://github.com/Rout-Pro/routx/releases/download/store/RoutX-v1.0.2-arm64.apk",
    "archive": "apk",
-   "sha256": "6ae1660ed38744728da3f2f1088235be94cc723be5c39b2ebd66598e4f4783e2",
+   "sha256": "7b1e94c2e3bb0da9db921800296564fcf7c3e530ec92c29a0b09e0bced1cf8b1",
    "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/routx-banner.png",
    "screenshots": [
     "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/routx-shot1.png",
@@ -424,6 +424,11 @@
    "devVerified": true,
    "videoUrl": null,
    "history": [
+    {
+     "version": "1.0.2",
+     "date": "2026-12-18",
+     "notes": "Stable signing (one-time uninstall if updating from <=1.0.1 conflicts), Kali wget/libssl repair + verified download tools, Kali header every launch, MOTD migration fix."
+    },
     {
      "version": "1.0.1",
      "date": "2026-12-18",
