@@ -1,5 +1,5 @@
 {
- "version": 20,
+ "version": 21,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -7,7 +7,7 @@
  },
  "announcement": {
   "title": "R2 Store 2.5.2 is here",
-  "body": "Stable signing fix: future R2 Store updates now install over the top from inside the store. One time only: if updating from 2.5.1 or older shows a package conflict, uninstall the old R2 Store once, then install 2.5.2. After that, updates work normally.",
+  "body": "Stable signing fix: future R2 Store updates now install over the top from inside the store, and install is truly one tap even if you leave the store while downloading. One time only: if updating from 2.5.1 or older shows a package conflict, uninstall the old R2 Store once, then install 2.5.2. After that, updates work normally.",
   "appId": "iris"
  },
  "apps": [
@@ -462,7 +462,7 @@
  "storeVersionCode": 19,
  "storeVersionName": "2.5.2",
  "storeDownloadUrl": "https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk",
- "storeSizeBytes": 11791475,
- "storeSha256": "5941c8ff2ad0d12cd3924f1965f27dfc789b10f2630cc605cf8eb9dacb287eaa",
+ "storeSizeBytes": 11792443,
+ "storeSha256": "42fa080d0ffd69753f0b476abb8d8e35b6b4675f9c7746ff09b1957e65c6eb00",
  "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
 }
