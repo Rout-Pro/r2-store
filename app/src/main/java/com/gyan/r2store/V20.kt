@@ -132,10 +132,11 @@ var announcementTitle=""; var announcementBody=""; var announcementAppId=""
  var dismissed by remember(key){mutableStateOf(prefs.getBoolean(key,false))}
  if(dismissed)return
  val target=apps.firstOrNull{it.id==announcementAppId}
- Column(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=6.dp)
-  .clip(RoundedCornerShape(20.dp))
+ Column(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=6.dp)
+  .clip(RoundedCornerShape(18.dp))
   .background(Brush.linearGradient(listOf(Accent.copy(alpha=0.16f),Card)))
-  .padding(14.dp)){
+  .border(1.dp,Line,RoundedCornerShape(18.dp))
+  .padding(horizontal=14.dp,vertical=10.dp)){
   Row(verticalAlignment=Alignment.CenterVertically){
    Icon(Icons.Filled.Campaign,"Developer announcement",tint=Accent,
     modifier=Modifier.size(17.dp))
@@ -147,12 +148,13 @@ var announcementTitle=""; var announcementBody=""; var announcementAppId=""
     Icon(Icons.Filled.Close,"Dismiss announcement",tint=Dim,
      modifier=Modifier.size(18.dp))}}
   if(announcementTitle.isNotBlank())
-   Text(announcementTitle,color=Ink,fontWeight=FontWeight.Bold,fontSize=15.sp,
-    modifier=Modifier.padding(top=4.dp))
+   Text(announcementTitle,color=Ink,fontWeight=FontWeight.Bold,fontSize=14.sp,
+    maxLines=1,overflow=TextOverflow.Ellipsis,
+    modifier=Modifier.padding(top=2.dp))
   if(announcementBody.isNotBlank())
-   Text(announcementBody,color=Dim,fontSize=12.sp,maxLines=3,
+   Text(announcementBody,color=Dim,fontSize=12.sp,maxLines=2,
     overflow=TextOverflow.Ellipsis,modifier=Modifier.padding(top=3.dp))
-  if(target!=null){Spacer(Modifier.height(8.dp))
+  if(target!=null){Spacer(Modifier.height(6.dp))
    Button(onClick={onOpen(target)},modifier=Modifier.pressScale(),
     colors=ButtonDefaults.buttonColors(containerColor=Ink,contentColor=OnInk),
     shape=RoundedCornerShape(16.dp),
@@ -172,25 +174,28 @@ var announcementTitle=""; var announcementBody=""; var announcementAppId=""
  Text("One app in the spotlight each day. Tomorrow a different app is picked.",
   color=Dim,fontSize=12.sp,modifier=Modifier.padding(horizontal=20.dp,vertical=2.dp))
  Spacer(Modifier.height(6.dp))
- Column(Modifier.padding(horizontal=20.dp).clip(RoundedCornerShape(22.dp))
+ Column(Modifier.padding(horizontal=16.dp,vertical=6.dp).clip(RoundedCornerShape(22.dp))
   .background(Card)){
-  if(pick.banner.isNotBlank())
-   Box(Modifier.fillMaxWidth().aspectRatio(1200f/630f).background(Color.Black)
-    .pressScale().clickable{onOpen(pick)}){
-    // Fit, never Crop: the whole banner is always visible, nothing cut.
-    RemoteImage(pick.banner,Modifier.fillMaxSize(),ContentScale.Fit)
-    Row(Modifier.align(Alignment.TopStart).padding(10.dp),
-     verticalAlignment=Alignment.CenterVertically){
-     Box(Modifier.clip(RoundedCornerShape(10.dp)).background(Accent)
-      .padding(horizontal=8.dp,vertical=3.dp)){
-      Text("APP OF THE DAY",color=Color.Black,fontSize=10.sp,
-       fontWeight=FontWeight.Bold)}}}
+  Box(Modifier.fillMaxWidth()
+   .background(Brush.linearGradient(listOf(Color(0xFF2A0000),Color.Black)))
+   .pressScale().clickable{onOpen(pick)}
+   .padding(horizontal=16.dp,vertical=12.dp)){
+   Row(verticalAlignment=Alignment.CenterVertically){
+    Box(Modifier.clip(RoundedCornerShape(50))
+     .background(R2Red.copy(alpha=0.22f))
+     .padding(horizontal=10.dp,vertical=4.dp)){
+     Text("APP OF THE DAY",color=Color.White,fontSize=10.sp,
+      fontWeight=FontWeight.Bold,maxLines=1,softWrap=false)}
+    Spacer(Modifier.weight(1f))
+    Text(pick.versionName,color=Color(0xFFC9C9D1),fontSize=12.sp,
+     maxLines=1,softWrap=false)}}
   Column(Modifier.padding(16.dp)){
    Row(verticalAlignment=Alignment.CenterVertically){
     AppIcon(pick,52);Spacer(Modifier.width(12.dp))
     Column(Modifier.weight(1f)){
      Row(verticalAlignment=Alignment.CenterVertically){
-      Text(pick.name,color=Ink,fontSize=20.sp,fontWeight=FontWeight.Bold)
+      Text(pick.name,color=Ink,fontSize=17.sp,fontWeight=FontWeight.Bold,
+     maxLines=1,overflow=TextOverflow.Ellipsis)
       if(pick.devVerified){Spacer(Modifier.width(7.dp));VerifiedBadge(compact=true)}}
      Text(pick.sub,color=Dim,fontSize=13.sp)
      Text(ratingText(pick)+"  •  "+
