@@ -100,8 +100,8 @@ import java.util.zip.ZipInputStream
 
 const val CATALOG_URL="https://raw.githubusercontent.com/Rout-Pro/r2-store/main/catalog.json"
 const val STORE_LINK="https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk"
-const val STORE_VC=19
-const val STORE_VN="2.5.2"
+const val STORE_VC=20
+const val STORE_VN="3.0.0"
 
 data class Hist(val version:String,val date:String,val notes:String)
 data class StoreApp(val id:String,val name:String,val dev:String,val cat:String,val sub:String,
@@ -141,9 +141,10 @@ val Dim:Color get()=when{lightThemeState.value->Color(0xFF5A5A66)
  // `else LineStrong`: infinite recursion = crash in dark theme.)
 val Line:Color get()=if(lightThemeState.value)Color(0x14000000) else Color(0x14FFFFFF)
 val LineStrong:Color get()=if(lightThemeState.value)Color(0x24000000) else Color(0x24FFFFFF)
-val accentState=mutableStateOf(Color(0xFF0A84FF))
+val R2Red=Color(0xFFFF2A2A)
+val accentState=mutableStateOf(Color(0xFFFF2A2A))
 val Accent:Color get()=accentState.value
-val ACCENTS=listOf("Blue" to Color(0xFF0A84FF),"Purple" to Color(0xFFBF5AF2),
+val ACCENTS=listOf("Red" to Color(0xFFFF2A2A),"Blue" to Color(0xFF0A84FF),"Purple" to Color(0xFFBF5AF2),
  "Green" to Color(0xFF30D158),"Orange" to Color(0xFFFF9F0A),
  "Pink" to Color(0xFFFF375F),"Teal" to Color(0xFF64D2FF))
 val Green=Color(0xFF30D158)
@@ -544,6 +545,8 @@ class UpdateWorker(ctx:Context,params:WorkerParameters):CoroutineWorker(ctx,para
 
 val navRequestState=mutableStateOf<Pair<Int,String>?>(null)
 val storeUpdateState=mutableStateOf(false)
+val topUpdateBadgeState=mutableStateOf(0)
+val topWishlistBadgeState=mutableStateOf(0)
 class MainActivity:ComponentActivity(){
  override fun onNewIntent(intent:Intent){super.onNewIntent(intent);setIntent(intent)
   val t=(intent.getIntExtra("tab",-1).takeIf{it>=0}
@@ -665,7 +668,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
  fun clearRecentlyViewed(){recentlyViewed=emptyList()
   prefs.edit().remove("recentlyViewed").apply()
   Toast.makeText(ctx,"Recently viewed cleared",Toast.LENGTH_SHORT).show()}
- var accentName by remember{mutableStateOf(prefs.getString("accent","Blue")?:"Blue")}
+ var accentName by remember{mutableStateOf(prefs.getString("accent","Red")?:"Red")}
  val localCounts=remember{mutableStateMapOf<String,Int>()}
  LaunchedEffect(Unit){ACCENTS.firstOrNull{it.first==accentName}?.let{accentState.value=it.second}
   profileNameState.value=(prefs.getString("profileName","Gyan")?:"Gyan").ifBlank{"Gyan"}
@@ -1099,6 +1102,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
  val storeUpdateAvailable=storeVcSeen>STORE_VC
  LaunchedEffect(storeUpdateAvailable){storeUpdateState.value=storeUpdateAvailable}
  val updates=apps.filter{val v=installedVc(it.pkg);v>=0&&it.versionCode>v}
+ LaunchedEffect(updates.size,storeUpdateAvailable,wishlist.size){topUpdateBadgeState.value=updates.size+(if(storeUpdateAvailable)1 else 0);topWishlistBadgeState.value=wishlist.size}
  Box(Modifier.fillMaxSize().background(Bg)){
   if(!storeUnlocked){StoreLockScreen{storeUnlocked=true}}
   else AnimatedContent(targetState=if(showDeveloper)"developer" else detail?.id?:collection?.let{"col:"+it}?:("tab"+tab),
@@ -1235,24 +1239,32 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    }else download()}}
 
 @Composable fun Dock(tab:Int,badge:Int,onTab:(Int)->Unit){
- val items=listOf(Triple("Home",Icons.Filled.Home,0),Triple("Search",Icons.Filled.Search,1),
-  Triple("Apps",Icons.Filled.GridView,2),Triple("Updates",Icons.Filled.Download,3),
-  Triple("Profile",Icons.Filled.Person,4))
- Box(Modifier.fillMaxSize().padding(12.dp),contentAlignment=Alignment.BottomCenter){
-  Row(Modifier.clip(RoundedCornerShape(28.dp)).background(Glass)
-   .border(1.dp,Line,RoundedCornerShape(28.dp)).padding(5.dp),
-   verticalAlignment=Alignment.CenterVertically){
-   items.forEach{(label,icon,idx)->val sel=tab==idx
-    val bg by animateColorAsState(if(sel)Ink else Color.Transparent,tween(300),label="dock")
-    Row(Modifier.clip(RoundedCornerShape(22.dp)).background(bg).pressScale()
-     .clickable{onTab(idx)}.padding(horizontal=if(sel)14.dp else 11.dp,vertical=8.dp),
-     verticalAlignment=Alignment.CenterVertically){
-     Box{Icon(icon,label,tint=if(sel)OnInk else Dim,modifier=Modifier.size(21.dp))
-      if(idx==3&&badge>0)Box(Modifier.align(Alignment.TopEnd).offset(6.dp,(-4).dp).size(16.dp)
-       .clip(CircleShape).background(Green),contentAlignment=Alignment.Center){
-       Text("$badge",color=Color.Black,fontSize=10.sp,fontWeight=FontWeight.Bold)}}
-     AnimatedVisibility(sel){Text("  $label",color=OnInk,fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
-    }}}}}
+ // Play-Store-system bottom navigation in R2 black/red: For you, Apps,
+ // Search, Updates, You (honest sections for this catalog, no fake
+ // Games/Books content). Selected item gets a red pill behind its icon.
+ val items=listOf(Triple("For you",Icons.Filled.Home,0),
+  Triple("Apps",Icons.Filled.GridView,2),Triple("Search",Icons.Filled.Search,1),
+  Triple("Updates",Icons.Filled.Download,3),Triple("You",Icons.Filled.Person,4))
+ Box(Modifier.fillMaxSize(),contentAlignment=Alignment.BottomCenter){
+  Column(Modifier.fillMaxWidth().background(Bg)){
+   Box(Modifier.fillMaxWidth().height(1.dp).background(Line))
+   Row(Modifier.fillMaxWidth().padding(horizontal=8.dp,vertical=8.dp),
+    verticalAlignment=Alignment.CenterVertically){
+    items.forEach{(label,icon,idx)->val sel=tab==idx
+     Column(Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).pressScale()
+      .clickable{onTab(idx)}.padding(vertical=4.dp),
+      horizontalAlignment=Alignment.CenterHorizontally){
+      Box(Modifier.clip(RoundedCornerShape(16.dp))
+       .background(if(sel)R2Red.copy(alpha=0.22f) else Color.Transparent)
+       .padding(horizontal=18.dp,vertical=4.dp),contentAlignment=Alignment.Center){
+       Icon(icon,label,tint=if(sel)R2Red else Dim,modifier=Modifier.size(23.dp))
+       if(idx==3&&badge>0)Box(Modifier.align(Alignment.TopEnd)
+        .offset(12.dp,(-3).dp).size(17.dp).clip(CircleShape)
+        .background(R2Red),contentAlignment=Alignment.Center){
+        Text("$badge",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)}}
+      Text(label,color=if(sel)Ink else Dim,fontSize=11.sp,
+       fontWeight=if(sel)FontWeight.SemiBold else FontWeight.Normal,
+       modifier=Modifier.padding(top=3.dp))}}}}}}
 
 // Fixed (sticky) top bar: stays pinned while the list scrolls under it.
 // Opaque background + hairline divider so scrolled content never shows
@@ -1264,25 +1276,53 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
   Spacer(Modifier.height(4.dp))
   Box(Modifier.fillMaxWidth().height(1.dp).background(Line))}}
 
+@Composable fun TopBadgePill(icon:ImageVector,label:String,count:Int,onClick:()->Unit){
+ Row(Modifier.clip(RoundedCornerShape(20.dp)).background(Card)
+  .border(1.dp,Line,RoundedCornerShape(20.dp)).pressScale()
+  .clickable{onClick()}.padding(horizontal=12.dp,vertical=8.dp),
+  verticalAlignment=Alignment.CenterVertically){
+  Icon(icon,label,tint=Ink,modifier=Modifier.size(19.dp))
+  if(count>0){Spacer(Modifier.width(7.dp))
+   Box(Modifier.clip(CircleShape).background(R2Red)
+    .padding(horizontal=7.dp,vertical=2.dp),contentAlignment=Alignment.Center){
+    Text("$count",color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Bold)}}}}
+
 @Composable fun Header(){
- Row(Modifier.fillMaxWidth().padding(20.dp,14.dp,20.dp,4.dp),verticalAlignment=Alignment.CenterVertically){
-  Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Color.Black)
-   .border(1.dp,Color(0xFF5E0000),RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){
-   Text("R2",fontWeight=FontWeight.Bold,fontSize=15.sp,color=Color(0xFFFF2A2A))}
-  Spacer(Modifier.width(11.dp))
-  Column{Text("R2 Store",fontSize=20.sp,fontWeight=FontWeight.Bold,color=Ink)
-   if(storeUpdateState.value)Text("Update available — tap Updates",
-    color=Green,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
-   else Text("Apps by Gyan",color=Dim,fontSize=12.sp)}
-  Spacer(Modifier.weight(1f))
-  Box(Modifier.size(36.dp).clip(CircleShape)
-   .clickable{if(storeUpdateState.value)navRequestState.value=3 to ""}
-   .background(Brush.linearGradient(listOf(profileColor(),Color(0xFFBF5AF2)))),
+ // Play-Store-system top bar in R2 black/red: R2 mark, update and
+ // notification badge pills, profile avatar. Badges are real counts
+ // (app updates + store update, wishlist saves), never fake numbers.
+ Row(Modifier.fillMaxWidth().padding(16.dp,12.dp,16.dp,6.dp),
+  verticalAlignment=Alignment.CenterVertically){
+  Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(Color.Black)
+   .border(1.dp,Color(0xFF5E0000),RoundedCornerShape(13.dp)),
    contentAlignment=Alignment.Center){
-   Text(profileInitial(),color=Color.White,fontWeight=FontWeight.SemiBold)}}}
+   Column(horizontalAlignment=Alignment.CenterHorizontally){
+    Icon(Icons.Filled.ShoppingBag,"R2 Store",tint=R2Red,
+     modifier=Modifier.size(17.dp))
+    Text("R2",fontWeight=FontWeight.Bold,fontSize=10.sp,color=R2Red,
+     lineHeight=10.sp)}}
+  Spacer(Modifier.width(10.dp))
+  Column{Text("R2 Store",fontSize=19.sp,fontWeight=FontWeight.Bold,color=Ink)
+   if(storeUpdateState.value)Text("Update available — tap Updates",
+    color=R2Red,fontSize=11.sp,fontWeight=FontWeight.SemiBold)
+   else Text("Apps by Gyan",color=Dim,fontSize=11.sp)}
+  Spacer(Modifier.weight(1f))
+  TopBadgePill(Icons.Filled.CheckCircle,"Updates",topUpdateBadgeState.value){
+   navRequestState.value=3 to ""}
+  Spacer(Modifier.width(8.dp))
+  TopBadgePill(Icons.Filled.Notifications,"Notifications",
+   topUpdateBadgeState.value+topWishlistBadgeState.value){
+   navRequestState.value=3 to ""}
+  Spacer(Modifier.width(10.dp))
+  Box(Modifier.size(38.dp).clip(CircleShape)
+   .border(2.dp,R2Red,CircleShape).pressScale()
+   .clickable{navRequestState.value=4 to ""}
+   .background(Brush.linearGradient(listOf(Color(0xFF3A0000),Color(0xFF7A0A0A)))),
+   contentAlignment=Alignment.Center){
+   Text(profileInitial(),color=Color.White,fontWeight=FontWeight.Bold,fontSize=16.sp)}}}
 
 @Composable fun SearchPill(query:String,onQuery:(String)->Unit,enabled:Boolean=true,onClick:()->Unit={},onMic:(()->Unit)?=null){
- Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=6.dp).height(44.dp)
+ Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=6.dp).height(46.dp)
   .clip(RoundedCornerShape(22.dp))
   .background(Card).border(1.dp,Line,RoundedCornerShape(22.dp))
   .clickable(enabled=!enabled){onClick()}.padding(horizontal=14.dp),verticalAlignment=Alignment.CenterVertically){
@@ -1298,14 +1338,15 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    Icon(Icons.Filled.Mic,"Voice search",tint=Accent,modifier=Modifier.size(20.dp))}}}
 
 @Composable fun Segmented(options:List<String>,sel:String,onSel:(String)->Unit){
- Row(Modifier.padding(horizontal=20.dp,vertical=6.dp).clip(RoundedCornerShape(20.dp)).background(Glass)
-  .border(1.dp,Line,RoundedCornerShape(20.dp)).padding(3.dp)
-  .horizontalScroll(rememberScrollState())){
-  options.forEach{c->val s=sel==c
-   val bg by animateColorAsState(if(s)Ink else Color.Transparent,tween(350),label="seg")
-   Box(Modifier.clip(RoundedCornerShape(16.dp)).background(bg).clickable{onSel(c)}
-    .padding(horizontal=13.dp,vertical=6.dp)){
-    Text(c,color=if(s)OnInk else Dim,fontSize=13.sp,
+ LazyRow(contentPadding=PaddingValues(horizontal=16.dp,vertical=6.dp),
+  horizontalArrangement=Arrangement.spacedBy(9.dp)){
+  items(options){c->val s=sel==c
+   Box(Modifier.clip(RoundedCornerShape(20.dp))
+    .background(if(s)R2Red.copy(alpha=0.20f) else Card)
+    .border(1.dp,if(s)R2Red else Line,RoundedCornerShape(20.dp))
+    .pressScale().clickable{onSel(c)}
+    .padding(horizontal=15.dp,vertical=9.dp)){
+    Text(c,color=if(s)Ink else Dim,fontSize=13.sp,
      fontWeight=if(s)FontWeight.SemiBold else FontWeight.Normal)}}}}
 
 @Composable fun CategorySwitch(cat:String,onCat:(String)->Unit)=
@@ -1333,9 +1374,11 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
   is Dl.Done->"Install";is Dl.Failed->"Retry"
   else->when{installed<0->"Install";installed<a.versionCode->"Update";else->"Open"}}
  Column(horizontalAlignment=Alignment.CenterHorizontally){
-  Button(onClick=onAction,modifier=Modifier.pressScale(),colors=ButtonDefaults.buttonColors(
-   containerColor=if(label=="Open")Card2 else Ink,contentColor=if(label=="Open")Ink else OnInk),
-   shape=RoundedCornerShape(16.dp),contentPadding=PaddingValues(horizontal=14.dp,vertical=6.dp)){
+  Button(onClick=onAction,modifier=Modifier.pressScale().widthIn(min=86.dp),
+   colors=ButtonDefaults.buttonColors(
+   containerColor=if(label=="Open")Card2 else R2Red,
+   contentColor=if(label=="Open")Ink else Color.White),
+   shape=RoundedCornerShape(20.dp),contentPadding=PaddingValues(horizontal=16.dp,vertical=7.dp)){
    Text(label,fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
   if(dl is Dl.Running){LinearProgressIndicator(progress={dl.pct/100f},color=Accent,
    trackColor=Card2,modifier=Modifier.width(110.dp).padding(top=6.dp).clip(RoundedCornerShape(3.dp)))
@@ -1357,25 +1400,32 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
 
 @Composable fun AppCard(a:StoreApp,installed:Int,dl:Dl,onOpen:()->Unit,onAction:()->Unit,
  wished:Boolean=false,onWish:()->Unit={},local:Int=0){
- Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=4.dp).clip(RoundedCornerShape(20.dp))
-  .background(Card).pressScale()
-  .clickable{onOpen()}.padding(12.dp),verticalAlignment=Alignment.CenterVertically){
-  AppIcon(a,52);Spacer(Modifier.width(12.dp))
+ // Play-Store list row: flat, icon left, name, developer/category,
+ // rating + size + age, Install/Open/Update pill right.
+ Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=7.dp)
+  .clip(RoundedCornerShape(18.dp)).pressScale()
+  .clickable{onOpen()}.padding(vertical=4.dp),
+  verticalAlignment=Alignment.CenterVertically){
+  AppIcon(a,58);Spacer(Modifier.width(14.dp))
   Column(Modifier.weight(1f)){
    Row(verticalAlignment=Alignment.CenterVertically){
-    Text(a.name,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
+    Text(a.name,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp,maxLines=1)
     if(a.devVerified){Spacer(Modifier.width(5.dp));VerifiedBadge(compact=true)}
     if(favDevState.value&&a.dev=="Gyan"){
      Spacer(Modifier.width(5.dp))
      Icon(Icons.Filled.Star,"Favourite developer",tint=Color(0xFFFFD60A),
       modifier=Modifier.size(15.dp))}}
-   Text(a.sub,color=Dim,fontSize=12.sp)
-   Row(verticalAlignment=Alignment.CenterVertically){FreeBadge(a)
-    Text("  ${ratingText(a)}  •  ${downloadsText(a,local)}  •  ${fmtSize(a.sizeBytes)}  •  ${a.ageRating}",color=Dim,fontSize=12.sp)}}
-  IconButton(onClick=onWish,modifier=Modifier.size(36.dp)){
+   Text("by "+a.dev+"  •  "+a.cat,color=Dim,fontSize=12.sp,maxLines=1,
+    modifier=Modifier.padding(top=2.dp))
+   Row(verticalAlignment=Alignment.CenterVertically,
+    modifier=Modifier.padding(top=3.dp)){
+    Text(ratingText(a),color=Dim,fontSize=12.sp)
+    Text("   "+fmtSize(a.sizeBytes)+"   "+a.ageRating,color=Dim,fontSize=12.sp)
+    Spacer(Modifier.width(7.dp));FreeBadge(a)}}
+  IconButton(onClick=onWish,modifier=Modifier.size(34.dp)){
    Icon(if(wished)Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
     if(wished)"Saved to Wishlist" else "Save to Wishlist",
-    tint=if(wished)Color(0xFFFF375F) else Dim,modifier=Modifier.size(20.dp))}
+    tint=if(wished)R2Red else Dim,modifier=Modifier.size(19.dp))}
   ActionButton(a,installed,dl,onAction)}}
 
 @Composable fun OfflineBanner(offline:Boolean,fromCache:Boolean){
@@ -1414,6 +1464,22 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    Text(if(pending.isEmpty())"All installed" else "Install all ("+pending.size+")",
     fontWeight=FontWeight.SemiBold,fontSize=13.sp)}}}
 
+@Composable fun PlayChip(label:String,icon:ImageVector,selected:Boolean,onClick:()->Unit){
+ Row(Modifier.clip(RoundedCornerShape(20.dp))
+  .background(if(selected)R2Red.copy(alpha=0.20f) else Card)
+  .border(1.dp,if(selected)R2Red else Line,RoundedCornerShape(20.dp))
+  .pressScale().clickable{onClick()}
+  .padding(horizontal=15.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically){
+  Icon(icon,label,tint=if(selected)R2Red else Dim,modifier=Modifier.size(17.dp))
+  Text("  "+label,color=if(selected)Ink else Dim,fontSize=13.sp,
+   fontWeight=if(selected)FontWeight.SemiBold else FontWeight.Normal)}}
+
+@Composable fun SectionTitle(title:String,sub:String=""){
+ Column{Text(title,color=Ink,fontSize=19.sp,fontWeight=FontWeight.Bold,
+  modifier=Modifier.padding(16.dp,18.dp,16.dp,2.dp))
+  if(sub.isNotBlank())Text(sub,color=Dim,fontSize=12.sp,
+   modifier=Modifier.padding(horizontal=16.dp,vertical=2.dp))}}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable fun HomeScreen(apps:List<StoreApp>,cat:String,onCat:(String)->Unit,onOpen:(StoreApp)->Unit,
  installed:(StoreApp)->Int,downloads:Map<String,Dl>,onAction:(StoreApp)->Unit,onSearch:()->Unit,
@@ -1422,118 +1488,196 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
  storeUpdate:Boolean=false,storeVn:String="",onSelfUpdate:()->Unit={},
  selfDl:Dl=Dl.Idle,onInstallAll:()->Unit={},onCollection:(String)->Unit={},
  recentApps:List<StoreApp> = emptyList(),onClearRecent:()->Unit={}){
- // Featured rotation: deterministic by day of year. With more than one
- // catalog-flagged featured app it rotates among those; otherwise it
- // rotates through the whole catalog so the pick really changes daily.
+ // Play-Store-system home in R2 black/red: fixed top bar + search,
+ // Top charts / Premium / Kids / Categories chips, hero event banner
+ // with its app row, Suggested for you rows, charts, categories and
+ // collections. Every section lists real catalog apps only.
+ var mode by remember{mutableStateOf("For you")}
  val featuredPool=apps.filter{it.featured}.takeIf{it.size>1}?:apps
  val dayOfYear=Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
  val featured=if(featuredPool.isEmpty())null
   else featuredPool[(dayOfYear-1)%featuredPool.size]
  val list=apps.filter{cat=="All"||it.cat==cat}
- LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=110.dp)){
-  stickyHeader{FixedTopBar{SearchPill("",{},enabled=false,onClick=onSearch)}}
+ val ranked=apps.sortedWith(compareByDescending<StoreApp>{
+  it.downloads+(localCounts[it.id]?:0)}.thenBy{it.name})
+ val suggested=apps.sortedWith(compareByDescending<StoreApp>{
+  (if(installed(it) in 0 until it.versionCode)3 else 0)+
+  (if(it.id in wishlist)2 else 0)+(if(it.featured)1 else 0)}.thenBy{it.name})
+ val premium=apps.filter{it.featured||it.devVerified}
+  .ifEmpty{apps}
+ val kids=apps.filter{it.ageRating.equals("Everyone",true)}
+ LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=120.dp)){
+  stickyHeader{FixedTopBar{
+   SearchPill("",{},enabled=false,onClick=onSearch)
+   LazyRow(contentPadding=PaddingValues(horizontal=16.dp,vertical=7.dp),
+    horizontalArrangement=Arrangement.spacedBy(9.dp)){
+    item{PlayChip("Top charts",Icons.Filled.BarChart,mode=="Top charts"){mode="Top charts"}}
+    item{PlayChip("Premium",Icons.Filled.Diamond,mode=="Premium"){mode="Premium"}}
+    item{PlayChip("Kids",Icons.Filled.Star,mode=="Kids"){mode="Kids"}}
+    item{PlayChip("Categories",Icons.Filled.Category,mode=="Categories"){mode="Categories"}}
+    item{PlayChip("For you",Icons.Filled.Home,mode=="For you"){mode="For you"}}}}}
   item{Spacer(Modifier.height(6.dp));OfflineBanner(offline,fromCache)
-   if(storeUpdate)StoreUpdateBanner(storeVn,selfDl,onSelfUpdate)
-   AnnouncementBanner(apps,onOpen)}
+   if(storeUpdate)StoreUpdateBanner(storeVn,selfDl,onSelfUpdate)}
+  // Hero event banner + its app row (Play Store event card system).
+  if(featured!=null)item{EnterAnim(0){
+   Column(Modifier.padding(horizontal=16.dp,vertical=8.dp)
+    .clip(RoundedCornerShape(24.dp)).background(Card)){
+    Box(Modifier.fillMaxWidth().pressScale().clickable{onOpen(featured)}){
+     if(featured.banner.isNotBlank())
+      RemoteImage(featured.banner,
+       Modifier.fillMaxWidth().aspectRatio(1200f/630f).background(Color.Black),
+       ContentScale.Fit)
+     else Box(Modifier.fillMaxWidth().aspectRatio(1200f/630f)
+      .background(Brush.linearGradient(listOf(Color(0xFF2A0000),Color.Black))),
+      contentAlignment=Alignment.Center){AppIcon(featured,84)}
+     Box(Modifier.align(Alignment.TopStart).padding(12.dp)
+      .clip(RoundedCornerShape(14.dp)).background(Color.Black.copy(alpha=0.72f))
+      .padding(horizontal=11.dp,vertical=5.dp)){
+      Text("Featured on R2 Store",color=Color.White,fontSize=11.sp,
+       fontWeight=FontWeight.SemiBold)}}
+    Column(Modifier.padding(16.dp)){
+     Text(featured.about,color=Ink,fontSize=17.sp,fontWeight=FontWeight.Bold,
+      maxLines=2)
+     Spacer(Modifier.height(12.dp))
+     Row(verticalAlignment=Alignment.CenterVertically){
+      AppIcon(featured,54);Spacer(Modifier.width(12.dp))
+      Column(Modifier.weight(1f)){
+       Text(featured.name,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp)
+       Text("by "+featured.dev,color=Dim,fontSize=12.sp)
+       Text(ratingText(featured)+"   Rated for "+featured.ageRating,
+        color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=2.dp))}
+      ActionButton(featured,installed(featured),
+       downloads[featured.id]?:Dl.Idle){onAction(featured)}}}}}}
+  item{AnnouncementBanner(apps,onOpen)}
+  when(mode){
+   "Top charts"->{
+    item{SectionTitle("Top charts",
+     "Ranked by catalog download counts plus downloads on this device. "+
+     "There is no server download count yet, so this is not a worldwide chart.")}
+    itemsIndexed(ranked){i,a->
+     Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=7.dp)
+      .clip(RoundedCornerShape(18.dp)).pressScale().clickable{onOpen(a)},
+      verticalAlignment=Alignment.CenterVertically){
+      Text("${i+1}",color=if(i==0)R2Red else Dim,fontWeight=FontWeight.Bold,
+       fontSize=17.sp,modifier=Modifier.width(30.dp))
+      AppIcon(a,54);Spacer(Modifier.width(12.dp))
+      Column(Modifier.weight(1f)){
+       Text(a.name,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
+       Text(a.cat+"  •  "+downloadsText(a,localCounts[a.id]?:0),
+        color=Dim,fontSize=12.sp)
+       Text(ratingText(a)+"   "+fmtSize(a.sizeBytes),color=Dim,fontSize=12.sp)}
+      ActionButton(a,installed(a),downloads[a.id]?:Dl.Idle){onAction(a)}}}}
+   "Premium"->{
+    item{SectionTitle("Premium picks",
+     "Featured and verified-developer apps by Gyan. Every app in R2 Store "+
+     "is free to install — no fake prices.")}
+    itemsIndexed(premium){i,a->EnterAnim(i){
+     AppCard(a,installed(a),downloads[a.id]?:Dl.Idle,{onOpen(a)},{onAction(a)},
+      a.id in wishlist,{onWish(a)},localCounts[a.id]?:0)}}}
+   "Kids"->{
+    item{SectionTitle("Kids",
+     "Apps rated Everyone in the catalog. Only real catalog apps are shown.")}
+    if(kids.isEmpty())item{Text("No Everyone-rated apps in the catalog yet.",
+     color=Dim,modifier=Modifier.padding(16.dp))}
+    itemsIndexed(kids){i,a->EnterAnim(i){
+     AppCard(a,installed(a),downloads[a.id]?:Dl.Idle,{onOpen(a)},{onAction(a)},
+      a.id in wishlist,{onWish(a)},localCounts[a.id]?:0)}}}
+   "Categories"->{
+    item{SectionTitle("Categories","Browse the real catalog categories.")
+     val cats=listOf(
+      Triple("AI","AI","Assistants and agents by Gyan"),
+      Triple("Tools","Tools","Utilities for your phone"),
+      Triple("Entertainment","Entertainment","Watch and play"),
+      Triple("Create","Create","Make images and video"),
+      Triple("All apps","All","Every app in R2 Store"))
+     cats.forEach{(title,key,sub)->
+      val count=if(key=="All")apps.size else apps.count{it.cat==key}
+      Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=5.dp)
+       .clip(RoundedCornerShape(20.dp)).background(Card).pressScale()
+       .clickable{onCollection(key)}.padding(16.dp),
+       verticalAlignment=Alignment.CenterVertically){
+       Icon(when(key){"AI"->Icons.Filled.AutoAwesome;"Tools"->Icons.Filled.Build
+         "Entertainment"->Icons.Filled.PlayCircle;"Create"->Icons.Filled.Brush
+         else->Icons.Filled.Apps},title,tint=R2Red,modifier=Modifier.size(25.dp))
+       Spacer(Modifier.width(14.dp))
+       Column(Modifier.weight(1f)){
+        Text(title,color=Ink,fontWeight=FontWeight.Bold,fontSize=16.sp)
+        Text(sub,color=Dim,fontSize=12.sp)}
+       Text(count.toString()+" app(s)",color=R2Red,fontSize=12.sp,
+        fontWeight=FontWeight.SemiBold)
+       Icon(Icons.Filled.ChevronRight,"Open "+title,tint=Dim,
+        modifier=Modifier.size(20.dp))}}}}
+   else->{
+    item{SectionTitle("Suggested for you",
+     "Based on updates, your Wishlist and featured apps on this phone.")}
+    itemsIndexed(suggested.take(5)){i,a->EnterAnim(i){
+     AppCard(a,installed(a),downloads[a.id]?:Dl.Idle,{onOpen(a)},{onAction(a)},
+      a.id in wishlist,{onWish(a)},localCounts[a.id]?:0)}}}}
   if(apps.isNotEmpty())item{AppOfDaySection(apps,installed,downloads,
    onOpen,onAction,localCounts)}
-  if(featured!=null)item{EnterAnim(0){
-   Column{Text("Featured today",color=Ink,fontSize=20.sp,fontWeight=FontWeight.Bold,
-    modifier=Modifier.padding(20.dp,10.dp,20.dp,2.dp))
-   Text("Today's pick rotates daily (day "+dayOfYear+" of the year) through "+
-    if(apps.count{it.featured}>1)"the featured apps." else "the catalog.",
-    color=Dim,fontSize=12.sp,modifier=Modifier.padding(horizontal=20.dp,vertical=2.dp))
-   Spacer(Modifier.height(6.dp))
-   Column(Modifier.padding(horizontal=20.dp).clip(RoundedCornerShape(26.dp))
-    .background(Brush.linearGradient(listOf(Color(0xFF0B1B24),Color(0xFF101014))))
-    .border(1.dp,Line,RoundedCornerShape(26.dp))){
-    if(featured.banner.isNotBlank())
-     RemoteImage(featured.banner,Modifier.fillMaxWidth().aspectRatio(1200f/630f).background(Color.Black),ContentScale.Fit)
-    Column(Modifier.padding(16.dp)){
-    Text("FEATURED TODAY",color=Accent,fontSize=12.sp,fontWeight=FontWeight.Bold)
-    Spacer(Modifier.height(8.dp));AppIcon(featured,64)
-    Row(verticalAlignment=Alignment.CenterVertically){
-     Text(featured.name,color=Ink,fontSize=24.sp,fontWeight=FontWeight.Bold)
-     if(featured.devVerified){Spacer(Modifier.width(8.dp));VerifiedBadge()}}
-    Text(featured.about,color=Dim,fontSize=14.sp)
-    Text("${ratingText(featured)}  •  ${downloadsText(featured,localCounts[featured.id]?:0)}  •  ${featured.versionName}  •  ${fmtSize(featured.sizeBytes)}",
-     color=Dim,fontSize=13.sp,modifier=Modifier.padding(vertical=10.dp))
-    Row{ActionButton(featured,installed(featured),downloads[featured.id]?:Dl.Idle){onAction(featured)}
-     Spacer(Modifier.width(10.dp))
-     OutlinedButton(onClick={onOpen(featured)},shape=RoundedCornerShape(20.dp)){Text("Details",color=Ink)}}}}}}}
   if(recentApps.isNotEmpty())item{RecentlyViewedSection(recentApps,onOpen,
    onClearRecent,installed,downloads,onAction,wishlist,onWish,localCounts)}
   if(apps.isNotEmpty())item{RecentlyUpdatedSection(apps,installed,downloads,
    onOpen,onAction,wishlist,onWish,localCounts)}
-  if(apps.isNotEmpty())item{BundleCard(apps,installed,onInstallAll)}
-  if(apps.isNotEmpty())item{AppNewsCard(apps,onOpen)}
   if(apps.isNotEmpty())item{RecommendedSection(apps,installed,downloads,
    onOpen,onAction,wishlist,onWish,localCounts)}
   if(apps.isNotEmpty())item{
-   Text("Collections",color=Ink,fontSize=20.sp,fontWeight=FontWeight.Bold,
-    modifier=Modifier.padding(20.dp,16.dp,20.dp,2.dp))
-   Text("Curated groups from the catalog categories. Tap a collection to see its apps.",
-    color=Dim,fontSize=12.sp,modifier=Modifier.padding(horizontal=20.dp,vertical=2.dp))
+   SectionTitle("Collections","Curated groups from the catalog categories.")
    val cols=listOf(
     Triple("AI Apps","AI","Assistants and agents by Gyan"),
     Triple("Tools","Tools","Utilities for your phone"),
     Triple("Entertainment","Entertainment","Watch and play"),
     Triple("Create","Create","Make images and video"),
     Triple("All by Gyan","All","Every app in R2 Store"))
-   LazyRow(contentPadding=PaddingValues(horizontal=20.dp,vertical=8.dp),
+   LazyRow(contentPadding=PaddingValues(horizontal=16.dp,vertical=8.dp),
     horizontalArrangement=Arrangement.spacedBy(12.dp)){
     items(cols){(title,key,sub)->
      val count=if(key=="All")apps.size else apps.count{it.cat==key}
-     Column(Modifier.width(168.dp).clip(RoundedCornerShape(24.dp)).background(Card)
-      .border(1.dp,Line,RoundedCornerShape(24.dp)).pressScale()
-      .clickable{onCollection(key)}.padding(16.dp)){
+     Column(Modifier.width(164.dp).clip(RoundedCornerShape(22.dp)).background(Card)
+      .pressScale().clickable{onCollection(key)}.padding(16.dp)){
       Icon(when(key){"AI"->Icons.Filled.AutoAwesome;"Tools"->Icons.Filled.Build
         "Entertainment"->Icons.Filled.PlayCircle;"Create"->Icons.Filled.Brush
-        else->Icons.Filled.Apps},title,tint=Accent,modifier=Modifier.size(26.dp))
+        else->Icons.Filled.Apps},title,tint=R2Red,modifier=Modifier.size(26.dp))
       Text(title,color=Ink,fontWeight=FontWeight.Bold,fontSize=16.sp,
        modifier=Modifier.padding(top=10.dp))
       Text(sub,color=Dim,fontSize=12.sp)
-      Text(count.toString()+" app(s)",color=Accent,fontSize=12.sp,
+      Text(count.toString()+" app(s)",color=R2Red,fontSize=12.sp,
        fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(top=6.dp))}}}}
+  if(mode!="Top charts"){
+   item{SectionTitle("Top charts",
+    "Ranked on this device. Tap the Top charts chip for the full chart.")}
+   itemsIndexed(ranked.take(3)){i,a->
+    Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=7.dp)
+     .clip(RoundedCornerShape(18.dp)).pressScale().clickable{onOpen(a)},
+     verticalAlignment=Alignment.CenterVertically){
+     Text("${i+1}",color=if(i==0)R2Red else Dim,fontWeight=FontWeight.Bold,
+      fontSize=17.sp,modifier=Modifier.width(30.dp))
+     AppIcon(a,54);Spacer(Modifier.width(12.dp))
+     Column(Modifier.weight(1f)){
+      Text(a.name,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
+      Text(a.cat+"  •  "+downloadsText(a,localCounts[a.id]?:0),
+       color=Dim,fontSize=12.sp)
+      Text(ratingText(a)+"   "+fmtSize(a.sizeBytes),color=Dim,fontSize=12.sp)}
+     ActionButton(a,installed(a),downloads[a.id]?:Dl.Idle){onAction(a)}}}}
+  if(apps.isNotEmpty())item{BundleCard(apps,installed,onInstallAll)}
+  if(apps.isNotEmpty())item{AppNewsCard(apps,onOpen)}
   if(favDevState.value&&apps.isNotEmpty()){
-   item{Row(Modifier.padding(20.dp,16.dp,20.dp,2.dp),
+   item{Row(Modifier.padding(16.dp,16.dp,16.dp,2.dp),
      verticalAlignment=Alignment.CenterVertically){
      Icon(Icons.Filled.Star,"Favourite developer",tint=Color(0xFFFFD60A),
       modifier=Modifier.size(20.dp))
-     Text("  From your favourite developer",color=Ink,fontSize=20.sp,
-      fontWeight=FontWeight.Bold)}
-    Text("Apps by Gyan, your favourite developer. Manage this in Profile.",
-     color=Dim,fontSize=12.sp,modifier=Modifier.padding(horizontal=20.dp,vertical=2.dp))}
+     Text("  From your favourite developer",color=Ink,fontSize=19.sp,
+      fontWeight=FontWeight.Bold)}}
    itemsIndexed(apps.filter{it.dev=="Gyan"}){i,a->EnterAnim(i){
     AppCard(a,installed(a),downloads[a.id]?:Dl.Idle,{onOpen(a)},{onAction(a)},
      a.id in wishlist,{onWish(a)},localCounts[a.id]?:0)}}}
-  item{Text("Top charts",color=Ink,fontSize=20.sp,fontWeight=FontWeight.Bold,
-    modifier=Modifier.padding(20.dp,16.dp,20.dp,2.dp))
-   Text("Ranked by catalog starting download counts plus downloads on this device. There is no server download count yet, so this is not a worldwide chart.",
-    color=Dim,fontSize=12.sp,modifier=Modifier.padding(horizontal=20.dp,vertical=2.dp))}
-  itemsIndexed(apps.sortedWith(compareByDescending<StoreApp>{
-    it.downloads+(localCounts[it.id]?:0)}.thenBy{it.name})){i,a->
-   Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=5.dp)
-    .clip(RoundedCornerShape(22.dp)).background(Card)
-    .border(1.dp,Line,RoundedCornerShape(22.dp)).pressScale()
-    .clickable{onOpen(a)}.padding(14.dp),verticalAlignment=Alignment.CenterVertically){
-    Box(Modifier.size(34.dp).clip(CircleShape)
-     .background(if(i==0)Accent else Card2),contentAlignment=Alignment.Center){
-     Text("${i+1}",color=if(i==0)Color.Black else Ink,fontWeight=FontWeight.Bold,fontSize=15.sp)}
-    Spacer(Modifier.width(12.dp));AppIcon(a,48);Spacer(Modifier.width(12.dp))
-    Column(Modifier.weight(1f)){
-     Row(verticalAlignment=Alignment.CenterVertically){
-      Text(a.name,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
-      if(a.devVerified){Spacer(Modifier.width(5.dp));VerifiedBadge(compact=true)}}
-     Text("${a.cat}  •  ${downloadsText(a,localCounts[a.id]?:0)}",color=Dim,fontSize=12.sp)}
-    ActionButton(a,installed(a),downloads[a.id]?:Dl.Idle){onAction(a)}}}
   item{CategorySwitch(cat,onCat)
-   Text(if(cat=="All")"All apps" else cat,color=Ink,fontSize=20.sp,fontWeight=FontWeight.Bold,
-    modifier=Modifier.padding(20.dp,8.dp,20.dp,4.dp))}
+   SectionTitle(if(cat=="All")"All apps" else cat)}
   itemsIndexed(list){i,a->EnterAnim(i+1){
    AppCard(a,installed(a),downloads[a.id]?:Dl.Idle,{onOpen(a)},{onAction(a)},
     a.id in wishlist,{onWish(a)},localCounts[a.id]?:0)}}
-  if(list.isEmpty())item{Text("No apps in this category yet.",color=Dim,modifier=Modifier.padding(20.dp))}}}
+  if(list.isEmpty())item{Text("No apps in this category yet.",color=Dim,
+   modifier=Modifier.padding(16.dp))}}}
 
 @Composable fun Chip(text:String,selected:Boolean=false,onClick:()->Unit){
  Box(Modifier.clip(RoundedCornerShape(16.dp)).background(if(selected)Ink else Card2)
