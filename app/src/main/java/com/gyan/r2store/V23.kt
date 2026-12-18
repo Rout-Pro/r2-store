@@ -5,7 +5,14 @@ package com.gyan.r2store
 // after install, heart-only wishlist, safety/permissions on their own
 // page, small two-row related apps, grouped professional Profile.
 
+import android.Manifest
+import android.app.NotificationManager
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
+import androidx.core.content.ContextCompat
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -251,3 +258,71 @@ fun openUninstall(ctx:Context,a:StoreApp){
    if(expanded)"Collapse" else "Expand",tint=Dim,
    modifier=Modifier.size(24.dp).graphicsLayer(rotationZ=rot))}}
 
+
+// Install diagnostics: the exact phone settings that can silently block
+// one-tap install, shown honestly with a direct fix button for each.
+@Composable fun InstallDiagnosticsCard(){
+ val ctx=LocalContext.current
+ var refresh by remember{mutableStateOf(0)}
+ val unknownOk=remember(refresh){Build.VERSION.SDK_INT<26||
+  ctx.packageManager.canRequestPackageInstalls()}
+ val notifOk=remember(refresh){Build.VERSION.SDK_INT<33||
+  ContextCompat.checkSelfPermission(ctx,Manifest.permission.POST_NOTIFICATIONS)==
+   PackageManager.PERMISSION_GRANTED}
+ val fsiOk=remember(refresh){if(Build.VERSION.SDK_INT>=34)
+  try{ctx.getSystemService(NotificationManager::class.java)
+   .canUseFullScreenIntent()}catch(e:Exception){false} else true}
+ val batteryOk=remember(refresh){try{
+  ctx.getSystemService(PowerManager::class.java)
+   .isIgnoringBatteryOptimizations(ctx.packageName)}catch(e:Exception){false}}
+ fun open(intent:Intent){try{ctx.startActivity(intent
+   .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))}catch(e:Exception){
+   Toast.makeText(ctx,"Could not open that settings screen on this phone.",
+    Toast.LENGTH_LONG).show()};refresh++}
+ Column(Modifier.padding(horizontal=20.dp,vertical=6.dp)
+  .clip(RoundedCornerShape(20.dp)).background(Card)
+  .border(1.dp,Line,RoundedCornerShape(20.dp)).padding(16.dp)){
+  Row(verticalAlignment=Alignment.CenterVertically){
+   Icon(Icons.Filled.VerifiedUser,"Install check",tint=R2Red,
+    modifier=Modifier.size(20.dp))
+   Text("  Install check",color=Ink,fontWeight=FontWeight.SemiBold,
+    fontSize=15.sp,maxLines=1)
+   Spacer(Modifier.weight(1f))
+   TextButton(onClick={refresh++}){
+    Text("Re-check",color=R2Red,fontSize=12.sp)}}}
+  Text("One tap on Install/Update downloads, checks the file and opens "+
+   "Android's install screen by itself. These phone settings decide "+
+   "whether Android allows that:",
+   color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=4.dp))
+  DiagLine("Install apps permission",unknownOk,
+   if(unknownOk)"Allowed — installer can open"
+   else "NOT allowed — Android will block every install"){
+   open(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+    Uri.parse("package:"+ctx.packageName)))}
+  DiagLine("Notifications",notifOk,
+   if(notifOk)"Allowed — ready-to-install alert can show"
+   else "Off — background downloads finish silently; open R2 Store and the installer opens"){
+   open(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+    .putExtra(Settings.EXTRA_APP_PACKAGE,ctx.packageName))}
+  if(Build.VERSION.SDK_INT>=34)DiagLine("Full-screen install alert",fsiOk,
+   if(fsiOk)"Allowed — installer can appear over other apps"
+   else "Not allowed by Android — you get a notification to tap instead"){
+   open(Intent("android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT",
+    Uri.parse("package:"+ctx.packageName)))}
+  DiagLine("Battery unrestricted",batteryOk,
+   if(batteryOk)"R2 Store can finish downloads in the background"
+   else "Battery saver may pause long downloads in the background"){
+   open(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))}}}
+@Composable fun DiagLine(label:String,ok:Boolean,detail:String,onFix:()->Unit){
+ Row(Modifier.fillMaxWidth().padding(top=10.dp),
+  verticalAlignment=Alignment.CenterVertically){
+  Icon(if(ok)Icons.Filled.CheckCircle else Icons.Filled.Warning,label,
+   tint=if(ok)Green else Color(0xFFFF9F0A),modifier=Modifier.size(18.dp))
+  Column(Modifier.weight(1f).padding(start=9.dp)){
+   Text(label,color=Ink,fontSize=13.sp,fontWeight=FontWeight.SemiBold,
+    maxLines=1,overflow=TextOverflow.Ellipsis)
+   Text(detail,color=Dim,fontSize=11.sp,maxLines=2,
+    overflow=TextOverflow.Ellipsis)}
+  if(!ok)OutlinedButton(onClick=onFix,shape=RoundedCornerShape(50),
+   contentPadding=PaddingValues(horizontal=12.dp,vertical=4.dp)){
+   Text("Fix",color=Ink,fontSize=12.sp)}}}
