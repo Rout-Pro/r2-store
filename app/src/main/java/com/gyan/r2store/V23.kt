@@ -61,7 +61,7 @@ fun openUninstall(ctx:Context,a:StoreApp){
  IconButton(onClick=onWish,modifier=Modifier.size(40.dp)){
   Icon(if(wished)Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
    if(wished)"Saved to Wishlist" else "Save to Wishlist",
-   tint=if(wished)Color(0xFFFF375F) else Dim,
+   tint=if(wished)R2Red else Dim,
    modifier=Modifier.size(25.dp).scale(scale))}}
 
 // Play-Store-style primary area.
@@ -90,7 +90,7 @@ fun openUninstall(ctx:Context,a:StoreApp){
       fontSize=15.sp)}
     Button(onClick=onAction,modifier=Modifier.weight(1f).height(48.dp),
      colors=ButtonDefaults.buttonColors(
-      containerColor=Color(0xFF00A86B),contentColor=Color.White),
+      containerColor=R2Red,contentColor=Color.White),
      shape=RoundedCornerShape(50)){
      Text("Open",fontWeight=FontWeight.Bold,fontSize=15.sp)}}}
   else{
@@ -98,7 +98,7 @@ fun openUninstall(ctx:Context,a:StoreApp){
     Button(onClick=onAction,
      modifier=Modifier.weight(1f).height(48.dp),
      colors=ButtonDefaults.buttonColors(
-      containerColor=Color(0xFF00A86B),contentColor=Color.White),
+      containerColor=R2Red,contentColor=Color.White),
      shape=RoundedCornerShape(50)){
      Text(label,fontWeight=FontWeight.Bold,fontSize=15.sp)}
     if(installed>=0&&!busy)OutlinedButton(
@@ -109,7 +109,7 @@ fun openUninstall(ctx:Context,a:StoreApp){
       fontSize=14.sp)}}}
   if(dl is Dl.Running){
    LinearProgressIndicator(progress={dl.pct/100f},
-    color=Color(0xFF00A86B),trackColor=Card2,
+    color=R2Red,trackColor=Card2,
     modifier=Modifier.fillMaxWidth().padding(top=10.dp).height(5.dp)
      .clip(RoundedCornerShape(3.dp)))
    Text(if(dl.paused)"Paused — partial file kept for resume"
@@ -226,7 +226,7 @@ fun openUninstall(ctx:Context,a:StoreApp){
     installed<a.versionCode->"Update";else->"Open"}}
   Button(onClick=onAction,modifier=Modifier.fillMaxWidth().height(34.dp),
    colors=ButtonDefaults.buttonColors(
-    containerColor=if(label=="Open")Card2 else Color(0xFF00A86B),
+    containerColor=if(label=="Open")Card2 else R2Red,
     contentColor=if(label=="Open")Ink else Color.White),
    shape=RoundedCornerShape(50),
    contentPadding=PaddingValues(horizontal=8.dp,vertical=0.dp)){
