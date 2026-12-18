@@ -1,14 +1,14 @@
 {
- "version": 24,
+ "version": 26,
  "backend": {
   "enabled": false,
   "baseUrl": "",
   "note": "Reviews/downloads backend NOT CONFIGURED until the owner sets up Supabase in the app (Profile > Supabase backend setup: step-by-step guide, tables/RLS SQL, project URL + publishable anon key entered in app only). No credentials belong in this file, the repo or chat. Never paste a service_role key in the app."
  },
  "announcement": {
-  "title": "R2 Store 3.0 is here",
-  "body": "Play-Store-system redesign in R2 black and red: badge top bar, Top charts / Premium / Kids / Categories chips, hero banner, Suggested for you, and For you / Apps / Search / Updates / You navigation. Install is one tap: after download the install screen opens by itself. Update from inside R2 Store.",
-  "appId": "iris"
+  "title": "R2 Store 3.0.1 is here",
+  "body": "Compact rows, expanding capsule dock and clean hero are back. Install and update fixes included.",
+  "appId": ""
  },
  "apps": [
   {
@@ -405,14 +405,14 @@
    "cat": "Tools",
    "sub": "Terminal + Kali Linux + KaliGPT",
    "about": "RoutX is a black & red Android terminal and Linux environment by Gyan, based on Termux (GPLv3 only; terminal libraries Apache 2.0, full source at github.com/Rout-Pro/routx). Bottom dock: Terminal, Linux, KaliGPT, Settings. Tap Linux and Kali Linux installs automatically inside RoutX using the official Kali NetHunter Rootless method (proot, no root) with live progress, then the Kali shell opens by itself; later taps open Kali directly. Tap KaliGPT to fetch and run the official upstream installer of KaliGPT by Krishna Dwivedi | SudoHopeX (SudoHopeX Non-Commercial Software License 2025, non-commercial use only; not bundled in RoutX) and enter your own API key in the terminal. The Android package name stays com.termux because bootstrap paths are hardcoded - if official Termux is installed, uninstall it first if Android reports a signature conflict. Use Kali/KaliGPT only for lawful, ethical security work.",
-   "whatsNew": "1.0.0: first release. Black & red premium terminal with bottom dock (Terminal / Linux / KaliGPT / Settings), one-tap automatic Kali Linux rootless install + auto-open, one-tap KaliGPT upstream install with in-terminal key setup (NOT CONFIGURED until you add your key).",
+   "whatsNew": "v1.0.3: Kali/KaliGPT install mirror fix - official package mirror pinned with alternate fallback, no random mirror or GPG signature errors, quiet install logs.",
    "package": "com.termux",
-   "versionName": "1.0.0",
-   "versionCode": 1000,
-   "sizeBytes": 38498039,
-   "downloadUrl": "https://github.com/Rout-Pro/routx/releases/download/store/RoutX-v1.0.0-arm64.apk",
+   "versionName": "1.0.3",
+   "versionCode": 1003,
+   "sizeBytes": 33512781,
+   "downloadUrl": "https://github.com/Rout-Pro/routx/releases/download/store/RoutX-v1.0.3-arm64.apk",
    "archive": "apk",
-   "sha256": "daff8d5c180fbad7b9e7c50fb577e3b67843947ac678b955c6048024eedb697a",
+   "sha256": "b845feef7d89a28bcaee2cfb787b49b6599a333637e35313690dcf874ce45c30",
    "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/routx-banner.png",
    "screenshots": [
     "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/routx-shot1.png",
@@ -424,6 +424,16 @@
    "devVerified": true,
    "videoUrl": null,
    "history": [
+    {
+     "version": "1.0.2",
+     "date": "2026-12-18",
+     "notes": "Stable signing (one-time uninstall if updating from <=1.0.1 conflicts), Kali wget/libssl repair + verified download tools, Kali header every launch, MOTD migration fix."
+    },
+    {
+     "version": "1.0.1",
+     "date": "2026-12-18",
+     "notes": "Dragon/KaliGPT dock icons, full RoutX branding, Welcome to RoutX MOTD, session/installer audit fixes."
+    },
     {
      "version": "1.0.0",
      "date": "2026-12-18",
@@ -459,10 +469,10 @@
    "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
   }
  ],
- "storeVersionCode": 20,
- "storeVersionName": "3.0.0",
+ "storeVersionCode": 21,
+ "storeVersionName": "3.0.1",
  "storeDownloadUrl": "https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk",
- "storeSizeBytes": 11808863,
- "storeSha256": "3103f045cedf8f0f9f35a6aa8c67b7a9e792127583c4d5b07df29313ebd71892",
+ "storeSizeBytes": 0,
+ "storeSha256": "",
  "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
 }
