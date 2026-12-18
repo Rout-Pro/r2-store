@@ -1,5 +1,5 @@
 {
- "version": 26,
+ "version": 29,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -7,7 +7,7 @@
  },
  "announcement": {
   "title": "R2 Store 3.0.1 is here",
-  "body": "Compact rows, expanding capsule dock and clean hero are back. Install and update fixes included.",
+  "body": "Compact rows, expanding capsule dock and clean hero are back. Install and update fixes included — update from inside R2 Store.",
   "appId": ""
  },
  "apps": [
@@ -403,16 +403,16 @@
    "name": "RoutX",
    "dev": "Gyan",
    "cat": "Tools",
-   "sub": "Terminal + Kali Linux + KaliGPT",
-   "about": "RoutX is a black & red Android terminal and Linux environment by Gyan, based on Termux (GPLv3 only; terminal libraries Apache 2.0, full source at github.com/Rout-Pro/routx). Bottom dock: Terminal, Linux, KaliGPT, Settings. Tap Linux and Kali Linux installs automatically inside RoutX using the official Kali NetHunter Rootless method (proot, no root) with live progress, then the Kali shell opens by itself; later taps open Kali directly. Tap KaliGPT to fetch and run the official upstream installer of KaliGPT by Krishna Dwivedi | SudoHopeX (SudoHopeX Non-Commercial Software License 2025, non-commercial use only; not bundled in RoutX) and enter your own API key in the terminal. The Android package name stays com.termux because bootstrap paths are hardcoded - if official Termux is installed, uninstall it first if Android reports a signature conflict. Use Kali/KaliGPT only for lawful, ethical security work.",
-   "whatsNew": "v1.0.3: Kali/KaliGPT install mirror fix - official package mirror pinned with alternate fallback, no random mirror or GPG signature errors, quiet install logs.",
+   "sub": "Terminal + Kali + KaliGPT + searchable Tools sidebar (50+ tools)",
+   "about": "RoutX is a black & red Android terminal and Linux environment by Gyan, based on Termux (GPLv3 only; terminal libraries Apache 2.0, full source at github.com/Rout-Pro/routx). Bottom dock: Terminal, Linux, KaliGPT, OSINT, Settings. Tap the small Tools button on the left edge for the searchable categorized Tools sidebar (Linux, OSINT, Networking, Security own-system, Utilities, Programming) with 50+ safe tools - each shows installed status and one tap installs then runs it in the terminal. OSINT tools check public information only; security tools are for your own systems only. No phishing, bombing or brute-force tools. Networking tools are for your own network only. Tap Linux and Kali Linux installs automatically inside RoutX using the official Kali NetHunter Rootless method (proot, no root) with live progress, then the Kali shell opens by itself; later taps open Kali directly. Tap KaliGPT to fetch and run the official upstream installer of KaliGPT by Krishna Dwivedi | SudoHopeX (SudoHopeX Non-Commercial Software License 2025, non-commercial use only; not bundled in RoutX) and enter your own API key in the terminal. The Android package name stays com.termux because bootstrap paths are hardcoded - if official Termux is installed, uninstall it first if Android reports a signature conflict. Use Kali/KaliGPT only for lawful, ethical security work.",
+   "whatsNew": "v1.1.1: PhoneScope added to OSINT sidebar - original RoutX phone number metadata lookup (validity, country/region, carrier, time zone, line type, formats) using the phonenumbers library; public metadata only, no live location or tracking. Command suggestion chips above the dock: context commands for Terminal/Kali/KaliGPT/tool sessions plus recent history; tap to insert or run.",
    "package": "com.termux",
-   "versionName": "1.0.3",
-   "versionCode": 1003,
-   "sizeBytes": 33512781,
-   "downloadUrl": "https://github.com/Rout-Pro/routx/releases/download/store/RoutX-v1.0.3-arm64.apk",
+   "versionName": "1.1.1",
+   "versionCode": 1101,
+   "sizeBytes": 33538023,
+   "downloadUrl": "https://github.com/Rout-Pro/routx/releases/download/store/RoutX-v1.1.1-arm64.apk",
    "archive": "apk",
-   "sha256": "b845feef7d89a28bcaee2cfb787b49b6599a333637e35313690dcf874ce45c30",
+   "sha256": "2a33e6742b1bbe80ee891c9c01f3694b612601866dfb06075d2be8483e1a404c",
    "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/routx-banner.png",
    "screenshots": [
     "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/routx-shot1.png",
@@ -424,6 +424,16 @@
    "devVerified": true,
    "videoUrl": null,
    "history": [
+    {
+     "version": "1.0.5",
+     "date": "2026-12-18",
+     "notes": "v1.0.5: Tools sidebar (small left-edge button) with Kali, KaliGPT, OSINT and networking tools. OSINT dock entry: Sherlock public username finder with privacy warning. Nmap, Netcat, Ping, Traceroute and RustScan one-tap install/run with target prompt; own-network educational use only."
+    },
+    {
+     "version": "1.0.3",
+     "date": "2026-12-18",
+     "notes": "Kali/KaliGPT install mirror fix - official mirror pinned, quiet logs."
+    },
     {
      "version": "1.0.2",
      "date": "2026-12-18",
@@ -464,15 +474,45 @@
     "kali",
     "nethunter",
     "kaligpt",
-    "proot"
+    "proot",
+    "osint",
+    "sherlock",
+    "nmap",
+    "netcat",
+    "ping",
+    "traceroute",
+    "rustscan",
+    "networking",
+    "ubuntu",
+    "python",
+    "php",
+    "tools",
+    "phonescope",
+    "phone",
+    "metadata",
+    "suggestions"
    ],
-   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
+   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues",
+   "versionHistory": [
+    {
+     "versionName": "1.1.1",
+     "versionCode": 1101,
+     "date": "2026-12-18",
+     "notes": "v1.1.1: PhoneScope added to OSINT sidebar - original RoutX phone number metadata lookup (validity, country/region, carrier, time zone, line type, formats) using the phonenumbers library; public metadata only, no live location or tracking. Command suggestion chips above the dock: context commands for Terminal/Kali/KaliGPT/tool sessions plus recent history; tap to insert or run."
+    },
+    {
+     "versionName": "1.1.0",
+     "versionCode": 1100,
+     "date": "2026-12-18",
+     "notes": "v1.1.0: Searchable categorized Tools sidebar (Linux, OSINT, Networking, Security own-system, Utilities, Programming) with 50+ one-tap install/run tools from the termuxcommands.com inventory: NixSINT, WebOSINT, Helix, Enola, Blackbird, Mr.Holmes, ReconDog, GhostTrack, Tookie-OSINT, Aliens Eye, PhoneInfoga and more OSINT; DNS Lookup, Httpx, Subfinder, Cloudflared, Wget; Nikto/SQLMap own-system only with warnings; Bottom, GnuPG, Htop, Weather, Fastfetch, Neofetch, CMatrix, Lolcat, Apache, Encrypto; Python, PHP, Ubuntu. No phishing, bombing or brute-force tools."
+    }
+   ]
   }
  ],
  "storeVersionCode": 21,
  "storeVersionName": "3.0.1",
  "storeDownloadUrl": "https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk",
- "storeSizeBytes": 0,
- "storeSha256": "",
+ "storeSizeBytes": 11825379,
+ "storeSha256": "e1877ead2bbf2241e80200a0a2f8290306c0c1dda26e09d795e75749780544e0",
  "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
 }
