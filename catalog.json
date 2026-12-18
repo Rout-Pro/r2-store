@@ -1,478 +1,478 @@
 {
- "version": 24,
- "backend": {
-  "enabled": false,
-  "baseUrl": "",
-  "note": "Reviews/downloads backend NOT CONFIGURED until the owner sets up Supabase in the app (Profile > Supabase backend setup: step-by-step guide, tables/RLS SQL, project URL + publishable anon key entered in app only). No credentials belong in this file, the repo or chat. Never paste a service_role key in the app."
- },
- "announcement": {
-  "title": "R2 Store 3.0 is here",
-  "body": "Play-Store-system redesign in R2 black and red: badge top bar, Top charts / Premium / Kids / Categories chips, hero banner, Suggested for you, and For you / Apps / Search / Updates / You navigation. Install is one tap: after download the install screen opens by itself. Update from inside R2 Store.",
-  "appId": "iris"
- },
- "apps": [
-  {
-   "id": "iris",
-   "name": "Iris",
-   "dev": "Gyan",
-   "cat": "AI",
-   "sub": "AI voice assistant",
-   "about": "Iris is a personal AI assistant that talks, listens and helps control your phone. A liquid-glass Orb, voice modes, browser, screen vision and Studio Tools live inside.",
-   "whatsNew": "v42: Iris OS removed, cleaner Home, no edge glow inside the app, Linux setup auto-suggests next command.",
-   "package": "com.aura.aura_ui.feature",
-   "versionName": "v42",
-   "versionCode": 11400,
-   "sizeBytes": 138145256,
-   "downloadUrl": "https://github.com/Rout-Pro/aura/releases/download/store/Iris-arm64.apk",
-   "archive": "apk",
-   "sha256": "89bf87c73bbf9b5c9790e2f3308135b054f4f366e0bdc99ea0ce3b6df817e5b3",
-   "featured": true,
-   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-banner.png",
-   "screenshots": [
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-shot1.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-shot2.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-shot3.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-shot4.png"
-   ],
-   "rating": null,
-   "downloads": 0,
-   "devVerified": true,
-   "videoUrl": null,
-   "history": [
-    {
-     "version": "v42",
-     "date": "2026-12-17",
-     "notes": "Iris OS removed, clean Home, no in-app edge glow, Linux auto-suggest."
-    },
-    {
-     "version": "v41",
-     "date": "2026-12-17",
-     "notes": "Search bar dock glass, clean Home, Apex look, Linux terminal install guide."
-    },
-    {
-     "version": "v40",
-     "date": "2026-12-17",
-     "notes": "Now Bar, Spotlight, Emotion Pad, Glass Studio, Iris OS screen."
-    },
-    {
-     "version": "v39",
-     "date": "2026-12-16",
-     "notes": "Frosted Look 10 docks, Plasma Core voice bar, browser tabs."
-    }
-   ],
-   "shotsNote": "Preview screenshots from the approved Iris HTML preview.",
-   "beta": null,
-   "ageRating": "Teen",
-   "dataSafety": {
-    "collected": "Settings, memory and preferences are stored on your phone. Voice and text you send for AI replies go to the AI provider you configure in the app with your own API key (for example Gemini or ElevenLabs); R2 Store and the developer run no server that receives them.",
-    "shared": "Shared only with the AI/voice providers you choose and configure in the app, so they can answer. Nothing is sold. Screen Vision, when you turn it on, processes your screen on the phone / through your configured provider; banking, payment and password screens are excluded by design.",
-    "note": "Developer-declared. Iris needs microphone, accessibility/screen and overlay permissions for its assistant features; Android asks for each one and you can turn them off. The exact permission list is read from the APK in the safety check before install."
-   },
-   "languages": [
-    "English (interface)",
-    "Hindi (voice)",
-    "English (voice)"
-   ],
-   "minSdk": 26,
-   "architectures": [
-    "arm64-v8a"
-   ],
-   "tags": [
-    "voice",
-    "assistant",
-    "browser",
-    "ai",
-    "orb",
-    "chat"
-   ],
-   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
+  "version": 25,
+  "backend": {
+    "enabled": false,
+    "baseUrl": "",
+    "note": "Reviews/downloads backend NOT CONFIGURED until the owner sets up Supabase in the app (Profile > Supabase backend setup: step-by-step guide, tables/RLS SQL, project URL + publishable anon key entered in app only). No credentials belong in this file, the repo or chat. Never paste a service_role key in the app."
   },
-  {
-   "id": "r2ble",
-   "name": "R2 BLE",
-   "dev": "Gyan",
-   "cat": "Tools",
-   "sub": "Bluetooth LE explorer",
-   "about": "R2 BLE finds and inspects Bluetooth Low Energy devices around you. Scan with a live radar, inspect GATT services, run diagnostics and advertise from your phone.",
-   "whatsNew": "1.0.1: heavy scan engine fix, paired devices section, radar animation.",
-   "package": "com.gyan.r2ble",
-   "versionName": "1.0.1",
-   "versionCode": 5,
-   "sizeBytes": 22196489,
-   "downloadUrl": "https://github.com/Rout-Pro/r2-ble/releases/download/store/R2BLE-arm64.apk",
-   "archive": "apk",
-   "sha256": "939e7a615a097bb793ca3efd9e320018013f74d7a930bbc752574937901ed7cc",
-   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-banner.png",
-   "screenshots": [
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-shot1-real.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-shot2.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-shot3.png"
-   ],
-   "rating": null,
-   "downloads": 0,
-   "devVerified": true,
-   "videoUrl": null,
-   "history": [
+  "announcement": {
+    "title": "R2 Store 3.0 is here",
+    "body": "Play-Store-system redesign in R2 black and red: badge top bar, Top charts / Premium / Kids / Categories chips, hero banner, Suggested for you, and For you / Apps / Search / Updates / You navigation. Install is one tap: after download the install screen opens by itself. Update from inside R2 Store.",
+    "appId": "iris"
+  },
+  "apps": [
     {
-     "version": "1.0.1",
-     "date": "2026-12-17",
-     "notes": "Heavy scan engine fix, paired devices section, radar animation."
+      "id": "iris",
+      "name": "Iris",
+      "dev": "Gyan",
+      "cat": "AI",
+      "sub": "AI voice assistant",
+      "about": "Iris is a personal AI assistant that talks, listens and helps control your phone. A liquid-glass Orb, voice modes, browser, screen vision and Studio Tools live inside.",
+      "whatsNew": "v42: Iris OS removed, cleaner Home, no edge glow inside the app, Linux setup auto-suggests next command.",
+      "package": "com.aura.aura_ui.feature",
+      "versionName": "v42",
+      "versionCode": 11400,
+      "sizeBytes": 138145256,
+      "downloadUrl": "https://github.com/Rout-Pro/aura/releases/download/store/Iris-arm64.apk",
+      "archive": "apk",
+      "sha256": "89bf87c73bbf9b5c9790e2f3308135b054f4f366e0bdc99ea0ce3b6df817e5b3",
+      "featured": true,
+      "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-banner.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-shot1.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-shot2.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-shot3.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-shot4.png"
+      ],
+      "rating": null,
+      "downloads": 0,
+      "devVerified": true,
+      "videoUrl": null,
+      "history": [
+        {
+          "version": "v42",
+          "date": "2026-12-17",
+          "notes": "Iris OS removed, clean Home, no in-app edge glow, Linux auto-suggest."
+        },
+        {
+          "version": "v41",
+          "date": "2026-12-17",
+          "notes": "Search bar dock glass, clean Home, Apex look, Linux terminal install guide."
+        },
+        {
+          "version": "v40",
+          "date": "2026-12-17",
+          "notes": "Now Bar, Spotlight, Emotion Pad, Glass Studio, Iris OS screen."
+        },
+        {
+          "version": "v39",
+          "date": "2026-12-16",
+          "notes": "Frosted Look 10 docks, Plasma Core voice bar, browser tabs."
+        }
+      ],
+      "shotsNote": "Preview screenshots from the approved Iris HTML preview.",
+      "beta": null,
+      "ageRating": "Teen",
+      "dataSafety": {
+        "collected": "Settings, memory and preferences are stored on your phone. Voice and text you send for AI replies go to the AI provider you configure in the app with your own API key (for example Gemini or ElevenLabs); R2 Store and the developer run no server that receives them.",
+        "shared": "Shared only with the AI/voice providers you choose and configure in the app, so they can answer. Nothing is sold. Screen Vision, when you turn it on, processes your screen on the phone / through your configured provider; banking, payment and password screens are excluded by design.",
+        "note": "Developer-declared. Iris needs microphone, accessibility/screen and overlay permissions for its assistant features; Android asks for each one and you can turn them off. The exact permission list is read from the APK in the safety check before install."
+      },
+      "languages": [
+        "English (interface)",
+        "Hindi (voice)",
+        "English (voice)"
+      ],
+      "minSdk": 26,
+      "architectures": [
+        "arm64-v8a"
+      ],
+      "tags": [
+        "voice",
+        "assistant",
+        "browser",
+        "ai",
+        "orb",
+        "chat"
+      ],
+      "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
     },
     {
-     "version": "1.0.0",
-     "date": "2026-12-17",
-     "notes": "First release: scanner, GATT inspector, diagnostics, advertiser."
-    }
-   ],
-   "shotsNote": "First screenshot is a real photo of R2 BLE on the owner's phone (status bar and paired-device list cropped out for privacy). The other images are branded PREVIEW graphics, not real screenshots.",
-   "beta": null,
-   "price": "Free",
-   "free": true,
-   "ageRating": "Everyone",
-   "dataSafety": {
-    "collected": "Bluetooth scan results and device details are shown and stored on your phone only. No account and no developer server.",
-    "shared": "Nothing is shared with the developer or third parties. The app talks directly to nearby Bluetooth devices you choose.",
-    "note": "Developer-declared. Needs Bluetooth (Nearby devices) and, on some Android versions, Location permission for BLE scanning; Android asks first. The exact permission list is read from the APK in the safety check before install."
-   },
-   "languages": [
-    "English"
-   ],
-   "minSdk": 24,
-   "architectures": [
-    "arm64-v8a"
-   ],
-   "tags": [
-    "bluetooth",
-    "ble",
-    "scanner",
-    "gatt",
-    "diagnostics"
-   ],
-   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
-  },
-  {
-   "id": "r2pro",
-   "name": "R2 PRO",
-   "dev": "Gyan",
-   "cat": "Entertainment",
-   "sub": "Movies & shows player",
-   "about": "R2 PRO is a premium entertainment app with a full-bleed hero, glass panels and a four-item dock.",
-   "whatsNew": "2.1.0: preview-matching glass UI redesign.",
-   "package": "com.gyan.r2pro",
-   "versionName": "2.1.0",
-   "versionCode": 7,
-   "sizeBytes": 4658137,
-   "downloadUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-pro/main/releases/R2Pro-v2.1.0.apk",
-   "archive": "apk",
-   "sha256": "ced83f8b380afc5b6ee223cefd9f73d91afba41eef0f3251b384905e9c3f36f7",
-   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2pro-banner.png",
-   "screenshots": [
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2pro-shot1.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2pro-shot2.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2pro-shot3.png"
-   ],
-   "rating": null,
-   "downloads": 0,
-   "devVerified": true,
-   "videoUrl": null,
-   "history": [
-    {
-     "version": "2.1.0",
-     "date": "2026-12-12",
-     "notes": "Preview-matching glass UI redesign."
+      "id": "r2ble",
+      "name": "R2 BLE",
+      "dev": "Gyan",
+      "cat": "Tools",
+      "sub": "Bluetooth LE explorer",
+      "about": "R2 BLE finds and inspects Bluetooth Low Energy devices around you. Scan with a live radar, inspect GATT services, run diagnostics and advertise from your phone.",
+      "whatsNew": "1.0.1: heavy scan engine fix, paired devices section, radar animation.",
+      "package": "com.gyan.r2ble",
+      "versionName": "1.0.1",
+      "versionCode": 5,
+      "sizeBytes": 22196489,
+      "downloadUrl": "https://github.com/Rout-Pro/r2-ble/releases/download/store/R2BLE-arm64.apk",
+      "archive": "apk",
+      "sha256": "939e7a615a097bb793ca3efd9e320018013f74d7a930bbc752574937901ed7cc",
+      "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-banner.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-shot1-real.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-shot2.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-shot3.png"
+      ],
+      "rating": null,
+      "downloads": 0,
+      "devVerified": true,
+      "videoUrl": null,
+      "history": [
+        {
+          "version": "1.0.1",
+          "date": "2026-12-17",
+          "notes": "Heavy scan engine fix, paired devices section, radar animation."
+        },
+        {
+          "version": "1.0.0",
+          "date": "2026-12-17",
+          "notes": "First release: scanner, GATT inspector, diagnostics, advertiser."
+        }
+      ],
+      "shotsNote": "First screenshot is a real photo of R2 BLE on the owner's phone (status bar and paired-device list cropped out for privacy). The other images are branded PREVIEW graphics, not real screenshots.",
+      "beta": null,
+      "price": "Free",
+      "free": true,
+      "ageRating": "Everyone",
+      "dataSafety": {
+        "collected": "Bluetooth scan results and device details are shown and stored on your phone only. No account and no developer server.",
+        "shared": "Nothing is shared with the developer or third parties. The app talks directly to nearby Bluetooth devices you choose.",
+        "note": "Developer-declared. Needs Bluetooth (Nearby devices) and, on some Android versions, Location permission for BLE scanning; Android asks first. The exact permission list is read from the APK in the safety check before install."
+      },
+      "languages": [
+        "English"
+      ],
+      "minSdk": 24,
+      "architectures": [
+        "arm64-v8a"
+      ],
+      "tags": [
+        "bluetooth",
+        "ble",
+        "scanner",
+        "gatt",
+        "diagnostics"
+      ],
+      "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
     },
     {
-     "version": "2.0.1",
-     "date": "2026-12-11",
-     "notes": "Catalog, player, downloads, profiles, membership."
-    }
-   ],
-   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
-   "beta": null,
-   "price": "Free",
-   "free": true,
-   "ageRating": "Teen",
-   "dataSafety": {
-    "collected": "Profiles, watch lists and preferences are stored on your phone. Streaming, catalog, membership/payment and push services are NOT CONFIGURED in this build, so no viewing data is sent to a developer server.",
-    "shared": "Nothing is shared with the developer or third parties in this build. If online services are configured in a future version, this section will be updated before release.",
-    "note": "Developer-declared. The exact permission list is read from the APK in the safety check before install."
-   },
-   "languages": [
-    "English",
-    "Hindi"
-   ],
-   "minSdk": 26,
-   "architectures": [
-    "arm64-v8a"
-   ],
-   "tags": [
-    "movies",
-    "shows",
-    "player",
-    "entertainment",
-    "streaming"
-   ],
-   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
-  },
-  {
-   "id": "agentx",
-   "name": "AGENT X",
-   "dev": "Gyan",
-   "cat": "AI",
-   "sub": "AI agent platform",
-   "about": "AGENT X is a native AI agent platform: a streaming Playground with your own API key, multi-agent orchestration and a workflow builder.",
-   "whatsNew": "2.0.1: slim build, streaming playground, orchestration.",
-   "package": "com.gyan.agentx",
-   "versionName": "2.0.1",
-   "versionCode": 4,
-   "sizeBytes": 17124611,
-   "downloadUrl": "https://raw.githubusercontent.com/Rout-Pro/agent-x/main/releases/AgentX-v2.0.1.zip",
-   "archive": "zip",
-   "sha256": null,
-   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/agentx-banner.png",
-   "screenshots": [
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/agentx-shot1.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/agentx-shot2.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/agentx-shot3.png"
-   ],
-   "rating": null,
-   "downloads": 0,
-   "devVerified": true,
-   "videoUrl": null,
-   "history": [
-    {
-     "version": "2.0.1",
-     "date": "2026-12-06",
-     "notes": "Slim build, streaming playground, orchestration."
+      "id": "r2pro",
+      "name": "R2 PRO",
+      "dev": "Gyan",
+      "cat": "Entertainment",
+      "sub": "Movies & shows player",
+      "about": "R2 PRO is a premium entertainment app with a full-bleed hero, glass panels and a four-item dock.",
+      "whatsNew": "2.1.0: preview-matching glass UI redesign.",
+      "package": "com.gyan.r2pro",
+      "versionName": "2.1.0",
+      "versionCode": 7,
+      "sizeBytes": 4658137,
+      "downloadUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-pro/main/releases/R2Pro-v2.1.0.apk",
+      "archive": "apk",
+      "sha256": "ced83f8b380afc5b6ee223cefd9f73d91afba41eef0f3251b384905e9c3f36f7",
+      "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2pro-banner.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2pro-shot1.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2pro-shot2.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2pro-shot3.png"
+      ],
+      "rating": null,
+      "downloads": 0,
+      "devVerified": true,
+      "videoUrl": null,
+      "history": [
+        {
+          "version": "2.1.0",
+          "date": "2026-12-12",
+          "notes": "Preview-matching glass UI redesign."
+        },
+        {
+          "version": "2.0.1",
+          "date": "2026-12-11",
+          "notes": "Catalog, player, downloads, profiles, membership."
+        }
+      ],
+      "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
+      "beta": null,
+      "price": "Free",
+      "free": true,
+      "ageRating": "Teen",
+      "dataSafety": {
+        "collected": "Profiles, watch lists and preferences are stored on your phone. Streaming, catalog, membership/payment and push services are NOT CONFIGURED in this build, so no viewing data is sent to a developer server.",
+        "shared": "Nothing is shared with the developer or third parties in this build. If online services are configured in a future version, this section will be updated before release.",
+        "note": "Developer-declared. The exact permission list is read from the APK in the safety check before install."
+      },
+      "languages": [
+        "English",
+        "Hindi"
+      ],
+      "minSdk": 26,
+      "architectures": [
+        "arm64-v8a"
+      ],
+      "tags": [
+        "movies",
+        "shows",
+        "player",
+        "entertainment",
+        "streaming"
+      ],
+      "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
     },
     {
-     "version": "2.0.0",
-     "date": "2026-12-05",
-     "notes": "Gemini streaming, workflow builder, on-device AI, sync."
-    }
-   ],
-   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
-   "beta": null,
-   "price": "Free",
-   "free": true,
-   "ageRating": "Teen",
-   "dataSafety": {
-    "collected": "Your API key, agents and workflows are stored on your phone. Prompts you run are sent to the AI provider you configure with your own key; the developer runs no server that receives them.",
-    "shared": "Shared only with the AI provider you choose and configure, so it can answer. Nothing is sold.",
-    "note": "Developer-declared. Never paste your API key anywhere except inside the app. The exact permission list is read from the APK in the safety check before install."
-   },
-   "languages": [
-    "English"
-   ],
-   "minSdk": 28,
-   "architectures": [
-    "arm64-v8a"
-   ],
-   "tags": [
-    "ai",
-    "agent",
-    "workflow",
-    "playground",
-    "automation"
-   ],
-   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
-  },
-  {
-   "id": "rout",
-   "name": "Rout",
-   "dev": "Gyan",
-   "cat": "Create",
-   "sub": "AI image & video studio",
-   "about": "Rout is the studio app for ROUT AI, Gyan's own generation platform with the R-Series models.",
-   "whatsNew": "1.0.0: first release.",
-   "package": "com.gyan.rout",
-   "versionName": "1.0.0",
-   "versionCode": 1,
-   "sizeBytes": 17429945,
-   "downloadUrl": "https://raw.githubusercontent.com/Rout-Pro/rout/main/releases/Rout-v1.0.0.apk",
-   "archive": "apk",
-   "sha256": "80dea520819f33519505ed3f5fb02f336c9f29cd568ba81fd9f98ac7fe606aaa",
-   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/rout-banner.png",
-   "screenshots": [
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/rout-shot1.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/rout-shot2.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/rout-shot3.png"
-   ],
-   "rating": null,
-   "downloads": 0,
-   "devVerified": true,
-   "videoUrl": null,
-   "history": [
-    {
-     "version": "1.0.0",
-     "date": "2026-12-05",
-     "notes": "First release."
-    }
-   ],
-   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
-   "beta": null,
-   "price": "Free",
-   "free": true,
-   "ageRating": "Teen",
-   "dataSafety": {
-    "collected": "Prompts you type are sent to the image/video generation service so it can create your result. Creations and settings are kept on your phone / in the app.",
-    "shared": "Your prompt is shared with the generation provider only to produce the image or video you asked for. Nothing is sold.",
-    "note": "Developer-declared. AI-generated images and video can be inaccurate; check results before sharing. The exact permission list is read from the APK in the safety check before install."
-   },
-   "languages": [
-    "English"
-   ],
-   "minSdk": 26,
-   "architectures": [
-    "arm64-v8a",
-    "armeabi-v7a",
-    "x86",
-    "x86_64"
-   ],
-   "tags": [
-    "ai",
-    "image",
-    "video",
-    "generation",
-    "studio"
-   ],
-   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
-  },
-  {
-   "id": "max",
-   "name": "Max",
-   "dev": "Gyan",
-   "cat": "AI",
-   "sub": "AI chat assistant",
-   "about": "Max is a fast, clean AI chat app with an original design: conversation list, streaming replies and settings.",
-   "whatsNew": "1.0.0: first release.",
-   "package": "com.gyan.max",
-   "versionName": "1.0.0",
-   "versionCode": 1,
-   "sizeBytes": 17457225,
-   "downloadUrl": "https://raw.githubusercontent.com/Rout-Pro/max/main/releases/Max-v1.0.0.apk",
-   "archive": "apk",
-   "sha256": "c2d9901693ac463b6275f840eae6b6cd3322a481317aa859a2398b7d4ef02738",
-   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/max-banner.png",
-   "screenshots": [
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/max-shot1.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/max-shot2.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/max-shot3.png"
-   ],
-   "rating": null,
-   "downloads": 0,
-   "devVerified": true,
-   "videoUrl": null,
-   "history": [
-    {
-     "version": "1.0.0",
-     "date": "2026-12-05",
-     "notes": "First release."
-    }
-   ],
-   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
-   "beta": null,
-   "price": "Free",
-   "free": true,
-   "ageRating": "Teen",
-   "dataSafety": {
-    "collected": "Conversations and settings are stored on your phone. Messages you send for AI replies go to the AI provider configured in the app; the developer runs no server that receives them.",
-    "shared": "Shared only with the AI provider used to answer your messages. Nothing is sold.",
-    "note": "Developer-declared. AI replies can be inaccurate. The exact permission list is read from the APK in the safety check before install."
-   },
-   "languages": [
-    "English"
-   ],
-   "minSdk": 26,
-   "architectures": [
-    "arm64-v8a",
-    "armeabi-v7a",
-    "x86",
-    "x86_64"
-   ],
-   "tags": [
-    "ai",
-    "chat",
-    "assistant",
-    "messages"
-   ],
-   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
-  },
-  {
-   "id": "routx",
-   "name": "RoutX",
-   "dev": "Gyan",
-   "cat": "Tools",
-   "sub": "Terminal + Kali Linux + KaliGPT",
-   "about": "RoutX is a black & red Android terminal and Linux environment by Gyan, based on Termux (GPLv3 only; terminal libraries Apache 2.0, full source at github.com/Rout-Pro/routx). Bottom dock: Terminal, Linux, KaliGPT, Settings. Tap Linux and Kali Linux installs automatically inside RoutX using the official Kali NetHunter Rootless method (proot, no root) with live progress, then the Kali shell opens by itself; later taps open Kali directly. Tap KaliGPT to fetch and run the official upstream installer of KaliGPT by Krishna Dwivedi | SudoHopeX (SudoHopeX Non-Commercial Software License 2025, non-commercial use only; not bundled in RoutX) and enter your own API key in the terminal. The Android package name stays com.termux because bootstrap paths are hardcoded - if official Termux is installed, uninstall it first if Android reports a signature conflict. Use Kali/KaliGPT only for lawful, ethical security work.",
-   "whatsNew": "1.0.2: stable signing fix (future updates install over the top; one time only - if updating from 1.0.1 or older shows a package conflict, uninstall old RoutX once, then install 1.0.2), Kali install repair (base packages upgraded first, broken wget/libssl fixed, download tools verified with curl/python fallback, package noise kept in a log), Kali header on every Linux tap, Welcome to RoutX MOTD migration fixed.",
-   "package": "com.termux",
-   "versionName": "1.0.2",
-   "versionCode": 1002,
-   "sizeBytes": 33511629,
-   "downloadUrl": "https://github.com/Rout-Pro/routx/releases/download/store/RoutX-v1.0.2-arm64.apk",
-   "archive": "apk",
-   "sha256": "7b1e94c2e3bb0da9db921800296564fcf7c3e530ec92c29a0b09e0bced1cf8b1",
-   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/routx-banner.png",
-   "screenshots": [
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/routx-shot1.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/routx-shot2.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/routx-shot3.png"
-   ],
-   "rating": null,
-   "downloads": 0,
-   "devVerified": true,
-   "videoUrl": null,
-   "history": [
-    {
-     "version": "1.0.2",
-     "date": "2026-12-18",
-     "notes": "Stable signing (one-time uninstall if updating from <=1.0.1 conflicts), Kali wget/libssl repair + verified download tools, Kali header every launch, MOTD migration fix."
+      "id": "agentx",
+      "name": "AGENT X",
+      "dev": "Gyan",
+      "cat": "AI",
+      "sub": "AI agent platform",
+      "about": "AGENT X is a native AI agent platform: a streaming Playground with your own API key, multi-agent orchestration and a workflow builder.",
+      "whatsNew": "2.0.1: slim build, streaming playground, orchestration.",
+      "package": "com.gyan.agentx",
+      "versionName": "2.0.1",
+      "versionCode": 4,
+      "sizeBytes": 17124611,
+      "downloadUrl": "https://raw.githubusercontent.com/Rout-Pro/agent-x/main/releases/AgentX-v2.0.1.zip",
+      "archive": "zip",
+      "sha256": null,
+      "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/agentx-banner.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/agentx-shot1.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/agentx-shot2.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/agentx-shot3.png"
+      ],
+      "rating": null,
+      "downloads": 0,
+      "devVerified": true,
+      "videoUrl": null,
+      "history": [
+        {
+          "version": "2.0.1",
+          "date": "2026-12-06",
+          "notes": "Slim build, streaming playground, orchestration."
+        },
+        {
+          "version": "2.0.0",
+          "date": "2026-12-05",
+          "notes": "Gemini streaming, workflow builder, on-device AI, sync."
+        }
+      ],
+      "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
+      "beta": null,
+      "price": "Free",
+      "free": true,
+      "ageRating": "Teen",
+      "dataSafety": {
+        "collected": "Your API key, agents and workflows are stored on your phone. Prompts you run are sent to the AI provider you configure with your own key; the developer runs no server that receives them.",
+        "shared": "Shared only with the AI provider you choose and configure, so it can answer. Nothing is sold.",
+        "note": "Developer-declared. Never paste your API key anywhere except inside the app. The exact permission list is read from the APK in the safety check before install."
+      },
+      "languages": [
+        "English"
+      ],
+      "minSdk": 28,
+      "architectures": [
+        "arm64-v8a"
+      ],
+      "tags": [
+        "ai",
+        "agent",
+        "workflow",
+        "playground",
+        "automation"
+      ],
+      "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
     },
     {
-     "version": "1.0.1",
-     "date": "2026-12-18",
-     "notes": "Dragon/KaliGPT dock icons, full RoutX branding, Welcome to RoutX MOTD, session/installer audit fixes."
+      "id": "rout",
+      "name": "Rout",
+      "dev": "Gyan",
+      "cat": "Create",
+      "sub": "AI image & video studio",
+      "about": "Rout is the studio app for ROUT AI, Gyan's own generation platform with the R-Series models.",
+      "whatsNew": "1.0.0: first release.",
+      "package": "com.gyan.rout",
+      "versionName": "1.0.0",
+      "versionCode": 1,
+      "sizeBytes": 17429945,
+      "downloadUrl": "https://raw.githubusercontent.com/Rout-Pro/rout/main/releases/Rout-v1.0.0.apk",
+      "archive": "apk",
+      "sha256": "80dea520819f33519505ed3f5fb02f336c9f29cd568ba81fd9f98ac7fe606aaa",
+      "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/rout-banner.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/rout-shot1.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/rout-shot2.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/rout-shot3.png"
+      ],
+      "rating": null,
+      "downloads": 0,
+      "devVerified": true,
+      "videoUrl": null,
+      "history": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-05",
+          "notes": "First release."
+        }
+      ],
+      "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
+      "beta": null,
+      "price": "Free",
+      "free": true,
+      "ageRating": "Teen",
+      "dataSafety": {
+        "collected": "Prompts you type are sent to the image/video generation service so it can create your result. Creations and settings are kept on your phone / in the app.",
+        "shared": "Your prompt is shared with the generation provider only to produce the image or video you asked for. Nothing is sold.",
+        "note": "Developer-declared. AI-generated images and video can be inaccurate; check results before sharing. The exact permission list is read from the APK in the safety check before install."
+      },
+      "languages": [
+        "English"
+      ],
+      "minSdk": 26,
+      "architectures": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "tags": [
+        "ai",
+        "image",
+        "video",
+        "generation",
+        "studio"
+      ],
+      "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
     },
     {
-     "version": "1.0.0",
-     "date": "2026-12-18",
-     "notes": "First release: black & red terminal, bottom dock, one-tap Kali rootless install, one-tap KaliGPT upstream install."
+      "id": "max",
+      "name": "Max",
+      "dev": "Gyan",
+      "cat": "AI",
+      "sub": "AI chat assistant",
+      "about": "Max is a fast, clean AI chat app with an original design: conversation list, streaming replies and settings.",
+      "whatsNew": "1.0.0: first release.",
+      "package": "com.gyan.max",
+      "versionName": "1.0.0",
+      "versionCode": 1,
+      "sizeBytes": 17457225,
+      "downloadUrl": "https://raw.githubusercontent.com/Rout-Pro/max/main/releases/Max-v1.0.0.apk",
+      "archive": "apk",
+      "sha256": "c2d9901693ac463b6275f840eae6b6cd3322a481317aa859a2398b7d4ef02738",
+      "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/max-banner.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/max-shot1.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/max-shot2.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/max-shot3.png"
+      ],
+      "rating": null,
+      "downloads": 0,
+      "devVerified": true,
+      "videoUrl": null,
+      "history": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-05",
+          "notes": "First release."
+        }
+      ],
+      "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
+      "beta": null,
+      "price": "Free",
+      "free": true,
+      "ageRating": "Teen",
+      "dataSafety": {
+        "collected": "Conversations and settings are stored on your phone. Messages you send for AI replies go to the AI provider configured in the app; the developer runs no server that receives them.",
+        "shared": "Shared only with the AI provider used to answer your messages. Nothing is sold.",
+        "note": "Developer-declared. AI replies can be inaccurate. The exact permission list is read from the APK in the safety check before install."
+      },
+      "languages": [
+        "English"
+      ],
+      "minSdk": 26,
+      "architectures": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "tags": [
+        "ai",
+        "chat",
+        "assistant",
+        "messages"
+      ],
+      "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
+    },
+    {
+      "id": "routx",
+      "name": "RoutX",
+      "dev": "Gyan",
+      "cat": "Tools",
+      "sub": "Terminal + Kali Linux + KaliGPT",
+      "about": "RoutX is a black & red Android terminal and Linux environment by Gyan, based on Termux (GPLv3 only; terminal libraries Apache 2.0, full source at github.com/Rout-Pro/routx). Bottom dock: Terminal, Linux, KaliGPT, Settings. Tap Linux and Kali Linux installs automatically inside RoutX using the official Kali NetHunter Rootless method (proot, no root) with live progress, then the Kali shell opens by itself; later taps open Kali directly. Tap KaliGPT to fetch and run the official upstream installer of KaliGPT by Krishna Dwivedi | SudoHopeX (SudoHopeX Non-Commercial Software License 2025, non-commercial use only; not bundled in RoutX) and enter your own API key in the terminal. The Android package name stays com.termux because bootstrap paths are hardcoded - if official Termux is installed, uninstall it first if Android reports a signature conflict. Use Kali/KaliGPT only for lawful, ethical security work.",
+      "whatsNew": "v1.0.3: Kali/KaliGPT install mirror fix - official package mirror pinned with alternate fallback, no random mirror or GPG signature errors, quiet install logs.",
+      "package": "com.termux",
+      "versionName": "1.0.3",
+      "versionCode": 1003,
+      "sizeBytes": 33512781,
+      "downloadUrl": "https://github.com/Rout-Pro/routx/releases/download/store/RoutX-v1.0.3-arm64.apk",
+      "archive": "apk",
+      "sha256": "b845feef7d89a28bcaee2cfb787b49b6599a333637e35313690dcf874ce45c30",
+      "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/routx-banner.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/routx-shot1.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/routx-shot2.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/routx-shot3.png"
+      ],
+      "rating": null,
+      "downloads": 0,
+      "devVerified": true,
+      "videoUrl": null,
+      "history": [
+        {
+          "version": "1.0.2",
+          "date": "2026-12-18",
+          "notes": "Stable signing (one-time uninstall if updating from <=1.0.1 conflicts), Kali wget/libssl repair + verified download tools, Kali header every launch, MOTD migration fix."
+        },
+        {
+          "version": "1.0.1",
+          "date": "2026-12-18",
+          "notes": "Dragon/KaliGPT dock icons, full RoutX branding, Welcome to RoutX MOTD, session/installer audit fixes."
+        },
+        {
+          "version": "1.0.0",
+          "date": "2026-12-18",
+          "notes": "First release: black & red terminal, bottom dock, one-tap Kali rootless install, one-tap KaliGPT upstream install."
+        }
+      ],
+      "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
+      "beta": null,
+      "price": "Free",
+      "free": true,
+      "ageRating": "Teen",
+      "dataSafety": {
+        "collected": "Commands, files and keys stay on your phone. RoutX has no account and no developer server. Kali and KaliGPT are downloaded from their official upstream sources only when you tap Install; your KaliGPT API key is entered in the terminal and stored by KaliGPT on your phone only.",
+        "shared": "Nothing is shared with the developer. Network traffic goes to the package/Kali/KaliGPT/AI services you choose to use from the terminal.",
+        "note": "Developer-declared. A terminal can run powerful commands - only run commands and tools you trust, and use Kali/KaliGPT only for lawful, ethical security work. The exact permission list is read from the APK in the safety check before install."
+      },
+      "languages": [
+        "English"
+      ],
+      "minSdk": 21,
+      "architectures": [
+        "arm64-v8a"
+      ],
+      "tags": [
+        "terminal",
+        "linux",
+        "shell",
+        "kali",
+        "nethunter",
+        "kaligpt",
+        "proot"
+      ],
+      "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
     }
-   ],
-   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
-   "beta": null,
-   "price": "Free",
-   "free": true,
-   "ageRating": "Teen",
-   "dataSafety": {
-    "collected": "Commands, files and keys stay on your phone. RoutX has no account and no developer server. Kali and KaliGPT are downloaded from their official upstream sources only when you tap Install; your KaliGPT API key is entered in the terminal and stored by KaliGPT on your phone only.",
-    "shared": "Nothing is shared with the developer. Network traffic goes to the package/Kali/KaliGPT/AI services you choose to use from the terminal.",
-    "note": "Developer-declared. A terminal can run powerful commands - only run commands and tools you trust, and use Kali/KaliGPT only for lawful, ethical security work. The exact permission list is read from the APK in the safety check before install."
-   },
-   "languages": [
-    "English"
-   ],
-   "minSdk": 21,
-   "architectures": [
-    "arm64-v8a"
-   ],
-   "tags": [
-    "terminal",
-    "linux",
-    "shell",
-    "kali",
-    "nethunter",
-    "kaligpt",
-    "proot"
-   ],
-   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
-  }
- ],
- "storeVersionCode": 20,
- "storeVersionName": "3.0.0",
- "storeDownloadUrl": "https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk",
- "storeSizeBytes": 11808863,
- "storeSha256": "3103f045cedf8f0f9f35a6aa8c67b7a9e792127583c4d5b07df29313ebd71892",
- "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
+  ],
+  "storeVersionCode": 20,
+  "storeVersionName": "3.0.0",
+  "storeDownloadUrl": "https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk",
+  "storeSizeBytes": 11808863,
+  "storeSha256": "3103f045cedf8f0f9f35a6aa8c67b7a9e792127583c4d5b07df29313ebd71892",
+  "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
 }
