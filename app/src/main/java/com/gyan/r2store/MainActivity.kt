@@ -762,6 +762,8 @@ val imgCache=mutableMapOf<String,Bitmap>()
 
  var processQueue:()->Unit={}
  var pendingInstall by remember{mutableStateOf<File?>(null)}
+ var appResumed by remember{mutableStateOf(true)}
+ var pendingAutoInstall by remember{mutableStateOf<Pair<StoreApp,File>?>(null)}
  fun install(file:File){
   if(!file.exists()){
    Toast.makeText(ctx,"Downloaded file is missing. Tap Install to download again.",Toast.LENGTH_LONG).show();return}
@@ -783,7 +785,8 @@ val imgCache=mutableMapOf<String,Bitmap>()
  val lifecycleOwner=ctx as? androidx.activity.ComponentActivity
  DisposableEffect(lifecycleOwner){
   val obs=androidx.lifecycle.LifecycleEventObserver{_,event->
-   if(event==androidx.lifecycle.Lifecycle.Event.ON_RESUME){
+   if(event==androidx.lifecycle.Lifecycle.Event.ON_PAUSE)appResumed=false
+   if(event==androidx.lifecycle.Lifecycle.Event.ON_RESUME){appResumed=true
     val f=pendingInstall
     if(f!=null&&(Build.VERSION.SDK_INT<26||ctx.packageManager.canRequestPackageInstalls())){
      pendingInstall=null;install(f)}}}
@@ -800,13 +803,30 @@ val imgCache=mutableMapOf<String,Bitmap>()
     if(sf!=null&&safetyPassed(a,sf)){
      HistoryLog.add(ctx,"Install opened",a.name,
       "versionCode "+installedVcOf(ctx,a.pkg),a.versionName)
-     if(pinEnabled)pinPromptFor=file else install(file)
+     DownloadBridge.stop(ctx)
+     if(pinEnabled){pinPromptFor=file
+      if(!appResumed)DownloadBridge.installReady(ctx,a.id,a.name,file,true)}
+     else if(appResumed)install(file)
+     else{
+      // User navigated away / app is in background: Android blocks
+      // starting the installer silently, so post a full-screen-intent
+      // "ready to install" notification (tap opens the installer
+      // directly) AND remember it: the moment R2 Store comes back to
+      // the front, the installer opens by itself. No second Install
+      // tap in the store is ever needed.
+      pendingAutoInstall=a to file
+      DownloadBridge.installReady(ctx,a.id,a.name,file,false)}
      processQueue()
-    }else{
+    }else{DownloadBridge.stop(ctx)
      // Real mismatch: show exactly what failed, install stays blocked
      // unless the user explicitly overrides in the dialog.
      safetyFor=a to file}}}}
 
+ LaunchedEffect(appResumed){
+  if(appResumed){val p=pendingAutoInstall
+   if(p!=null){pendingAutoInstall=null
+    if(p.second.exists()&&installedVcOf(ctx,p.first.pkg)<p.first.versionCode)
+     autoInstall(p.first,p.second)}}}
  fun refreshQueuePositions(){queue.forEachIndexed{i,id->downloads[id]=Dl.Queued(i+1)}}
  fun cancelQueued(a:StoreApp){if(queue.remove(a.id)){queueRequests.remove(a.id);downloads[a.id]=Dl.Idle
    refreshQueuePositions()
@@ -931,7 +951,10 @@ val imgCache=mutableMapOf<String,Bitmap>()
     withContext(Dispatchers.Main){activeDl=null;downloads[a.id]=Dl.Done(apk)
      val n=(prefs.getInt("dlcount_"+a.id,0))+1
      prefs.edit().putInt("dlcount_"+a.id,n).apply();localCounts[a.id]=n
-     DownloadBridge.stop(ctx)
+     // Keep the foreground service alive until autoInstall has opened
+     // the installer / posted the ready notification; stopping it here
+     // lost the background-launch exemption and the installer never
+     // appeared, so the user had to tap Install again.
      autoInstall(a,apk)}
    }catch(e:CancellationException){
     if(dailyRecordedUpTo>=0&&part.exists()&&part.length()>dailyRecordedUpTo)
