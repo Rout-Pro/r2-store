@@ -1,5 +1,5 @@
 {
- "version": 31,
+ "version": 32,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -515,14 +515,14 @@
    "cat": "Tools",
    "sub": "Fast browser - real ad-blocker, AI Mode, incognito",
    "about": "Sora Browser is a fast, lightweight Android WebView browser by Gyan with a dark glassmorphism home: custom wallpaper with blur and dim sliders, frosted search pill with green ad-block shield and live blocked count, AI Mode and Incognito pill buttons, quick shortcuts dock (YouTube, Facebook, Cricbuzz, Wikipedia plus your own pinned sites) and no news clutter. The real network-level ad-blocker intercepts ad and tracker requests before they load, hides leftover ad boxes and blocks popups and redirect ads; tap the shield to allow ads on one site. Multi-tab grid switcher with close-all and incognito separation, smart address bar (Google, DuckDuckGo or Brave), downloads with notifications including APK and PDF, force dark mode, desktop site, bookmarks, history, find in page, voice search and video fullscreen. AI Mode opens DuckDuckGo AI Chat on the web - no AI model is bundled and no fake replies are generated. Incognito tabs do not save history and clear cache, cookies and form data when closed.",
-   "whatsNew": "v1.0.0: First release. Dark glass home with wallpaper blur/dim, real ad-blocker with shield counter and per-site toggle, AI Mode, incognito, shortcuts dock, multi-tab grid, downloads, force dark, desktop site, bookmarks, history, find in page, voice search, video fullscreen.",
+   "whatsNew": "v1.1.0 flagship: one-handed lower-third search with shortcuts upper-middle, blocked + MB-saved stats, swipe search bar to switch tabs / swipe up for tab grid, pull to refresh, background audio with media controls, tab hibernation after 10 minutes with thumbnails, pro downloads (pause/resume/open/share), optional biometric lock for incognito and downloads, OLED reader mode, algorithmic darkening, WebRTC mic/camera, Material 3 #0A0A0F theme.",
    "package": "com.gyan.sora",
-   "versionName": "1.0.0",
-   "versionCode": 1,
-   "sizeBytes": 34608,
+   "versionName": "1.1.0",
+   "versionCode": 2,
+   "sizeBytes": 42340,
    "downloadUrl": "https://github.com/Rout-Pro/sora/releases/download/store/Sora-arm64.apk",
    "archive": "apk",
-   "sha256": "0596040d5bf82d27adf3dfa39561f91501c792d3a1809f08d87ead6de8c4606d",
+   "sha256": "dd3a51de125d9877e50783c812599400d04eae722f66b55d6a378315f86361e5",
    "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/sora-banner.png",
    "screenshots": [
     "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/sora-shot1.png",
@@ -534,6 +534,11 @@
    "devVerified": true,
    "videoUrl": null,
    "history": [
+    {
+     "version": "1.1.0",
+     "date": "2026-12-18",
+     "notes": "v1.1.0 flagship: one-handed lower-third search with shortcuts upper-middle, blocked + MB-saved stats, swipe search bar to switch tabs / swipe up for tab grid, pull to refresh, background audio with media controls, tab hibernation after 10 minutes with thumbnails, pro downloads (pause/resume/open/share), optional biometric lock for incognito and downloads, OLED reader mode, algorithmic darkening, WebRTC mic/camera, Material 3 #0A0A0F theme."
+    },
     {
      "version": "1.0.0",
      "date": "2026-12-18",
@@ -573,6 +578,12 @@
    ],
    "supportUrl": "https://github.com/Rout-Pro/sora/issues",
    "versionHistory": [
+    {
+     "versionName": "1.1.0",
+     "versionCode": 2,
+     "date": "2026-12-18",
+     "notes": "v1.1.0 flagship: one-handed lower-third search with shortcuts upper-middle, blocked + MB-saved stats, swipe search bar to switch tabs / swipe up for tab grid, pull to refresh, background audio with media controls, tab hibernation after 10 minutes with thumbnails, pro downloads (pause/resume/open/share), optional biometric lock for incognito and downloads, OLED reader mode, algorithmic darkening, WebRTC mic/camera, Material 3 #0A0A0F theme."
+    },
     {
      "versionName": "1.0.0",
      "versionCode": 1,
