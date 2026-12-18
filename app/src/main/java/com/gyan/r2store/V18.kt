@@ -527,7 +527,7 @@ private data class Rec18(val app:StoreApp,val score:Int,val reason:String)
   Triple(Icons.Filled.Home,"Welcome to R2 Store",
    "This is Gyan's own app store. Every app here is free and downloads "+
    "directly from his GitHub. Use the capsule dock at the bottom to move "+
-   "between Home, Search, Apps, Updates and Profile."),
+   "between For you, Apps, Search, Updates and You."),
   Triple(Icons.Filled.GridView,"Find and install apps",
    "Tap any app to open its page: big banner, screenshots you can tap "+
    "and swipe fullscreen, what's new, version history and your own "+
