@@ -65,6 +65,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.foundation.text.KeyboardOptions
@@ -100,8 +101,8 @@ import java.util.zip.ZipInputStream
 
 const val CATALOG_URL="https://raw.githubusercontent.com/Rout-Pro/r2-store/main/catalog.json"
 const val STORE_LINK="https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk"
-const val STORE_VC=20
-const val STORE_VN="3.0.0"
+const val STORE_VC=21
+const val STORE_VN="3.0.1"
 
 data class Hist(val version:String,val date:String,val notes:String)
 data class StoreApp(val id:String,val name:String,val dev:String,val cat:String,val sub:String,
@@ -365,13 +366,15 @@ fun permissionLines(perms:List<String>):List<String> =
  perms.map{permissionLabel(it)}.distinct().sorted()
 
 fun fetchCatalog():Pair<List<StoreApp>,Int>{
- val c=URL(CATALOG_URL).openConnection() as HttpURLConnection
+ // Cache-bust: raw.githubusercontent is CDN-cached for minutes, which made
+ // a just-published update invisible / mismatched on the phone.
+ val c=URL(CATALOG_URL+"?t="+System.currentTimeMillis()).openConnection() as HttpURLConnection
  c.connectTimeout=8000;c.readTimeout=8000;c.setRequestProperty("User-Agent","R2Store/1.6")
  if(c.responseCode!=200)throw Exception("Server ${c.responseCode}")
  val json=c.inputStream.bufferedReader().readText()
  return parseCatalog(json) to JSONObject(json).optInt("storeVersionCode",STORE_VC)}
 fun fetchCatalogCached(ctx:Context):Pair<List<StoreApp>,Int>{
- val c=URL(CATALOG_URL).openConnection() as HttpURLConnection
+ val c=URL(CATALOG_URL+"?t="+System.currentTimeMillis()).openConnection() as HttpURLConnection
  c.connectTimeout=8000;c.readTimeout=8000;c.setRequestProperty("User-Agent","R2Store/1.6")
  if(c.responseCode!=200)throw Exception("Server ${c.responseCode}")
  val json=c.inputStream.bufferedReader().readText()
@@ -410,13 +413,29 @@ fun qrBitmap(text:String,size:Int=640):Bitmap{
 data class Safety(val fileName:String,val actualSize:Long,val expectedSize:Long,
  val shaActual:String,val shaExpected:String?,val shaOk:Boolean?,val sizeOk:Boolean,
  val pkg:String,val version:String,val signer:String,
- val permissions:List<String> = emptyList(),val versionCode:Int=0)
+ val permissions:List<String> = emptyList(),val versionCode:Int=0,
+ val installedSigner:String="",val signerMismatch:Boolean=false)
+fun signerOfPi(pi:android.content.pm.PackageInfo?):String{
+ if(pi==null)return ""
+ return try{val certs=if(Build.VERSION.SDK_INT>=28)pi.signingInfo?.apkContentsSigners
+   else @Suppress("DEPRECATION")pi.signatures
+  val first=certs?.firstOrNull()?:return ""
+  MessageDigest.getInstance("SHA-256").digest(first.toByteArray())
+   .joinToString(":"){"%02X".format(it)}}catch(e:Exception){""}}
 // Automatic install gate. Version is compared by versionCode, not by the
 // display versionName: catalog names like Iris "v42" never equal the APK
 // versionName ("1.0.11400"), which used to fail every Iris install.
 // A missing catalog SHA (Agent X zip) does not block; a wrong SHA does.
 // For zip downloads the catalog size is the zip size, not the APK inside.
 fun safetyPassed(a:StoreApp,sf:Safety):Boolean{
+ if(sf.signerMismatch)return false
+ // Self-update: the permanent APK is replaced before the catalog fields
+ // land, so a catalog size/SHA/version lag must not block a genuine
+ // update. Signer continuity with the installed R2 Store + a higher
+ // versionCode is the real proof; anything else still blocks.
+ if(a.id=="r2store-self"&&sf.pkg=="com.gyan.r2store"&&
+   sf.versionCode>STORE_VC&&sf.signer.isNotBlank()&&
+   sf.signer!="Not available"&&sf.signer==sf.installedSigner)return true
  val verOk=if(sf.versionCode>0&&a.versionCode>0)sf.versionCode==a.versionCode
   else sf.version.removePrefix("v")==a.versionName.removePrefix("v")
  return sf.sizeOk&&sf.shaOk!=false&&sf.pkg==a.pkg&&verOk}
@@ -434,15 +453,19 @@ fun safetyCheck(ctx:Context,a:StoreApp,file:File):Safety{
    vc=if(Build.VERSION.SDK_INT>=28)pi.longVersionCode.toInt()
     else @Suppress("DEPRECATION")pi.versionCode
    perms=pi.requestedPermissions?.toList()?:emptyList()
-   val certs=if(Build.VERSION.SDK_INT>=28)pi.signingInfo?.apkContentsSigners
-    else @Suppress("DEPRECATION")pi.signatures
-   val first=certs?.firstOrNull()
-   if(first!=null)signer=MessageDigest.getInstance("SHA-256").digest(first.toByteArray())
-    .joinToString(":"){"%02X".format(it)}}}
+   val sg=signerOfPi(pi);if(sg.isNotBlank())signer=sg}}
  catch(e:Exception){}
+ var installedSigner=""
+ try{val flags=if(Build.VERSION.SDK_INT>=28)PackageManager.GET_SIGNING_CERTIFICATES
+   else @Suppress("DEPRECATION")PackageManager.GET_SIGNATURES
+  installedSigner=signerOfPi(ctx.packageManager.getPackageInfo(a.pkg,flags))}
+ catch(e:Exception){}
+ val mismatch=installedSigner.isNotBlank()&&signer.isNotBlank()&&
+  signer!="Not available"&&installedSigner!=signer
  return Safety(file.name,file.length(),a.sizeBytes,hex,a.sha,
   if(a.sha==null)null else hex==a.sha,
-  a.archive=="zip"||a.sizeBytes<=0||file.length()==a.sizeBytes,pkg,ver,signer,perms,vc)}
+  a.archive=="zip"||a.sizeBytes<=0||file.length()==a.sizeBytes,pkg,ver,signer,perms,vc,
+  installedSigner,mismatch)}
 
 fun installedVcOf(ctx:Context,pkg:String):Int=try{
  val pi=ctx.packageManager.getPackageInfo(pkg,0)
@@ -649,7 +672,8 @@ val imgCache=mutableMapOf<String,Bitmap>()
  var storeUnlocked by remember{mutableStateOf(!prefs.getBoolean("storePinEnabled",false))}
  var collection by remember{mutableStateOf<String?>(null)}
  var storageWarnFor by remember{mutableStateOf<StoreApp?>(null)}
- var pinPromptFor by remember{mutableStateOf<File?>(null)}
+ var pinPromptFor by remember{mutableStateOf<Pair<StoreApp,File>?>(null)}
+ var installStatus by remember{mutableStateOf("")}
  var selfApp by remember{mutableStateOf<StoreApp?>(null)}
  var storeVcSeen by remember{mutableStateOf(STORE_VC)}
  LaunchedEffect(Unit){supabaseUrl=prefs.getString("supabaseUrl","")?:""
@@ -764,41 +788,86 @@ val imgCache=mutableMapOf<String,Bitmap>()
        ". Tap Retry to resume where the server allows it.")}}}}
 
  var processQueue:()->Unit={}
+ var processPendingRef:()->Unit={}
  var pendingInstall by remember{mutableStateOf<File?>(null)}
  var appResumed by remember{mutableStateOf(true)}
- var pendingAutoInstall by remember{mutableStateOf<Pair<StoreApp,File>?>(null)}
- fun install(file:File):Boolean{
+ // Pending installs survive process death: a download that finished in
+ // the background must still open the installer when R2 Store returns,
+ // even if Android killed the process meanwhile. (Single in-memory slot
+ // was a root cause of "second tap / re-download" reports.)
+ val pendingInstalls=remember{mutableStateListOf<Pair<String,String>>().apply{
+  (prefs.getString("pendingInstalls","")?:"").split("\n")
+   .filter{it.contains("|")}.forEach{val p=it.split("|",limit=2)
+    if(p.size==2)add(p[0] to p[1])}}}
+ fun persistPending(){prefs.edit().putString("pendingInstalls",
+  pendingInstalls.joinToString("\n"){it.first+"|"+it.second}).apply()}
+ fun addPending(a:StoreApp,file:File){
+  pendingInstalls.removeAll{it.first==a.id}
+  pendingInstalls+=a.id to file.absolutePath;persistPending()}
+ fun removePending(id:String){
+  if(pendingInstalls.removeAll{it.first==id})persistPending()}
+ fun install(file:File,app:StoreApp?=null):Boolean{
   if(!file.exists()){
-   Toast.makeText(ctx,"Downloaded file is missing. Tap Install to download again.",Toast.LENGTH_LONG).show();return false}
+   installStatus="Downloaded file is missing. Tap Install to download again."
+   Toast.makeText(ctx,installStatus,Toast.LENGTH_LONG).show();return false}
   if(Build.VERSION.SDK_INT>=26&&!ctx.packageManager.canRequestPackageInstalls()){
-   // Remember the file: when the user returns after allowing installs,
-   // the installer opens by itself, no second Install tap needed.
+   // Remember the file (persisted): when the user returns after allowing
+   // installs, the installer opens by itself, no second Install tap.
    pendingInstall=file
-   Toast.makeText(ctx,"Allow R2 Store to install apps. The install will open by itself when you come back.",Toast.LENGTH_LONG).show()
+   if(app!=null)addPending(app,file)
+   prefs.edit().putString("pendingInstallPath",file.absolutePath).apply()
+   installStatus="Allow R2 Store to install apps. The install will open by itself when you come back."
+   Toast.makeText(ctx,installStatus,Toast.LENGTH_LONG).show()
    try{ctx.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+ctx.packageName)))}
    catch(e:Exception){Toast.makeText(ctx,"Open Settings, Apps, R2 Store, Install unknown apps, and allow it.",Toast.LENGTH_LONG).show()}
    return true}
   return try{
    val uri=FileProvider.getUriForFile(ctx,"com.gyan.r2store.files",file)
-   ctx.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/vnd.android.package-archive")
-    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+   val intent=Intent(Intent.ACTION_VIEW)
+    .setDataAndType(uri,"application/vnd.android.package-archive")
+    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+   intent.clipData=ClipData.newUri(ctx.contentResolver,app?.name?:"App",uri)
+   // Grant read to the actual installer package(s) on this phone (Vivo /
+   // OEM installers are not always com.android.packageinstaller).
+   val installers=mutableSetOf("com.android.packageinstaller",
+    "com.google.android.packageinstaller")
+   try{ctx.packageManager.queryIntentActivities(intent,0)
+     .forEach{installers+=it.activityInfo.packageName}}catch(e:Exception){}
+   installers.forEach{pkg->try{ctx.grantUriPermission(pkg,uri,
+     Intent.FLAG_GRANT_READ_URI_PERMISSION)}catch(e:Exception){}}
+   ctx.startActivity(intent)
+   prefs.edit().remove("pendingInstallPath").apply()
+   if(app!=null)removePending(app.id)
+   installStatus="Installer opened"+(if(app!=null)" for "+app.name else "")+
+    " — confirm in Android's install screen."
    true
-  }catch(e:Exception){false}}
- // Resume after the unknown-apps permission screen: continue the install.
+  }catch(e:Exception){
+   installStatus="Android could not open the installer: "+(e.message?:"unknown error")+
+    ". The download is saved — tap Install to try again."
+   false}}
+ // Resume after installer / unknown-apps screen: refresh installed state
+ // and continue any pending install by itself.
  val lifecycleOwner=ctx as? androidx.activity.ComponentActivity
  DisposableEffect(lifecycleOwner){
   val obs=androidx.lifecycle.LifecycleEventObserver{_,event->
    if(event==androidx.lifecycle.Lifecycle.Event.ON_PAUSE)appResumed=false
    if(event==androidx.lifecycle.Lifecycle.Event.ON_RESUME){appResumed=true
-    val f=pendingInstall
+    refresh++
+    val f=pendingInstall?:prefs.getString("pendingInstallPath","")
+     ?.takeIf{it.isNotBlank()}?.let{File(it)}?.takeIf{it.exists()}
     if(f!=null&&(Build.VERSION.SDK_INT<26||ctx.packageManager.canRequestPackageInstalls())){
-     pendingInstall=null;install(f)}}}
+     pendingInstall=null
+     val app=pendingInstalls.firstOrNull{it.second==f.absolutePath}
+      ?.let{p->apps.firstOrNull{it.id==p.first}}
+     install(f,app)}
+    else processPendingRef()}}
   lifecycleOwner?.lifecycle?.addObserver(obs)
   onDispose{lifecycleOwner?.lifecycle?.removeObserver(obs)}}
  // One tap on Install/Update is enough: download, automatic safety check
  // in the background, then Android's installer opens by itself. The
  // safety dialog only appears when the check really fails.
  fun autoInstall(a:StoreApp,file:File){
+  installStatus=a.name+" downloaded. Checking file and opening install…"
   Toast.makeText(ctx,a.name+" downloaded. Opening install…",Toast.LENGTH_SHORT).show()
   scope.launch(Dispatchers.IO){
    val sf=try{safetyCheck(ctx,a,file)}catch(e:Exception){null}
@@ -809,35 +878,70 @@ val imgCache=mutableMapOf<String,Bitmap>()
      // NEVER stop the foreground service before the installer is
      // launched: stopping it first killed the background-launch /
      // FGS-start exemption, the ready notification silently failed,
-     // and the user had to tap Install a second time. The service
-     // stops itself after posting the ready notification.
-     if(pinEnabled){pinPromptFor=file
-      if(!appResumed)DownloadBridge.installReady(ctx,a.id,a.name,file,true)
-      else DownloadBridge.stop(ctx)}
+     // and the user had to tap Install a second time.
+     if(pinEnabled){pinPromptFor=a to file
+      installStatus=a.name+" is ready. Enter the PIN to install."
+      if(!appResumed){addPending(a,file)
+       DownloadBridge.installReady(ctx,a.id,a.name,file,true)}
+      else removePending(a.id)}
      else if(appResumed){
-      if(install(file))DownloadBridge.stop(ctx)
-      else{pendingAutoInstall=a to file
+      if(install(file,a))DownloadBridge.stop(ctx)
+      else{addPending(a,file)
        DownloadBridge.installReady(ctx,a.id,a.name,file,false)}}
      else{
-      // User navigated away / app is in background: Android blocks
-      // starting the installer silently, so post a full-screen-intent
-      // "ready to install" notification (tap opens the installer
-      // directly) AND remember it: the moment R2 Store comes back to
-      // the front, the installer opens by itself. No second Install
-      // tap in the store is ever needed.
-      pendingAutoInstall=a to file
+      // Background: Android blocks silent installer starts, so post a
+      // full-screen-intent ready notification AND persist the pending
+      // install — returning to R2 Store opens the installer by itself.
+      addPending(a,file)
+      installStatus=a.name+" is ready to install. Tap the notification, or open R2 Store and the installer opens by itself."
       DownloadBridge.installReady(ctx,a.id,a.name,file,false)}
      processQueue()
-    }else{DownloadBridge.stop(ctx)
-     // Real mismatch: show exactly what failed, install stays blocked
-     // unless the user explicitly overrides in the dialog.
+    }else{DownloadBridge.stop(ctx);removePending(a.id)
+     installStatus=if(sf?.signerMismatch==true)
+      a.name+": signature mismatch — the installed copy was signed with a different key, so Android cannot update it in place. Uninstall the old "+a.name+" once, then install again."
+      else a.name+": safety check did not pass, install stopped. See the details."
      safetyFor=a to file}}}}
-
- LaunchedEffect(appResumed){
-  if(appResumed){val p=pendingAutoInstall
-   if(p!=null){pendingAutoInstall=null
-    if(p.second.exists()&&installedVcOf(ctx,p.first.pkg)<p.first.versionCode)
-     autoInstall(p.first,p.second)}}}
+ fun makeSelfApp():StoreApp=StoreApp("r2store-self","R2 Store","Gyan","Tools",
+  "Store self-update","R2 Store update downloaded from the official store link.",
+  "Update to R2 Store "+catalogStoreVn,"com.gyan.r2store",catalogStoreVn,
+  catalogStoreVc,catalogStoreSize,catalogStoreUrl,"apk",catalogStoreSha,false,"",
+  emptyList(),null,0,emptyList(),true,"","")
+ fun processPendingInstall(){
+  if(!appResumed||pinPromptFor!=null||safetyFor!=null)return
+  if(pendingInstalls.isEmpty())return
+  val (id,path)=pendingInstalls.first()
+  val file=File(path)
+  val app=apps.firstOrNull{it.id==id}
+   ?:if(id=="r2store-self")makeSelfApp() else null
+  if(!file.exists()||app==null){removePending(id)
+   if(pendingInstalls.isNotEmpty())processPendingInstall();return}
+  if(installedVcOf(ctx,app.pkg)>=app.versionCode){removePending(id)
+   if(pendingInstalls.isNotEmpty())processPendingInstall();return}
+  // autoInstall clears the pending entry when the installer opens;
+  // in background it re-queues, so only run while resumed (checked above).
+  autoInstall(app,file)}
+ processPendingRef={processPendingInstall()}
+ LaunchedEffect(appResumed,apps){if(appResumed&&apps.isNotEmpty())
+  processPendingInstall()}
+ // Restore "downloaded, ready to install" after process death so the
+ // button says Install (not Update + full re-download) and one tap works.
+ var doneRestoreDone by remember{mutableStateOf(false)}
+ LaunchedEffect(apps){
+  if(apps.isNotEmpty()&&!doneRestoreDone){doneRestoreDone=true
+   withContext(Dispatchers.IO){
+    val dir=File(ctx.filesDir,"downloads")
+    val restored=mutableListOf<Pair<String,File>>()
+    (apps+listOf(makeSelfApp())).forEach{a->
+     val f=File(dir,a.id+".apk")
+     if(f.exists()&&f.length()>0&&downloads[a.id]==null&&
+       installedVcOf(ctx,a.pkg)<a.versionCode){
+      try{val pi=ctx.packageManager.getPackageArchiveInfo(f.absolutePath,0)
+       val vc=if(pi==null)-1 else if(Build.VERSION.SDK_INT>=28)
+        pi.longVersionCode.toInt() else @Suppress("DEPRECATION")pi.versionCode
+       if(pi!=null&&pi.packageName==a.pkg&&vc==a.versionCode)
+        restored+=a.id to f}catch(e:Exception){}}}
+    withContext(Dispatchers.Main){restored.forEach{(id,f)->
+     if(downloads[id]==null)downloads[id]=Dl.Done(f)}}}}}
  fun refreshQueuePositions(){queue.forEachIndexed{i,id->downloads[id]=Dl.Queued(i+1)}}
  fun cancelQueued(a:StoreApp){if(queue.remove(a.id)){queueRequests.remove(a.id);downloads[a.id]=Dl.Idle
    refreshQueuePositions()
@@ -988,6 +1092,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
        (a.sizeBytes<=0||part.length()<a.sizeBytes))
       " Partial download saved (${fmtSize(part.length())}) — tap Retry to resume where the server allows it."
       else ""
+     installStatus=a.name+" download failed: "+(e.message?:"unknown error")
      downloads[a.id]=Dl.Failed((e.message?:"Download failed")+kept)
      processQueue()}}
   }}
@@ -995,7 +1100,9 @@ val imgCache=mutableMapOf<String,Bitmap>()
  fun enqueueDownload(a:StoreApp,skipStorageCheck:Boolean=false){
   if(!skipStorageCheck&&a.sizeBytes>0){
    val free=freeSpaceBytes(ctx);val need=a.sizeBytes+50_000_000L
-   if(free<need*2){storageWarnFor=a;return}}
+   // Only interrupt when it truly cannot fit; warning at need*2 forced a
+   // second tap on most installs (one-tap root cause).
+   if(free<need){storageWarnFor=a;return}}
   if(wifiOnly&&!isOnWifi(ctx)){
    Toast.makeText(ctx,"Wi-Fi only downloads is ON and you are not on Wi-Fi. Download blocked to save mobile data. Connect to Wi-Fi or turn the toggle off in Profile.",
     Toast.LENGTH_LONG).show();return}
@@ -1007,6 +1114,7 @@ val imgCache=mutableMapOf<String,Bitmap>()
    Toast.makeText(ctx,dailyBlock,Toast.LENGTH_LONG).show();return}
   if(jobs[a.id]?.isActive==true||a.id in queue){
    Toast.makeText(ctx,a.name+" is already downloading",Toast.LENGTH_SHORT).show();return}
+  installStatus="Downloading "+a.name+" "+a.versionName+"…"
   if(activeDl==null&&safetyFor==null&&!allPaused)downloadNow(a)
   else{queue+=a.id;queueRequests[a.id]=a;refreshQueuePositions()
    Toast.makeText(ctx,a.name+" will download after the current one. Progress shows on the island / notification.",
@@ -1157,15 +1265,16 @@ val imgCache=mutableMapOf<String,Bitmap>()
      2->AppsScreen(apps,cat,{cat=it},{openApp(it)},{installedVc(it.pkg)},downloads,{act(it)},ctx,
         offline,wishlist,{toggleWish(it)},localCounts,{showCompare=true},
         {installAllBundle()},startAppsMode)
-     3->UpdatesScreen(updates,{openApp(it)},{enqueueDownload(it)},downloads,checking,lastChecked,
+     3->UpdatesScreen(updates,{openApp(it)},{act(it)},downloads,checking,lastChecked,
         offline,wishlist,{toggleWish(it)},localCounts,autoUpdate,
         {on->autoUpdate=on;prefs.edit().putBoolean("autoUpdate",on).apply()},
-        {updates.forEach{enqueueDownload(it)}},
+        {updates.forEach{a->if(downloads[a.id] is Dl.Done)act(a)
+          else if(downloads[a.id] !is Dl.Queued)enqueueDownload(a)}},
         queue.mapNotNull{id->apps.firstOrNull{it.id==id}},{cancelQueued(it)},
         storeUpdateAvailable,catalogStoreVn,{startSelfUpdate()},
         downloads["r2store-self"]?:Dl.Idle,
         {a,f->autoInstall(a,f)},apps,{a,d->moveQueued(a,d)},
-        {moveQueuedTop(it)}){checkUpdates(true)}
+        {moveQueuedTop(it)},{installedVc(it.pkg)}){checkUpdates(true)}
      else->ProfileScreen(apps.size,updates.size,checking,lastChecked,{checkUpdates(true)},{shareStore()},
         offline,catalogFromCache,accentName,{name->accentName=name
          ACCENTS.firstOrNull{it.first==name}?.let{accentState.value=it.second}
@@ -1190,6 +1299,20 @@ val imgCache=mutableMapOf<String,Bitmap>()
          accentName="Blue"})
     }}}}
   val imeOpen=WindowInsets.ime.getBottom(LocalDensity.current)>0
+  if(storeUnlocked&&installStatus.isNotBlank())
+   Box(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=92.dp),
+    contentAlignment=Alignment.BottomCenter){
+    Row(Modifier.clip(RoundedCornerShape(18.dp)).background(Glass)
+     .border(1.dp,LineStrong,RoundedCornerShape(18.dp))
+     .padding(horizontal=14.dp,vertical=9.dp),
+     verticalAlignment=Alignment.CenterVertically){
+     Icon(Icons.Filled.Info,"Install status",tint=R2Red,
+      modifier=Modifier.size(17.dp))
+     Text("  "+installStatus,color=Ink,fontSize=12.sp,
+      modifier=Modifier.weight(1f,false))
+     IconButton(onClick={installStatus=""},modifier=Modifier.size(28.dp)){
+      Icon(Icons.Filled.Close,"Dismiss install status",tint=Dim,
+       modifier=Modifier.size(16.dp))}}}
   AnimatedVisibility(storeUnlocked&&detail==null&&collection==null&&
    !showPublish&&!showCompare&&!showDeveloper&&!imeOpen,
    enter=fadeIn(tween(200))+slideInVertically(tween(200)){it/2},
@@ -1232,11 +1355,12 @@ val imgCache=mutableMapOf<String,Bitmap>()
    SafetyDialog(sa,sf,{safetyFor=null;processQueue()},
     {HistoryLog.add(ctx,"Install confirmed",sa.name,
       "versionCode "+installedVcOf(ctx,sa.pkg),sa.versionName)
-     if(pinEnabled){pinPromptFor=sf;safetyFor=null}
-     else{safetyFor=null;install(sf);processQueue()}})}
+     if(pinEnabled){pinPromptFor=sa to sf;safetyFor=null}
+     else{safetyFor=null;install(sf,sa);processQueue()}})}
   if(storeUnlocked&&pinPromptFor!=null)PinPromptDialog(
    onCancel={pinPromptFor=null;processQueue()},
-   onOk={val f=pinPromptFor!!;pinPromptFor=null;install(f);processQueue()})
+   onOk={val p=pinPromptFor!!;pinPromptFor=null;install(p.second,p.first)
+    processQueue()})
  }}
 
 fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause:()->Unit,cancel:()->Unit,installAgain:()->Unit){
@@ -1247,32 +1371,36 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    }else download()}}
 
 @Composable fun Dock(tab:Int,badge:Int,onTab:(Int)->Unit){
- // Play-Store-system bottom navigation in R2 black/red: For you, Apps,
- // Search, Updates, You (honest sections for this catalog, no fake
- // Games/Books content). Selected item gets a red pill behind its icon.
+ // R2 Store's own expanding capsule dock: floating frosted black/red
+ // capsule, selected tab expands with its label, others icon only.
  val items=listOf(Triple("For you",Icons.Filled.Home,0),
   Triple("Apps",Icons.Filled.GridView,2),Triple("Search",Icons.Filled.Search,1),
   Triple("Updates",Icons.Filled.Download,3),Triple("You",Icons.Filled.Person,4))
  Box(Modifier.fillMaxSize(),contentAlignment=Alignment.BottomCenter){
-  Column(Modifier.fillMaxWidth().background(Bg)){
-   Box(Modifier.fillMaxWidth().height(1.dp).background(Line))
-   Row(Modifier.fillMaxWidth().padding(horizontal=8.dp,vertical=8.dp),
-    verticalAlignment=Alignment.CenterVertically){
-    items.forEach{(label,icon,idx)->val sel=tab==idx
-     Column(Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).pressScale()
-      .clickable{onTab(idx)}.padding(vertical=4.dp),
-      horizontalAlignment=Alignment.CenterHorizontally){
-      Box(Modifier.clip(RoundedCornerShape(16.dp))
-       .background(if(sel)R2Red.copy(alpha=0.22f) else Color.Transparent)
-       .padding(horizontal=18.dp,vertical=4.dp),contentAlignment=Alignment.Center){
-       Icon(icon,label,tint=if(sel)R2Red else Dim,modifier=Modifier.size(23.dp))
-       if(idx==3&&badge>0)Box(Modifier.align(Alignment.TopEnd)
-        .offset(12.dp,(-3).dp).size(17.dp).clip(CircleShape)
-        .background(R2Red),contentAlignment=Alignment.Center){
-        Text("$badge",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)}}
-      Text(label,color=if(sel)Ink else Dim,fontSize=11.sp,
-       fontWeight=if(sel)FontWeight.SemiBold else FontWeight.Normal,
-       modifier=Modifier.padding(top=3.dp))}}}}}}
+  Row(Modifier.padding(horizontal=16.dp,vertical=14.dp)
+   .clip(RoundedCornerShape(50)).background(Glass)
+   .border(1.dp,LineStrong,RoundedCornerShape(50))
+   .padding(horizontal=8.dp,vertical=8.dp)
+   .animateContentSize(tween(260)),
+   verticalAlignment=Alignment.CenterVertically,
+   horizontalArrangement=Arrangement.spacedBy(4.dp)){
+   items.forEach{(label,icon,idx)->val sel=tab==idx
+    Row(Modifier.clip(RoundedCornerShape(50))
+     .background(if(sel)R2Red.copy(alpha=0.22f) else Color.Transparent)
+     .pressScale().clickable{onTab(idx)}
+     .padding(horizontal=if(sel)16.dp else 13.dp,vertical=10.dp)
+     .animateContentSize(tween(260)),
+     verticalAlignment=Alignment.CenterVertically){
+     Box(contentAlignment=Alignment.Center){
+      Icon(icon,label,tint=if(sel)R2Red else Dim,
+       modifier=Modifier.size(22.dp))
+      if(idx==3&&badge>0)Box(Modifier.align(Alignment.TopEnd)
+       .offset(11.dp,(-7).dp).size(16.dp).clip(CircleShape)
+       .background(R2Red),contentAlignment=Alignment.Center){
+       Text("$badge",color=Color.White,fontSize=9.sp,
+        fontWeight=FontWeight.Bold,maxLines=1,softWrap=false)}}
+     if(sel)Text("  "+label,color=Ink,fontSize=13.sp,
+      fontWeight=FontWeight.SemiBold,maxLines=1,softWrap=false)}}}}}
 
 // Fixed (sticky) top bar: stays pinned while the list scrolls under it.
 // Opaque background + hairline divider so scrolled content never shows
@@ -1382,22 +1510,25 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
   is Dl.Done->"Install";is Dl.Failed->"Retry"
   else->when{installed<0->"Install";installed<a.versionCode->"Update";else->"Open"}}
  Column(horizontalAlignment=Alignment.CenterHorizontally){
-  Button(onClick=onAction,modifier=Modifier.pressScale().widthIn(min=86.dp),
+  Button(onClick=onAction,
+   modifier=Modifier.pressScale().widthIn(min=74.dp).height(36.dp),
    colors=ButtonDefaults.buttonColors(
    containerColor=if(label=="Open")Card2 else R2Red,
    contentColor=if(label=="Open")Ink else Color.White),
-   shape=RoundedCornerShape(20.dp),contentPadding=PaddingValues(horizontal=16.dp,vertical=7.dp)){
-   Text(label,fontWeight=FontWeight.SemiBold,fontSize=13.sp)}
-  if(dl is Dl.Running){LinearProgressIndicator(progress={dl.pct/100f},color=Accent,
-   trackColor=Card2,modifier=Modifier.width(110.dp).padding(top=6.dp).clip(RoundedCornerShape(3.dp)))
-   Text(if(dl.paused)"Paused — partial file kept for resume"
-    else "${fmtSpeed(dl.speedBps)} • ${fmtEta(dl.etaSec)}"+
-     if(dl.resumedFrom>0)" • resumed from ${fmtSize(dl.resumedFrom)}" else "",
-    color=Dim,fontSize=11.sp,modifier=Modifier.padding(top=4.dp))}
-  if(dl is Dl.Queued)Text("Tap to cancel",color=Dim,fontSize=11.sp,
-   modifier=Modifier.padding(top=4.dp))
-  if(dl is Dl.Failed)Text(dl.msg,color=Color(0xFFFF453A),fontSize=11.sp,
-   modifier=Modifier.width(110.dp).padding(top=4.dp))}}
+   shape=RoundedCornerShape(50),
+   contentPadding=PaddingValues(horizontal=13.dp,vertical=0.dp)){
+   Text(label,fontWeight=FontWeight.SemiBold,fontSize=13.sp,
+    maxLines=1,softWrap=false)}
+  if(dl is Dl.Running){LinearProgressIndicator(progress={dl.pct/100f},color=R2Red,
+   trackColor=Card2,modifier=Modifier.width(74.dp).padding(top=5.dp)
+    .clip(RoundedCornerShape(3.dp)))
+   Text(if(dl.paused)"Paused" else fmtSpeed(dl.speedBps),
+    color=Dim,fontSize=10.sp,maxLines=1,softWrap=false,
+    modifier=Modifier.padding(top=3.dp))}
+  if(dl is Dl.Queued)Text("Tap to cancel",color=Dim,fontSize=10.sp,
+   maxLines=1,softWrap=false,modifier=Modifier.padding(top=3.dp))
+  if(dl is Dl.Failed)Text("Tap Retry",color=Color(0xFFFF453A),fontSize=10.sp,
+   maxLines=1,softWrap=false,modifier=Modifier.padding(top=3.dp))}}
 
 @Composable fun VerifiedBadge(compact:Boolean=false){
  Row(verticalAlignment=Alignment.CenterVertically){
@@ -1407,33 +1538,41 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    fontWeight=FontWeight.SemiBold)}}
 
 @Composable fun AppCard(a:StoreApp,installed:Int,dl:Dl,onOpen:()->Unit,onAction:()->Unit,
- wished:Boolean=false,onWish:()->Unit={},local:Int=0){
- // Play-Store list row: flat, icon left, name, developer/category,
- // rating + size + age, Install/Open/Update pill right.
- Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=7.dp)
-  .clip(RoundedCornerShape(18.dp)).pressScale()
-  .clickable{onOpen()}.padding(vertical=4.dp),
+ wished:Boolean=false,onWish:()->Unit={},local:Int=0,rank:Int?=null){
+ // Compact Play-Store list row everywhere: 56dp icon, name (1 line,
+ // ellipsis), by-dev/category, rating/size/age/Free on ONE ellipsised
+ // line (Free is inline text, never a squeezed badge that wraps
+ // vertically), small heart, small Install/Update/Open pill.
+ Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=6.dp)
+  .clip(RoundedCornerShape(16.dp)).pressScale()
+  .clickable{onOpen()}.padding(vertical=2.dp),
   verticalAlignment=Alignment.CenterVertically){
-  AppIcon(a,58);Spacer(Modifier.width(14.dp))
+  if(rank!=null)Text("$rank",color=if(rank==1)R2Red else Dim,
+   fontWeight=FontWeight.Bold,fontSize=16.sp,maxLines=1,softWrap=false,
+   modifier=Modifier.width(26.dp))
+  AppIcon(a,56);Spacer(Modifier.width(12.dp))
   Column(Modifier.weight(1f)){
    Row(verticalAlignment=Alignment.CenterVertically){
-    Text(a.name,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp,maxLines=1)
-    if(a.devVerified){Spacer(Modifier.width(5.dp));VerifiedBadge(compact=true)}
+    Text(a.name,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp,
+     maxLines=1,overflow=TextOverflow.Ellipsis,
+     modifier=Modifier.weight(1f,false))
+    if(a.devVerified){Spacer(Modifier.width(4.dp));VerifiedBadge(compact=true)}
     if(favDevState.value&&a.dev=="Gyan"){
-     Spacer(Modifier.width(5.dp))
+     Spacer(Modifier.width(4.dp))
      Icon(Icons.Filled.Star,"Favourite developer",tint=Color(0xFFFFD60A),
-      modifier=Modifier.size(15.dp))}}
+      modifier=Modifier.size(14.dp))}}
    Text("by "+a.dev+"  •  "+a.cat,color=Dim,fontSize=12.sp,maxLines=1,
-    modifier=Modifier.padding(top=2.dp))
-   Row(verticalAlignment=Alignment.CenterVertically,
-    modifier=Modifier.padding(top=3.dp)){
-    Text(ratingText(a),color=Dim,fontSize=12.sp)
-    Text("   "+fmtSize(a.sizeBytes)+"   "+a.ageRating,color=Dim,fontSize=12.sp)
-    Spacer(Modifier.width(7.dp));FreeBadge(a)}}
-  IconButton(onClick=onWish,modifier=Modifier.size(34.dp)){
+    overflow=TextOverflow.Ellipsis,modifier=Modifier.padding(top=1.dp))
+   Text(ratingText(a)+"  •  "+fmtSize(a.sizeBytes)+"  •  "+a.ageRating+
+    if(a.free||a.price.equals("Free",true))"  •  Free" else "  •  "+a.price,
+    color=Dim,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis,
+    modifier=Modifier.padding(top=1.dp))}
+  Spacer(Modifier.width(4.dp))
+  IconButton(onClick=onWish,modifier=Modifier.size(32.dp)){
    Icon(if(wished)Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
     if(wished)"Saved to Wishlist" else "Save to Wishlist",
-    tint=if(wished)R2Red else Dim,modifier=Modifier.size(19.dp))}
+    tint=if(wished)R2Red else Dim,modifier=Modifier.size(18.dp))}
+  Spacer(Modifier.width(2.dp))
   ActionButton(a,installed,dl,onAction)}}
 
 @Composable fun OfflineBanner(offline:Boolean,fromCache:Boolean){
@@ -1483,8 +1622,9 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    fontWeight=if(selected)FontWeight.SemiBold else FontWeight.Normal)}}
 
 @Composable fun SectionTitle(title:String,sub:String=""){
- Column{Text(title,color=Ink,fontSize=19.sp,fontWeight=FontWeight.Bold,
-  modifier=Modifier.padding(16.dp,18.dp,16.dp,2.dp))
+ Column{Text(title,color=Ink,fontSize=17.sp,fontWeight=FontWeight.Bold,
+  maxLines=1,overflow=TextOverflow.Ellipsis,
+  modifier=Modifier.padding(16.dp,14.dp,16.dp,2.dp))
   if(sub.isNotBlank())Text(sub,color=Dim,fontSize=12.sp,
    modifier=Modifier.padding(horizontal=16.dp,vertical=2.dp))}}
 
@@ -1526,55 +1666,42 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
     item{PlayChip("For you",Icons.Filled.Home,mode=="For you"){mode="For you"}}}}}
   item{Spacer(Modifier.height(6.dp));OfflineBanner(offline,fromCache)
    if(storeUpdate)StoreUpdateBanner(storeVn,selfDl,onSelfUpdate)}
-  // Hero event banner + its app row (Play Store event card system).
+  // Hero: clean generated header (no banner graphic, so no embedded
+  // PREVIEW text, crop or overlay clash) + compact app row.
   if(featured!=null)item{EnterAnim(0){
    Column(Modifier.padding(horizontal=16.dp,vertical=8.dp)
-    .clip(RoundedCornerShape(24.dp)).background(Card)){
-    Box(Modifier.fillMaxWidth().pressScale().clickable{onOpen(featured)}){
-     if(featured.banner.isNotBlank())
-      RemoteImage(featured.banner,
-       Modifier.fillMaxWidth().aspectRatio(1200f/630f).background(Color.Black),
-       ContentScale.Fit)
-     else Box(Modifier.fillMaxWidth().aspectRatio(1200f/630f)
-      .background(Brush.linearGradient(listOf(Color(0xFF2A0000),Color.Black))),
-      contentAlignment=Alignment.Center){AppIcon(featured,84)}
-     Box(Modifier.align(Alignment.TopStart).padding(12.dp)
-      .clip(RoundedCornerShape(14.dp)).background(Color.Black.copy(alpha=0.72f))
-      .padding(horizontal=11.dp,vertical=5.dp)){
+    .clip(RoundedCornerShape(22.dp)).background(Card)
+    .border(1.dp,Line,RoundedCornerShape(22.dp))){
+    Column(Modifier.fillMaxWidth()
+     .background(Brush.linearGradient(listOf(Color(0xFF2A0000),Color.Black)))
+     .pressScale().clickable{onOpen(featured)}
+     .padding(horizontal=16.dp,vertical=14.dp)){
+     Box(Modifier.clip(RoundedCornerShape(50))
+      .background(R2Red.copy(alpha=0.22f))
+      .padding(horizontal=10.dp,vertical=4.dp)){
       Text("Featured on R2 Store",color=Color.White,fontSize=11.sp,
-       fontWeight=FontWeight.SemiBold)}}
-    Column(Modifier.padding(16.dp)){
-     Text(featured.about,color=Ink,fontSize=17.sp,fontWeight=FontWeight.Bold,
-      maxLines=2)
-     Spacer(Modifier.height(12.dp))
-     Row(verticalAlignment=Alignment.CenterVertically){
-      AppIcon(featured,54);Spacer(Modifier.width(12.dp))
-      Column(Modifier.weight(1f)){
-       Text(featured.name,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=16.sp)
-       Text("by "+featured.dev,color=Dim,fontSize=12.sp)
-       Text(ratingText(featured)+"   Rated for "+featured.ageRating,
-        color=Dim,fontSize=12.sp,modifier=Modifier.padding(top=2.dp))}
-      ActionButton(featured,installed(featured),
-       downloads[featured.id]?:Dl.Idle){onAction(featured)}}}}}}
+       fontWeight=FontWeight.SemiBold,maxLines=1,softWrap=false)}
+     Text(featured.name,color=Color.White,fontSize=22.sp,
+      fontWeight=FontWeight.Bold,maxLines=1,
+      overflow=TextOverflow.Ellipsis,modifier=Modifier.padding(top=10.dp))
+     Text(featured.sub+"  •  by "+featured.dev,color=Color(0xFFC9C9D1),
+      fontSize=13.sp,maxLines=1,overflow=TextOverflow.Ellipsis,
+      modifier=Modifier.padding(top=2.dp))
+     Text(featured.about,color=Color(0xFF9A9AA3),fontSize=12.sp,
+      maxLines=2,overflow=TextOverflow.Ellipsis,
+      modifier=Modifier.padding(top=6.dp))}
+    AppCard(featured,installed(featured),downloads[featured.id]?:Dl.Idle,
+     {onOpen(featured)},{onAction(featured)},featured.id in wishlist,
+     {onWish(featured)},localCounts[featured.id]?:0)}}}
   item{AnnouncementBanner(apps,onOpen)}
   when(mode){
    "Top charts"->{
     item{SectionTitle("Top charts",
      "Ranked by catalog download counts plus downloads on this device. "+
      "There is no server download count yet, so this is not a worldwide chart.")}
-    itemsIndexed(ranked){i,a->
-     Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=7.dp)
-      .clip(RoundedCornerShape(18.dp)).pressScale().clickable{onOpen(a)},
-      verticalAlignment=Alignment.CenterVertically){
-      Text("${i+1}",color=if(i==0)R2Red else Dim,fontWeight=FontWeight.Bold,
-       fontSize=17.sp,modifier=Modifier.width(30.dp))
-      AppIcon(a,54);Spacer(Modifier.width(12.dp))
-      Column(Modifier.weight(1f)){
-       Text(a.name,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
-       Text(a.cat+"  •  "+downloadsText(a,localCounts[a.id]?:0),
-        color=Dim,fontSize=12.sp)
-       Text(ratingText(a)+"   "+fmtSize(a.sizeBytes),color=Dim,fontSize=12.sp)}
-      ActionButton(a,installed(a),downloads[a.id]?:Dl.Idle){onAction(a)}}}}
+    itemsIndexed(ranked){i,a->EnterAnim(i){
+     AppCard(a,installed(a),downloads[a.id]?:Dl.Idle,{onOpen(a)},{onAction(a)},
+      a.id in wishlist,{onWish(a)},localCounts[a.id]?:0,rank=i+1)}}}
    "Premium"->{
     item{SectionTitle("Premium picks",
      "Featured and verified-developer apps by Gyan. Every app in R2 Store "+
@@ -1655,18 +1782,8 @@ fun actionFor(a:StoreApp,installed:Int,dl:Dl,ctx:Context,download:()->Unit,pause
    item{SectionTitle("Top charts",
     "Ranked on this device. Tap the Top charts chip for the full chart.")}
    itemsIndexed(ranked.take(3)){i,a->
-    Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=7.dp)
-     .clip(RoundedCornerShape(18.dp)).pressScale().clickable{onOpen(a)},
-     verticalAlignment=Alignment.CenterVertically){
-     Text("${i+1}",color=if(i==0)R2Red else Dim,fontWeight=FontWeight.Bold,
-      fontSize=17.sp,modifier=Modifier.width(30.dp))
-     AppIcon(a,54);Spacer(Modifier.width(12.dp))
-     Column(Modifier.weight(1f)){
-      Text(a.name,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
-      Text(a.cat+"  •  "+downloadsText(a,localCounts[a.id]?:0),
-       color=Dim,fontSize=12.sp)
-      Text(ratingText(a)+"   "+fmtSize(a.sizeBytes),color=Dim,fontSize=12.sp)}
-     ActionButton(a,installed(a),downloads[a.id]?:Dl.Idle){onAction(a)}}}}
+    AppCard(a,installed(a),downloads[a.id]?:Dl.Idle,{onOpen(a)},{onAction(a)},
+     a.id in wishlist,{onWish(a)},localCounts[a.id]?:0,rank=i+1)}}
   if(apps.isNotEmpty())item{BundleCard(apps,installed,onInstallAll)}
   if(apps.isNotEmpty())item{AppNewsCard(apps,onOpen)}
   if(favDevState.value&&apps.isNotEmpty()){
@@ -1926,7 +2043,8 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
  storeUpdate:Boolean=false,storeVn:String="",onSelfUpdate:()->Unit={},
  selfDl:Dl=Dl.Idle,onOfflineInstall:(StoreApp,File)->Unit={_,_->},
  allApps:List<StoreApp> = emptyList(),onMoveQueued:(StoreApp,Int)->Unit={_,_->},
- onMoveQueuedTop:(StoreApp)->Unit={},onCheck:()->Unit){
+ onMoveQueuedTop:(StoreApp)->Unit={},
+ installed:(StoreApp)->Int={-1},onCheck:()->Unit){
  LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=110.dp)){
   stickyHeader{FixedTopBar()}
   item{Spacer(Modifier.height(6.dp));OfflineBanner(offline,false)
@@ -1940,7 +2058,8 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
    CatalogDateCard()
    AutoUpdateRow(autoUpdate,onAutoUpdate)
    NightScheduleCard()
-   DownloadedFilesCard(emptyList(),onOfflineInstall)
+   InstallDiagnosticsCard()
+   DownloadedFilesCard(allApps,onOfflineInstall)
    UpdateHistoryCard()
    StoreChangelogCard()
    if(updates.size>1)Button(onClick=onUpdateAll,modifier=Modifier.padding(horizontal=20.dp,vertical=6.dp).pressScale(),
@@ -1951,7 +2070,7 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
    Icon(Icons.Filled.CheckCircle,"ok",tint=Green,modifier=Modifier.size(40.dp))
    Text("All apps are up to date.",color=Dim,modifier=Modifier.padding(top=10.dp))}}
   itemsIndexed(updates){i,a->EnterAnim(i){
-   AppCard(a,0,downloads[a.id]?:Dl.Idle,{onOpen(a)},{onUpdate(a)},
+   AppCard(a,installed(a),downloads[a.id]?:Dl.Idle,{onOpen(a)},{onUpdate(a)},
     a.id in wishlist,{onWish(a)},localCounts[a.id]?:0)}}}}
 
 @Composable fun LocalProfileCard(){
@@ -2208,15 +2327,11 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
      .aspectRatio(1200f/630f)
      .clip(RoundedCornerShape(22.dp)).border(1.dp,Line,RoundedCornerShape(22.dp))
      .pressScale().clickable{viewerIndex=0}){
-     RemoteImage(a.banner,Modifier.fillMaxSize())
-     Box(Modifier.fillMaxSize().background(
-      Brush.verticalGradient(listOf(Color.Transparent,Color(0xCC000000)))))
-     Row(Modifier.align(Alignment.BottomStart).padding(13.dp),
-      verticalAlignment=Alignment.CenterVertically){
-      FreeBadge(a);Spacer(Modifier.width(8.dp))
-      Text(a.name+"  •  "+a.versionName,color=Color.White,fontSize=13.sp,
-       fontWeight=FontWeight.Bold)}
-     Row(Modifier.align(Alignment.BottomEnd).padding(13.dp),
+     RemoteImage(a.banner,Modifier.fillMaxSize().background(Color.Black),
+      ContentScale.Fit)
+     Row(Modifier.align(Alignment.BottomEnd).padding(10.dp)
+      .clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha=0.65f))
+      .padding(horizontal=10.dp,vertical=5.dp),
       verticalAlignment=Alignment.CenterVertically){
       Icon(Icons.Filled.Fullscreen,"Open fullscreen",tint=Color.White,
        modifier=Modifier.size(18.dp))
@@ -2227,15 +2342,17 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
      Spacer(Modifier.width(14.dp))
      Column(Modifier.weight(1f)){
       Row(verticalAlignment=Alignment.CenterVertically){
-       Text(a.name,color=Ink,fontSize=23.sp,fontWeight=FontWeight.Bold,
-        maxLines=1)
+       Text(a.name,color=Ink,fontSize=22.sp,fontWeight=FontWeight.Bold,
+        maxLines=1,overflow=TextOverflow.Ellipsis,
+        modifier=Modifier.weight(1f,false))
        HeartButton(wished,onWish)}
-      Text(a.sub,color=Dim,fontSize=13.sp,maxLines=1)
+      Text(a.sub,color=Dim,fontSize=13.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
       Row(verticalAlignment=Alignment.CenterVertically){
        Text("by ${a.dev}",color=Accent,fontSize=13.sp,
         modifier=Modifier.clickable{onDeveloper()})
        Spacer(Modifier.width(8.dp));FreeBadge(a)
-       if(a.devVerified){Spacer(Modifier.width(8.dp));VerifiedBadge()
+       if(a.devVerified){Spacer(Modifier.width(8.dp));VerifiedBadge(compact=true)
+        Text(" Verified",color=Accent,fontSize=12.sp,maxLines=1,softWrap=false)
         IconButton(onClick={showVerifiedInfo=true},
          modifier=Modifier.size(30.dp)){
          Icon(Icons.Filled.Info,"About verified developer",tint=Dim,
@@ -2486,6 +2603,13 @@ fun lastCheckedText(t:Long):String=if(t<=0)"Never checked yet" else
     SafetyLine("Package in file",sf.pkg+if(pkgOk)" — match" else " — MISMATCH, expected "+a.pkg)
     SafetyLine("Version in file",sf.version+" (versionCode "+sf.versionCode+")"+if(verOk)" — match" else " — MISMATCH, expected "+a.versionName+" (versionCode "+a.versionCode+")")
     SafetyLine("Signing certificate SHA-256",sf.signer)
+    if(sf.signerMismatch)Text(
+     "Signature mismatch: the installed copy of "+a.name+" was signed "+
+     "with a different key, so Android cannot update it in place. "+
+     "Uninstall the old "+a.name+" once (its app data will be removed), "+
+     "then install this version. Installing over the top will fail.",
+     color=Color(0xFFFF453A),fontSize=13.sp,
+     fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(top=6.dp))
     Spacer(Modifier.height(8.dp))
     Text("Permissions this app asks for (read from the downloaded APK)",
      color=Ink,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
