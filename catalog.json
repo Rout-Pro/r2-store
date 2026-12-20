@@ -1,5 +1,5 @@
 {
- "version": 36,
+ "version": 37,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -513,16 +513,16 @@
    "name": "Sora",
    "dev": "Gyan",
    "cat": "Tools",
-   "sub": "Liquid Glass hybrid browser - eye-video home, Nano Banana AI composer, real ad-blocker",
+   "sub": "Liquid Glass browser - Origin Island, 4-layer Shield, universal video downloader",
    "about": "Sora Browser 3.0 is a flagship Liquid Glass hybrid browser by Gyan: the approved HTML UI runs over a native multi-tab WebView engine. Cosmic-eye looping background video (or your own MP4) with blur, dim and glass sliders, coral starburst greeting, Ask Sora composer with Nano Banana 3 iridescent animation and keyboard-lock layout, floating plus popover, sidebar drawer, history, bookmarks, tab spaces and a bottom dock at the screen edge. Sora Shield blocks ad and tracker requests at network level with live stats and cookie-banner auto-block. Real downloads, video sniffer, reader mode, find in page, desktop site, force dark, voice search, QR, background audio, picture-in-picture, tab hibernation and biometric-locked incognito. Sora AI (Spark summary, Ask Sora, instant answers, select-to-ask, Hindi/English translate) uses your own Gemini, Groq or OpenRouter key entered in Settings and stored encrypted in-app only; without a key it shows NOT CONFIGURED.",
-   "whatsNew": "3.0 hybrid rebuild matching the approved Nano Banana preview: eye-video home, Nano Banana composer aura, keyboard-lock layout, dock at the bottom edge with no gesture strip, premium icons and app icon, tab spaces, video sniffer, PiP, background audio and Sora AI with your own key in Settings.",
+   "whatsNew": "3.1 major upgrade: set Sora as default browser for Origin Island Copy & Go, smart clipboard pill (Open Link / Download Video), live download & media pills, 4-layer Sora Shield with 16k+ ad/tracker domains, cosmetic + popup + anti-adblock cleanup, per-site whitelist, universal video downloader (page sniffer, quality picker, multi-thread pause/resume, HLS merge to Downloads/Sora), split-screen dual tabs, fullscreen video gestures, Burn button, Save as PDF, theme-color tint and userscripts. Same Liquid Glass UI, eye video and Nano Banana composer.",
    "package": "com.gyan.sora",
-   "versionName": "3.0.0",
-   "versionCode": 5,
-   "sizeBytes": 2214858,
+   "versionName": "3.1.0",
+   "versionCode": 6,
+   "sizeBytes": 2342772,
    "downloadUrl": "https://github.com/Rout-Pro/sora/releases/download/store/Sora-arm64.apk",
    "archive": "apk",
-   "sha256": "0746faeac76112ef6adbcd457572aaed542a174bede47f25042a6aa97b840716",
+   "sha256": "da5dfb660b620d1485f449b82055b1ef1307abb2f3d98af0d10fd9068aff9efe",
    "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/sora-banner.png",
    "screenshots": [
     "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/sora-v30-home.png",
@@ -534,6 +534,11 @@
    "devVerified": true,
    "videoUrl": null,
    "history": [
+    {
+     "version": "3.1.0",
+     "date": "2026-12-20",
+     "notes": "3.1 major upgrade: set Sora as default browser for Origin Island Copy & Go, smart clipboard pill (Open Link / Download Video), live download & media pills, 4-layer Sora Shield with 16k+ ad/tracker domains, cosmetic + popup + anti-adblock cleanup, per-site whitelist, universal video downloader (page sniffer, quality picker, multi-thread pause/resume, HLS merge to Downloads/Sora), split-screen dual tabs, fullscreen video gestures, Burn button, Save as PDF, theme-color tint and userscripts. Same Liquid Glass UI, eye video and Nano Banana composer."
+    },
     {
      "version": "3.0.0",
      "date": "2026-12-20",
