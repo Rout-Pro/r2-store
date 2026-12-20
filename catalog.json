@@ -1,5 +1,5 @@
 {
- "version": 42,
+ "version": 43,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -515,25 +515,30 @@
    "cat": "Tools",
    "sub": "Liquid Glass browser - core engine, multi-search, AI failover, Shield",
    "about": "Sora Browser 3.0 is a flagship Liquid Glass hybrid browser by Gyan: the approved HTML UI runs over a native multi-tab WebView engine. Cosmic-eye looping background video (or your own MP4) with blur, dim and glass sliders, coral starburst greeting, Ask Sora composer with Nano Banana 3 iridescent animation and keyboard-lock layout, floating plus popover, sidebar drawer, history, bookmarks, tab spaces and a bottom dock at the screen edge. Sora Shield blocks ad and tracker requests at network level with live stats and cookie-banner auto-block. Real downloads, video sniffer, reader mode, find in page, desktop site, force dark, voice search, QR, background audio, picture-in-picture, tab hibernation and biometric-locked incognito. Sora AI (Spark summary, Ask Sora, instant answers, select-to-ask, Hindi/English translate) uses your own Gemini, Groq or OpenRouter key entered in Settings and stored encrypted in-app only; without a key it shows NOT CONFIGURED.",
-   "whatsNew": "Black-screen fix: native Sora home appears instantly, UI loads behind it with a watchdog and Retry. Search works even if the glass UI fails.",
+   "whatsNew": "Liquid Glass skin upgrade: ultra-frosted glass, glowing Sora Shield capsule and premium composer styling. Layout and features unchanged.",
    "package": "com.gyan.sora",
-   "versionName": "3.4.2",
-   "versionCode": 11,
-   "sizeBytes": 3676866,
+   "versionName": "3.4.3",
+   "versionCode": 12,
+   "sizeBytes": 3678330,
    "downloadUrl": "https://github.com/Rout-Pro/sora/releases/download/store/Sora-arm64.apk",
    "archive": "apk",
-   "sha256": "27321066fc86d23c288ac73c29b190bd944ff128da03c1443a7af72c4bc54d5f",
+   "sha256": "9cbc8d0900aae11df96089537dc473c2c73edd1da37c67fc399462f91abb5e39",
    "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/sora-banner.png",
    "screenshots": [
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/sora-v30-home.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/sora-v30-keyboard.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/sora-v30-popover.png"
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/sora-v343-home.png",
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/sora-v343-tools.png",
+    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/sora-v343-tabs.png"
    ],
    "rating": null,
    "downloads": 0,
    "devVerified": true,
    "videoUrl": null,
    "history": [
+    {
+     "version": "3.4.3",
+     "date": "2026-12-20",
+     "notes": "Visual skin only: ultra-frosted Liquid Glass materials, fine glass borders, specular rims, soft shadows, signature glowing Sora Shield Active capsule, premium composer/search styling across home, browsing, tabs, bookmarks, history, downloads, settings, drawer and AI sheets. Layout, positions, navigation and all functionality preserved; black-screen fallback/watchdog startup preserved."
+    },
     {
      "version": "3.4.2",
      "date": "2026-12-20",
