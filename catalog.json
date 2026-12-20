@@ -517,7 +517,7 @@
       "about": "Sora Browser 3.0 is a flagship Liquid Glass hybrid browser by Gyan: the approved HTML UI runs over a native multi-tab WebView engine. Cosmic-eye looping background video (or your own MP4) with blur, dim and glass sliders, coral starburst greeting, Ask Sora composer with Nano Banana 3 iridescent animation and keyboard-lock layout, floating plus popover, sidebar drawer, history, bookmarks, tab spaces and a bottom dock at the screen edge. Sora Shield blocks ad and tracker requests at network level with live stats and cookie-banner auto-block. Real downloads, video sniffer, reader mode, find in page, desktop site, force dark, voice search, QR, background audio, picture-in-picture, tab hibernation and biometric-locked incognito. Sora AI (Spark summary, Ask Sora, instant answers, select-to-ask, Hindi/English translate) uses your own Gemini, Groq or OpenRouter key entered in Settings and stored encrypted in-app only; without a key it shows NOT CONFIGURED.",
       "whatsNew": "Crash fix: hardened startup so Sora opens reliably. All features preserved.",
       "package": "com.gyan.sora",
-      "versionName": "3.4.0",
+      "versionName": "3.4.1",
       "versionCode": 10,
       "sizeBytes": 3674822,
       "downloadUrl": "https://github.com/Rout-Pro/sora/releases/download/store/Sora-arm64.apk",
@@ -604,9 +604,10 @@
       "supportUrl": "https://github.com/Rout-Pro/sora/issues",
       "versionHistory": [
         {
-          "version": "3.4.1",
+          "versionName": "3.4.1",
           "versionCode": 10,
-          "notes": "Startup crash fix and stability hardening."
+          "date": "2026-12-20",
+          "notes": "Startup crash fix: hardened launch, battery receiver flag, deferred heavy init, minification off."
         },
         {
           "versionName": "3.4.0",
@@ -636,9 +637,7 @@
           "date": "2026-12-18",
           "notes": "First release of Sora Browser."
         }
-      ],
-      "version": "3.4.1",
-      "size": 3674822
+      ]
     },
     {
       "id": "soraai",
