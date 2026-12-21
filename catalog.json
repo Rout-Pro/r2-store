@@ -1,5 +1,5 @@
 {
- "version": 47,
+ "version": 48,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -13,19 +13,19 @@
  "apps": [
   {
    "id": "iris",
-   "name": "Iris",
+   "name": "Sora",
    "dev": "Gyan",
    "cat": "AI",
-   "sub": "AI voice assistant",
-   "about": "Iris is a personal AI assistant that talks, listens and helps control your phone. A liquid-glass Orb, voice modes, browser, screen vision and Studio Tools live inside.",
-   "whatsNew": "v42: Iris OS removed, cleaner Home, no edge glow inside the app, Linux setup auto-suggests next command.",
+   "sub": "AI voice assistant (formerly Iris)",
+   "about": "Sora is a personal AI assistant that talks, listens and helps control your phone. Liquid Glass home, voice orb, projects, code tools, browser, MCP, artifacts and memory live inside. Formerly Iris — same app, new name and design.",
+   "whatsNew": "v43: Iris is now Sora — approved Liquid Glass redesign, 4-tab dock (Chat/Projects/Code/Artifacts), composer with model pill and + sheet, voice orb, sidebar/search/settings. All existing features preserved. Wake up Sora (old Wake up Iris/Aura still work). IMPORTANT: Backup export first, then uninstall old Iris, then install — this build is debug-signed.",
    "package": "com.aura.aura_ui.feature",
-   "versionName": "v42",
-   "versionCode": 11400,
-   "sizeBytes": 138145256,
-   "downloadUrl": "https://github.com/Rout-Pro/aura/releases/download/store/Iris-arm64.apk",
+   "versionName": "v43",
+   "versionCode": 11500,
+   "sizeBytes": 138210800,
+   "downloadUrl": "https://github.com/Rout-Pro/aura/releases/download/store/Sora-arm64.apk",
    "archive": "apk",
-   "sha256": "89bf87c73bbf9b5c9790e2f3308135b054f4f366e0bdc99ea0ce3b6df817e5b3",
+   "sha256": "e5595cb789abc13eb2229fbac060ed61297d9152758738564c40401e02468c6d",
    "featured": true,
    "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-banner.png",
    "screenshots": [
@@ -39,6 +39,11 @@
    "devVerified": true,
    "videoUrl": null,
    "history": [
+    {
+     "version": "v43",
+     "date": "2026-12-21",
+     "notes": "Renamed Iris to Sora, Liquid Glass redesign, all features preserved. Backup, uninstall old, install."
+    },
     {
      "version": "v42",
      "date": "2026-12-17",
@@ -60,13 +65,13 @@
      "notes": "Frosted Look 10 docks, Plasma Core voice bar, browser tabs."
     }
    ],
-   "shotsNote": "Preview screenshots from the approved Iris HTML preview.",
+   "shotsNote": "Preview screenshots from the approved Sora Liquid Glass preview.",
    "beta": null,
    "ageRating": "Teen",
    "dataSafety": {
     "collected": "Settings, memory and preferences are stored on your phone. Voice and text you send for AI replies go to the AI provider you configure in the app with your own API key (for example Gemini or ElevenLabs); R2 Store and the developer run no server that receives them.",
     "shared": "Shared only with the AI/voice providers you choose and configure in the app, so they can answer. Nothing is sold. Screen Vision, when you turn it on, processes your screen on the phone / through your configured provider; banking, payment and password screens are excluded by design.",
-    "note": "Developer-declared. Iris needs microphone, accessibility/screen and overlay permissions for its assistant features; Android asks for each one and you can turn them off. The exact permission list is read from the APK in the safety check before install."
+    "note": "Developer-declared. Sora needs microphone, accessibility/screen and overlay permissions for its assistant features; Android asks for each one and you can turn them off. The exact permission list is read from the APK in the safety check before install."
    },
    "languages": [
     "English (interface)",
