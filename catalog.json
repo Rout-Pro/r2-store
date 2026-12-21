@@ -1,792 +1,796 @@
 {
- "version": 50,
- "backend": {
-  "enabled": false,
-  "baseUrl": "",
-  "note": "Reviews/downloads backend NOT CONFIGURED until the owner sets up Supabase in the app (Profile > Supabase backend setup: step-by-step guide, tables/RLS SQL, project URL + publishable anon key entered in app only). No credentials belong in this file, the repo or chat. Never paste a service_role key in the app."
- },
- "announcement": {
-  "title": "R2 Store 3.1 is here",
-  "body": "Flagship polish: heavy frosted capsule dock with no text showing behind it, tighter spacing and smoother animation. Update from inside R2 Store.",
-  "appId": ""
- },
- "apps": [
-  {
-   "id": "iris",
-   "name": "Sora",
-   "dev": "Gyan",
-   "cat": "AI",
-   "sub": "AI voice assistant (formerly Iris)",
-   "about": "Sora is a personal AI assistant that talks, listens and helps control your phone. Liquid Glass home, voice orb, projects, code tools, browser, MCP, artifacts and memory live inside. Formerly Iris — same app, new name and design.",
-   "whatsNew": "v45 Design 7 Split Screen: warm hero with pulsing starburst, greeting, Butler Mode, Browser/Projects/Memory/Code cards, colourful app row, composer and 4-icon nav. Ruby emotion system (Pyaar/Khushi/Sharam/Nakhre/Sukoon orb moods), singing mode until ruk jao, smooth animations. Backend preserved. Backup export, uninstall old, install (debug-signed).",
-   "package": "com.aura.aura_ui.feature",
-   "versionName": "v45",
-   "versionCode": 11800,
-   "sizeBytes": 138210800,
-   "downloadUrl": "https://github.com/Rout-Pro/aura/releases/download/store/Sora-arm64.apk",
-   "archive": "apk",
-   "sha256": "4c0d0abf594b32f6047e3158b490929bc399ac674fd302f3497c1a91ccbf1971",
-   "featured": true,
-   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-banner.png",
-   "screenshots": [
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-shot1.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-shot2.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-shot3.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-shot4.png"
-   ],
-   "rating": null,
-   "downloads": 0,
-   "devVerified": true,
-   "videoUrl": null,
-   "history": [
-    {
-     "version": "v45",
-     "date": "2026-12-21",
-     "notes": "Design 7 Split Screen, Ruby emotions + singing mode, smooth hero animation."
-    },
-    {
-     "version": "v44",
-     "date": "2026-12-21",
-     "notes": "Preview-dito: branded icons, compact layout, 4-icon nav pill, Free plan pill."
-    },
-    {
-     "version": "v43",
-     "date": "2026-12-21",
-     "notes": "Renamed Iris to Sora, Liquid Glass redesign, all features preserved. Backup, uninstall old, install."
-    },
-    {
-     "version": "v42",
-     "date": "2026-12-17",
-     "notes": "Iris OS removed, clean Home, no in-app edge glow, Linux auto-suggest."
-    },
-    {
-     "version": "v41",
-     "date": "2026-12-17",
-     "notes": "Search bar dock glass, clean Home, Apex look, Linux terminal install guide."
-    },
-    {
-     "version": "v40",
-     "date": "2026-12-17",
-     "notes": "Now Bar, Spotlight, Emotion Pad, Glass Studio, Iris OS screen."
-    },
-    {
-     "version": "v39",
-     "date": "2026-12-16",
-     "notes": "Frosted Look 10 docks, Plasma Core voice bar, browser tabs."
-    }
-   ],
-   "shotsNote": "Preview screenshots from the approved Sora Liquid Glass preview.",
-   "beta": null,
-   "ageRating": "Teen",
-   "dataSafety": {
-    "collected": "Settings, memory and preferences are stored on your phone. Voice and text you send for AI replies go to the AI provider you configure in the app with your own API key (for example Gemini or ElevenLabs); R2 Store and the developer run no server that receives them.",
-    "shared": "Shared only with the AI/voice providers you choose and configure in the app, so they can answer. Nothing is sold. Screen Vision, when you turn it on, processes your screen on the phone / through your configured provider; banking, payment and password screens are excluded by design.",
-    "note": "Developer-declared. Sora needs microphone, accessibility/screen and overlay permissions for its assistant features; Android asks for each one and you can turn them off. The exact permission list is read from the APK in the safety check before install."
-   },
-   "languages": [
-    "English (interface)",
-    "Hindi (voice)",
-    "English (voice)"
-   ],
-   "minSdk": 26,
-   "architectures": [
-    "arm64-v8a"
-   ],
-   "tags": [
-    "voice",
-    "assistant",
-    "browser",
-    "ai",
-    "orb",
-    "chat"
-   ],
-   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
+  "version": 51,
+  "backend": {
+    "enabled": false,
+    "baseUrl": "",
+    "note": "Reviews/downloads backend NOT CONFIGURED until the owner sets up Supabase in the app (Profile > Supabase backend setup: step-by-step guide, tables/RLS SQL, project URL + publishable anon key entered in app only). No credentials belong in this file, the repo or chat. Never paste a service_role key in the app."
   },
-  {
-   "id": "r2ble",
-   "name": "R2 BLE",
-   "dev": "Gyan",
-   "cat": "Tools",
-   "sub": "Bluetooth LE explorer",
-   "about": "R2 BLE finds and inspects Bluetooth Low Energy devices around you. Scan with a live radar, inspect GATT services, run diagnostics and advertise from your phone.",
-   "whatsNew": "1.0.1: heavy scan engine fix, paired devices section, radar animation.",
-   "package": "com.gyan.r2ble",
-   "versionName": "1.0.1",
-   "versionCode": 5,
-   "sizeBytes": 22196489,
-   "downloadUrl": "https://github.com/Rout-Pro/r2-ble/releases/download/store/R2BLE-arm64.apk",
-   "archive": "apk",
-   "sha256": "939e7a615a097bb793ca3efd9e320018013f74d7a930bbc752574937901ed7cc",
-   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-banner.png",
-   "screenshots": [
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-shot1-real.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-shot2.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-shot3.png"
-   ],
-   "rating": null,
-   "downloads": 0,
-   "devVerified": true,
-   "videoUrl": null,
-   "history": [
-    {
-     "version": "1.0.1",
-     "date": "2026-12-17",
-     "notes": "Heavy scan engine fix, paired devices section, radar animation."
-    },
-    {
-     "version": "1.0.0",
-     "date": "2026-12-17",
-     "notes": "First release: scanner, GATT inspector, diagnostics, advertiser."
-    }
-   ],
-   "shotsNote": "First screenshot is a real photo of R2 BLE on the owner's phone (status bar and paired-device list cropped out for privacy). The other images are branded PREVIEW graphics, not real screenshots.",
-   "beta": null,
-   "price": "Free",
-   "free": true,
-   "ageRating": "Everyone",
-   "dataSafety": {
-    "collected": "Bluetooth scan results and device details are shown and stored on your phone only. No account and no developer server.",
-    "shared": "Nothing is shared with the developer or third parties. The app talks directly to nearby Bluetooth devices you choose.",
-    "note": "Developer-declared. Needs Bluetooth (Nearby devices) and, on some Android versions, Location permission for BLE scanning; Android asks first. The exact permission list is read from the APK in the safety check before install."
-   },
-   "languages": [
-    "English"
-   ],
-   "minSdk": 24,
-   "architectures": [
-    "arm64-v8a"
-   ],
-   "tags": [
-    "bluetooth",
-    "ble",
-    "scanner",
-    "gatt",
-    "diagnostics"
-   ],
-   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
+  "announcement": {
+    "title": "R2 Store 3.1 is here",
+    "body": "Flagship polish: heavy frosted capsule dock with no text showing behind it, tighter spacing and smoother animation. Update from inside R2 Store.",
+    "appId": ""
   },
-  {
-   "id": "r2pro",
-   "name": "R2 PRO",
-   "dev": "Gyan",
-   "cat": "Entertainment",
-   "sub": "Movies & shows player",
-   "about": "R2 PRO is a premium entertainment app with a full-bleed hero, glass panels and a four-item dock.",
-   "whatsNew": "2.1.0: preview-matching glass UI redesign.",
-   "package": "com.gyan.r2pro",
-   "versionName": "2.1.0",
-   "versionCode": 7,
-   "sizeBytes": 4658137,
-   "downloadUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-pro/main/releases/R2Pro-v2.1.0.apk",
-   "archive": "apk",
-   "sha256": "ced83f8b380afc5b6ee223cefd9f73d91afba41eef0f3251b384905e9c3f36f7",
-   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2pro-banner.png",
-   "screenshots": [
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2pro-shot1.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2pro-shot2.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2pro-shot3.png"
-   ],
-   "rating": null,
-   "downloads": 0,
-   "devVerified": true,
-   "videoUrl": null,
-   "history": [
+  "apps": [
     {
-     "version": "2.1.0",
-     "date": "2026-12-12",
-     "notes": "Preview-matching glass UI redesign."
+      "id": "iris",
+      "name": "Sora",
+      "dev": "Gyan",
+      "cat": "AI",
+      "sub": "AI voice assistant (formerly Iris)",
+      "about": "Sora is a personal AI assistant that talks, listens and helps control your phone. Liquid Glass home, voice orb, projects, code tools, browser, MCP, artifacts and memory live inside. Formerly Iris — same app, new name and design.",
+      "whatsNew": "v46 Emotional voice-first Hinglish companion: Sora female voice (main karti hoon), user Gyan by default, emotion engine with mood-wise replies, short spoken Hinglish, TTS rules, memory rules, proactive limit two a day, crisis protocol India 112 and Tele-MANAS 14416, honest AI identity. Ruby khas romantic deep and tasteful within limits. Design 7 Split Screen preserved. Backup export, uninstall old, install (debug-signed).",
+      "package": "com.aura.aura_ui.feature",
+      "versionName": "v46",
+      "versionCode": 11900,
+      "sizeBytes": 138227184,
+      "downloadUrl": "https://github.com/Rout-Pro/aura/releases/download/store/Sora-arm64.apk",
+      "archive": "apk",
+      "sha256": "12ca42a314fcbefa5dc256fa7322850016073dc69cc1b0ea78bd941dfba3be88",
+      "featured": true,
+      "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-banner.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-shot1.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-shot2.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-shot3.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/iris-shot4.png"
+      ],
+      "rating": null,
+      "downloads": 0,
+      "devVerified": true,
+      "videoUrl": null,
+      "history": [
+        {
+          "version": "v46",
+          "note": "Emotional Hinglish core + khas romantic Ruby"
+        },
+        {
+          "version": "v45",
+          "date": "2026-12-21",
+          "notes": "Design 7 Split Screen, Ruby emotions + singing mode, smooth hero animation."
+        },
+        {
+          "version": "v44",
+          "date": "2026-12-21",
+          "notes": "Preview-dito: branded icons, compact layout, 4-icon nav pill, Free plan pill."
+        },
+        {
+          "version": "v43",
+          "date": "2026-12-21",
+          "notes": "Renamed Iris to Sora, Liquid Glass redesign, all features preserved. Backup, uninstall old, install."
+        },
+        {
+          "version": "v42",
+          "date": "2026-12-17",
+          "notes": "Iris OS removed, clean Home, no in-app edge glow, Linux auto-suggest."
+        },
+        {
+          "version": "v41",
+          "date": "2026-12-17",
+          "notes": "Search bar dock glass, clean Home, Apex look, Linux terminal install guide."
+        },
+        {
+          "version": "v40",
+          "date": "2026-12-17",
+          "notes": "Now Bar, Spotlight, Emotion Pad, Glass Studio, Iris OS screen."
+        },
+        {
+          "version": "v39",
+          "date": "2026-12-16",
+          "notes": "Frosted Look 10 docks, Plasma Core voice bar, browser tabs."
+        }
+      ],
+      "shotsNote": "Preview screenshots from the approved Sora Liquid Glass preview.",
+      "beta": null,
+      "ageRating": "Teen",
+      "dataSafety": {
+        "collected": "Settings, memory and preferences are stored on your phone. Voice and text you send for AI replies go to the AI provider you configure in the app with your own API key (for example Gemini or ElevenLabs); R2 Store and the developer run no server that receives them.",
+        "shared": "Shared only with the AI/voice providers you choose and configure in the app, so they can answer. Nothing is sold. Screen Vision, when you turn it on, processes your screen on the phone / through your configured provider; banking, payment and password screens are excluded by design.",
+        "note": "Developer-declared. Sora needs microphone, accessibility/screen and overlay permissions for its assistant features; Android asks for each one and you can turn them off. The exact permission list is read from the APK in the safety check before install."
+      },
+      "languages": [
+        "English (interface)",
+        "Hindi (voice)",
+        "English (voice)"
+      ],
+      "minSdk": 26,
+      "architectures": [
+        "arm64-v8a"
+      ],
+      "tags": [
+        "voice",
+        "assistant",
+        "browser",
+        "ai",
+        "orb",
+        "chat"
+      ],
+      "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
     },
     {
-     "version": "2.0.1",
-     "date": "2026-12-11",
-     "notes": "Catalog, player, downloads, profiles, membership."
+      "id": "r2ble",
+      "name": "R2 BLE",
+      "dev": "Gyan",
+      "cat": "Tools",
+      "sub": "Bluetooth LE explorer",
+      "about": "R2 BLE finds and inspects Bluetooth Low Energy devices around you. Scan with a live radar, inspect GATT services, run diagnostics and advertise from your phone.",
+      "whatsNew": "1.0.1: heavy scan engine fix, paired devices section, radar animation.",
+      "package": "com.gyan.r2ble",
+      "versionName": "1.0.1",
+      "versionCode": 5,
+      "sizeBytes": 22196489,
+      "downloadUrl": "https://github.com/Rout-Pro/r2-ble/releases/download/store/R2BLE-arm64.apk",
+      "archive": "apk",
+      "sha256": "939e7a615a097bb793ca3efd9e320018013f74d7a930bbc752574937901ed7cc",
+      "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-banner.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-shot1-real.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-shot2.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2ble-shot3.png"
+      ],
+      "rating": null,
+      "downloads": 0,
+      "devVerified": true,
+      "videoUrl": null,
+      "history": [
+        {
+          "version": "1.0.1",
+          "date": "2026-12-17",
+          "notes": "Heavy scan engine fix, paired devices section, radar animation."
+        },
+        {
+          "version": "1.0.0",
+          "date": "2026-12-17",
+          "notes": "First release: scanner, GATT inspector, diagnostics, advertiser."
+        }
+      ],
+      "shotsNote": "First screenshot is a real photo of R2 BLE on the owner's phone (status bar and paired-device list cropped out for privacy). The other images are branded PREVIEW graphics, not real screenshots.",
+      "beta": null,
+      "price": "Free",
+      "free": true,
+      "ageRating": "Everyone",
+      "dataSafety": {
+        "collected": "Bluetooth scan results and device details are shown and stored on your phone only. No account and no developer server.",
+        "shared": "Nothing is shared with the developer or third parties. The app talks directly to nearby Bluetooth devices you choose.",
+        "note": "Developer-declared. Needs Bluetooth (Nearby devices) and, on some Android versions, Location permission for BLE scanning; Android asks first. The exact permission list is read from the APK in the safety check before install."
+      },
+      "languages": [
+        "English"
+      ],
+      "minSdk": 24,
+      "architectures": [
+        "arm64-v8a"
+      ],
+      "tags": [
+        "bluetooth",
+        "ble",
+        "scanner",
+        "gatt",
+        "diagnostics"
+      ],
+      "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
+    },
+    {
+      "id": "r2pro",
+      "name": "R2 PRO",
+      "dev": "Gyan",
+      "cat": "Entertainment",
+      "sub": "Movies & shows player",
+      "about": "R2 PRO is a premium entertainment app with a full-bleed hero, glass panels and a four-item dock.",
+      "whatsNew": "2.1.0: preview-matching glass UI redesign.",
+      "package": "com.gyan.r2pro",
+      "versionName": "2.1.0",
+      "versionCode": 7,
+      "sizeBytes": 4658137,
+      "downloadUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-pro/main/releases/R2Pro-v2.1.0.apk",
+      "archive": "apk",
+      "sha256": "ced83f8b380afc5b6ee223cefd9f73d91afba41eef0f3251b384905e9c3f36f7",
+      "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2pro-banner.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2pro-shot1.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2pro-shot2.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/r2pro-shot3.png"
+      ],
+      "rating": null,
+      "downloads": 0,
+      "devVerified": true,
+      "videoUrl": null,
+      "history": [
+        {
+          "version": "2.1.0",
+          "date": "2026-12-12",
+          "notes": "Preview-matching glass UI redesign."
+        },
+        {
+          "version": "2.0.1",
+          "date": "2026-12-11",
+          "notes": "Catalog, player, downloads, profiles, membership."
+        }
+      ],
+      "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
+      "beta": null,
+      "price": "Free",
+      "free": true,
+      "ageRating": "Teen",
+      "dataSafety": {
+        "collected": "Profiles, watch lists and preferences are stored on your phone. Streaming, catalog, membership/payment and push services are NOT CONFIGURED in this build, so no viewing data is sent to a developer server.",
+        "shared": "Nothing is shared with the developer or third parties in this build. If online services are configured in a future version, this section will be updated before release.",
+        "note": "Developer-declared. The exact permission list is read from the APK in the safety check before install."
+      },
+      "languages": [
+        "English",
+        "Hindi"
+      ],
+      "minSdk": 26,
+      "architectures": [
+        "arm64-v8a"
+      ],
+      "tags": [
+        "movies",
+        "shows",
+        "player",
+        "entertainment",
+        "streaming"
+      ],
+      "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
+    },
+    {
+      "id": "agentx",
+      "name": "AGENT X",
+      "dev": "Gyan",
+      "cat": "AI",
+      "sub": "AI agent platform",
+      "about": "AGENT X is a native AI agent platform: a streaming Playground with your own API key, multi-agent orchestration and a workflow builder.",
+      "whatsNew": "2.0.1: slim build, streaming playground, orchestration.",
+      "package": "com.gyan.agentx",
+      "versionName": "2.0.1",
+      "versionCode": 4,
+      "sizeBytes": 17124611,
+      "downloadUrl": "https://raw.githubusercontent.com/Rout-Pro/agent-x/main/releases/AgentX-v2.0.1.zip",
+      "archive": "zip",
+      "sha256": null,
+      "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/agentx-banner.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/agentx-shot1.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/agentx-shot2.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/agentx-shot3.png"
+      ],
+      "rating": null,
+      "downloads": 0,
+      "devVerified": true,
+      "videoUrl": null,
+      "history": [
+        {
+          "version": "2.0.1",
+          "date": "2026-12-06",
+          "notes": "Slim build, streaming playground, orchestration."
+        },
+        {
+          "version": "2.0.0",
+          "date": "2026-12-05",
+          "notes": "Gemini streaming, workflow builder, on-device AI, sync."
+        }
+      ],
+      "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
+      "beta": null,
+      "price": "Free",
+      "free": true,
+      "ageRating": "Teen",
+      "dataSafety": {
+        "collected": "Your API key, agents and workflows are stored on your phone. Prompts you run are sent to the AI provider you configure with your own key; the developer runs no server that receives them.",
+        "shared": "Shared only with the AI provider you choose and configure, so it can answer. Nothing is sold.",
+        "note": "Developer-declared. Never paste your API key anywhere except inside the app. The exact permission list is read from the APK in the safety check before install."
+      },
+      "languages": [
+        "English"
+      ],
+      "minSdk": 28,
+      "architectures": [
+        "arm64-v8a"
+      ],
+      "tags": [
+        "ai",
+        "agent",
+        "workflow",
+        "playground",
+        "automation"
+      ],
+      "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
+    },
+    {
+      "id": "rout",
+      "name": "Rout",
+      "dev": "Gyan",
+      "cat": "Create",
+      "sub": "AI image & video studio",
+      "about": "Rout is the studio app for ROUT AI, Gyan's own generation platform with the R-Series models.",
+      "whatsNew": "1.0.0: first release.",
+      "package": "com.gyan.rout",
+      "versionName": "1.0.0",
+      "versionCode": 1,
+      "sizeBytes": 17429945,
+      "downloadUrl": "https://raw.githubusercontent.com/Rout-Pro/rout/main/releases/Rout-v1.0.0.apk",
+      "archive": "apk",
+      "sha256": "80dea520819f33519505ed3f5fb02f336c9f29cd568ba81fd9f98ac7fe606aaa",
+      "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/rout-banner.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/rout-shot1.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/rout-shot2.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/rout-shot3.png"
+      ],
+      "rating": null,
+      "downloads": 0,
+      "devVerified": true,
+      "videoUrl": null,
+      "history": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-05",
+          "notes": "First release."
+        }
+      ],
+      "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
+      "beta": null,
+      "price": "Free",
+      "free": true,
+      "ageRating": "Teen",
+      "dataSafety": {
+        "collected": "Prompts you type are sent to the image/video generation service so it can create your result. Creations and settings are kept on your phone / in the app.",
+        "shared": "Your prompt is shared with the generation provider only to produce the image or video you asked for. Nothing is sold.",
+        "note": "Developer-declared. AI-generated images and video can be inaccurate; check results before sharing. The exact permission list is read from the APK in the safety check before install."
+      },
+      "languages": [
+        "English"
+      ],
+      "minSdk": 26,
+      "architectures": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "tags": [
+        "ai",
+        "image",
+        "video",
+        "generation",
+        "studio"
+      ],
+      "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
+    },
+    {
+      "id": "max",
+      "name": "Max",
+      "dev": "Gyan",
+      "cat": "AI",
+      "sub": "AI chat assistant",
+      "about": "Max is a fast, clean AI chat app with an original design: conversation list, streaming replies and settings.",
+      "whatsNew": "1.0.0: first release.",
+      "package": "com.gyan.max",
+      "versionName": "1.0.0",
+      "versionCode": 1,
+      "sizeBytes": 17457225,
+      "downloadUrl": "https://raw.githubusercontent.com/Rout-Pro/max/main/releases/Max-v1.0.0.apk",
+      "archive": "apk",
+      "sha256": "c2d9901693ac463b6275f840eae6b6cd3322a481317aa859a2398b7d4ef02738",
+      "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/max-banner.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/max-shot1.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/max-shot2.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/max-shot3.png"
+      ],
+      "rating": null,
+      "downloads": 0,
+      "devVerified": true,
+      "videoUrl": null,
+      "history": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-05",
+          "notes": "First release."
+        }
+      ],
+      "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
+      "beta": null,
+      "price": "Free",
+      "free": true,
+      "ageRating": "Teen",
+      "dataSafety": {
+        "collected": "Conversations and settings are stored on your phone. Messages you send for AI replies go to the AI provider configured in the app; the developer runs no server that receives them.",
+        "shared": "Shared only with the AI provider used to answer your messages. Nothing is sold.",
+        "note": "Developer-declared. AI replies can be inaccurate. The exact permission list is read from the APK in the safety check before install."
+      },
+      "languages": [
+        "English"
+      ],
+      "minSdk": 26,
+      "architectures": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "tags": [
+        "ai",
+        "chat",
+        "assistant",
+        "messages"
+      ],
+      "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
+    },
+    {
+      "id": "routx",
+      "name": "RoutX",
+      "dev": "Gyan",
+      "cat": "Tools",
+      "sub": "Terminal + Kali + KaliGPT + searchable Tools sidebar (50+ tools)",
+      "about": "RoutX is a black & red Android terminal and Linux environment by Gyan, based on Termux (GPLv3 only; terminal libraries Apache 2.0, full source at github.com/Rout-Pro/routx). Bottom dock: Terminal, Linux, KaliGPT, OSINT, Settings. Tap the small Tools button on the left edge for the searchable categorized Tools sidebar (Linux, OSINT, Networking, Security own-system, Utilities, Programming) with 50+ safe tools - each shows installed status and one tap installs then runs it in the terminal. OSINT tools check public information only; security tools are for your own systems only. No phishing, bombing or brute-force tools. Networking tools are for your own network only. Tap Linux and Kali Linux installs automatically inside RoutX using the official Kali NetHunter Rootless method (proot, no root) with live progress, then the Kali shell opens by itself; later taps open Kali directly. Tap KaliGPT to fetch and run the official upstream installer of KaliGPT by Krishna Dwivedi | SudoHopeX (SudoHopeX Non-Commercial Software License 2025, non-commercial use only; not bundled in RoutX) and enter your own API key in the terminal. The Android package name stays com.termux because bootstrap paths are hardcoded - if official Termux is installed, uninstall it first if Android reports a signature conflict. Use Kali/KaliGPT only for lawful, ethical security work.",
+      "whatsNew": "v1.1.1: PhoneScope added to OSINT sidebar - original RoutX phone number metadata lookup (validity, country/region, carrier, time zone, line type, formats) using the phonenumbers library; public metadata only, no live location or tracking. Command suggestion chips above the dock: context commands for Terminal/Kali/KaliGPT/tool sessions plus recent history; tap to insert or run.",
+      "package": "com.termux",
+      "versionName": "1.1.1",
+      "versionCode": 1101,
+      "sizeBytes": 33538023,
+      "downloadUrl": "https://github.com/Rout-Pro/routx/releases/download/store/RoutX-v1.1.1-arm64.apk",
+      "archive": "apk",
+      "sha256": "2a33e6742b1bbe80ee891c9c01f3694b612601866dfb06075d2be8483e1a404c",
+      "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/routx-banner.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/routx-shot1.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/routx-shot2.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/routx-shot3.png"
+      ],
+      "rating": null,
+      "downloads": 0,
+      "devVerified": true,
+      "videoUrl": null,
+      "history": [
+        {
+          "version": "1.0.5",
+          "date": "2026-12-18",
+          "notes": "v1.0.5: Tools sidebar (small left-edge button) with Kali, KaliGPT, OSINT and networking tools. OSINT dock entry: Sherlock public username finder with privacy warning. Nmap, Netcat, Ping, Traceroute and RustScan one-tap install/run with target prompt; own-network educational use only."
+        },
+        {
+          "version": "1.0.3",
+          "date": "2026-12-18",
+          "notes": "Kali/KaliGPT install mirror fix - official mirror pinned, quiet logs."
+        },
+        {
+          "version": "1.0.2",
+          "date": "2026-12-18",
+          "notes": "Stable signing (one-time uninstall if updating from <=1.0.1 conflicts), Kali wget/libssl repair + verified download tools, Kali header every launch, MOTD migration fix."
+        },
+        {
+          "version": "1.0.1",
+          "date": "2026-12-18",
+          "notes": "Dragon/KaliGPT dock icons, full RoutX branding, Welcome to RoutX MOTD, session/installer audit fixes."
+        },
+        {
+          "version": "1.0.0",
+          "date": "2026-12-18",
+          "notes": "First release: black & red terminal, bottom dock, one-tap Kali rootless install, one-tap KaliGPT upstream install."
+        }
+      ],
+      "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
+      "beta": null,
+      "price": "Free",
+      "free": true,
+      "ageRating": "Teen",
+      "dataSafety": {
+        "collected": "Commands, files and keys stay on your phone. RoutX has no account and no developer server. Kali and KaliGPT are downloaded from their official upstream sources only when you tap Install; your KaliGPT API key is entered in the terminal and stored by KaliGPT on your phone only.",
+        "shared": "Nothing is shared with the developer. Network traffic goes to the package/Kali/KaliGPT/AI services you choose to use from the terminal.",
+        "note": "Developer-declared. A terminal can run powerful commands - only run commands and tools you trust, and use Kali/KaliGPT only for lawful, ethical security work. The exact permission list is read from the APK in the safety check before install."
+      },
+      "languages": [
+        "English"
+      ],
+      "minSdk": 21,
+      "architectures": [
+        "arm64-v8a"
+      ],
+      "tags": [
+        "terminal",
+        "linux",
+        "shell",
+        "kali",
+        "nethunter",
+        "kaligpt",
+        "proot",
+        "osint",
+        "sherlock",
+        "nmap",
+        "netcat",
+        "ping",
+        "traceroute",
+        "rustscan",
+        "networking",
+        "ubuntu",
+        "python",
+        "php",
+        "tools",
+        "phonescope",
+        "phone",
+        "metadata",
+        "suggestions"
+      ],
+      "supportUrl": "https://github.com/Rout-Pro/r2-store/issues",
+      "versionHistory": [
+        {
+          "versionName": "1.1.1",
+          "versionCode": 1101,
+          "date": "2026-12-18",
+          "notes": "v1.1.1: PhoneScope added to OSINT sidebar - original RoutX phone number metadata lookup (validity, country/region, carrier, time zone, line type, formats) using the phonenumbers library; public metadata only, no live location or tracking. Command suggestion chips above the dock: context commands for Terminal/Kali/KaliGPT/tool sessions plus recent history; tap to insert or run."
+        },
+        {
+          "versionName": "1.1.0",
+          "versionCode": 1100,
+          "date": "2026-12-18",
+          "notes": "v1.1.0: Searchable categorized Tools sidebar (Linux, OSINT, Networking, Security own-system, Utilities, Programming) with 50+ one-tap install/run tools from the termuxcommands.com inventory: NixSINT, WebOSINT, Helix, Enola, Blackbird, Mr.Holmes, ReconDog, GhostTrack, Tookie-OSINT, Aliens Eye, PhoneInfoga and more OSINT; DNS Lookup, Httpx, Subfinder, Cloudflared, Wget; Nikto/SQLMap own-system only with warnings; Bottom, GnuPG, Htop, Weather, Fastfetch, Neofetch, CMatrix, Lolcat, Apache, Encrypto; Python, PHP, Ubuntu. No phishing, bombing or brute-force tools."
+        }
+      ]
+    },
+    {
+      "id": "sora",
+      "name": "Sora",
+      "dev": "Gyan",
+      "cat": "Tools",
+      "sub": "Liquid Glass browser - core engine, multi-search, AI failover, Shield",
+      "about": "Sora Browser 3.0 is a flagship Liquid Glass hybrid browser by Gyan: the approved HTML UI runs over a native multi-tab WebView engine. Cosmic-eye looping background video (or your own MP4) with blur, dim and glass sliders, coral starburst greeting, Ask Sora composer with Nano Banana 3 iridescent animation and keyboard-lock layout, floating plus popover, sidebar drawer, history, bookmarks, tab spaces and a bottom dock at the screen edge. Sora Shield blocks ad and tracker requests at network level with live stats and cookie-banner auto-block. Real downloads, video sniffer, reader mode, find in page, desktop site, force dark, voice search, QR, background audio, picture-in-picture, tab hibernation and biometric-locked incognito. Sora AI (Spark summary, Ask Sora, instant answers, select-to-ask, Hindi/English translate) uses your own Gemini, Groq or OpenRouter key entered in Settings and stored encrypted in-app only; without a key it shows NOT CONFIGURED.",
+      "whatsNew": "Premium polish: top restored to full eye video with no blurred box, near-clear glass composer showing the eye softly blurred, dock last at the true bottom edge with nothing below it, refined icons and spacing on every page.",
+      "package": "com.gyan.sora",
+      "versionName": "3.4.7",
+      "versionCode": 16,
+      "sizeBytes": 3680202,
+      "downloadUrl": "https://github.com/Rout-Pro/sora/releases/download/store/Sora-arm64.apk",
+      "archive": "apk",
+      "sha256": "eb4c5d0c2250e167d6e6c298b93c4f9d61e380769927b75f9811df11256583e5",
+      "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/sora-banner.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/sora-v347-home.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/sora-v347-tools.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/sora-v347-tabs.png"
+      ],
+      "rating": null,
+      "downloads": 0,
+      "devVerified": true,
+      "videoUrl": null,
+      "history": [
+        {
+          "version": "3.4.7",
+          "date": "2026-12-20",
+          "notes": "Premium polish: top restored to full eye video with no blurred box, near-clear glass composer showing the eye softly blurred, dock last at the true bottom edge with nothing below it, refined icons and spacing on every page."
+        },
+        {
+          "version": "3.4.6",
+          "date": "2026-12-20",
+          "notes": "Root-cause glass fix: the background eye video layer previously ended above the dock and a heavy bottom dim washed the composer opaque grey. The video now spans the full screen under the composer and dock, dim is light and even, and composer/dock glass alpha is about 0.08-0.10 with real backdrop blur, so the eye shows softly blurred through both with sharp readable text. Layout unchanged."
+        },
+        {
+          "date": "2026-12-20",
+          "notes": "Composer glass fix: the Ask Sora typing bar now uses the same neutral smoky translucent Liquid Glass as the Shield capsule, so the eye video shows softly blurred through it. System gesture/navigation bar is hidden immersive-style, so no white line or extra strip sits below the dock; dock stays at the true bottom edge. Layout unchanged.",
+          "version": "3.4.5"
+        },
+        {
+          "version": "3.4.4",
+          "date": "2026-12-20",
+          "notes": "True Liquid Glass restoration: neutral smoky translucent Shield capsule (green status dot only) with real backdrop blur so the wallpaper shows softly blurred through it, and the same authentic glass material across home, composer, dock, popover, drawer, dialogs, cards and all screens. Layout, positions and features unchanged; dock sits at the bottom edge with no extra strip below it."
+        },
+        {
+          "version": "3.4.3",
+          "date": "2026-12-20",
+          "notes": "Visual skin only: ultra-frosted Liquid Glass materials, fine glass borders, specular rims, soft shadows, signature glowing Sora Shield Active capsule, premium composer/search styling across home, browsing, tabs, bookmarks, history, downloads, settings, drawer and AI sheets. Layout, positions, navigation and all functionality preserved; black-screen fallback/watchdog startup preserved."
+        },
+        {
+          "version": "3.4.2",
+          "date": "2026-12-20",
+          "notes": "Black-screen launch fix: instant native fallback home with search + Retry UI, 5s UI watchdog with visible error status, opaque UI WebView start (no transparent hardware layer), deferred non-essential startup init, delayed background video, renderer/console diagnostics. All features preserved."
+        },
+        {
+          "version": "3.3.0",
+          "date": "2026-12-20",
+          "notes": "3.3 Agent + Vault: Spark Agent mode extracts prices/specs/tables/links/contacts into a comparison card with guided commands (cheapest, highlight dates, scroll to reviews) and a confirmation gate before any click/submit/navigation - never auto-fills password, payment or personal fields. Pinch-to-summarize (Settings > Gestures, haptic). Read Aloud Hindi/English TTS with floating bar (play/pause, 1x/1.25x/1.5x/2x, skip paragraph) and Origin Island/MediaSession controls with screen off. Private Vault (fingerprint/PIN, internal storage, gallery-hidden) with Download to Vault in the quality picker, Move to Vault for downloads/bookmarks and in-app video/photo viewer. Translate page Hindi/English/Auto with layout preserved and Show Original banner. Auto-archive tabs (Never/24h/7d, default 7d) with Archived restore, and Save Offline readability pages in Bookmarks > Offline Library with keyword search. Same Liquid Glass UI, keyboard, dock, eye video, popover, Nano, Origin, Shield, downloader, engine and search."
+        },
+        {
+          "version": "3.2.0",
+          "date": "2026-12-20",
+          "notes": "3.2 Core Engine: max 4 hot tabs with freeze/restore, renderer-crash recovery, offline cache, pre-connect, Engine diagnostics + Turbo Mode. Streaming AI failover Groq/Gemini/OpenRouter/Pollinations with keys in Settings (encrypted in-app). Multi-search registry Google, DuckDuckGo, Brave, Bing, Startpage, Yahoo, YouTube (composer pill + Settings sync), smart UTF-8 URL router, live autocomplete, clean mobile Chrome UA, back/forward toolbar. AI answer card OFF by default (Settings toggle); Spark/Ask Sora explicit. Same Liquid Glass UI, eye video, Origin Island, Shield and video downloader."
+        },
+        {
+          "version": "3.1.0",
+          "date": "2026-12-20",
+          "notes": "3.1 major upgrade: set Sora as default browser for Origin Island Copy & Go, smart clipboard pill (Open Link / Download Video), live download & media pills, 4-layer Sora Shield with 16k+ ad/tracker domains, cosmetic + popup + anti-adblock cleanup, per-site whitelist, universal video downloader (page sniffer, quality picker, multi-thread pause/resume, HLS merge to Downloads/Sora), split-screen dual tabs, fullscreen video gestures, Burn button, Save as PDF, theme-color tint and userscripts. Same Liquid Glass UI, eye video and Nano Banana composer."
+        },
+        {
+          "version": "3.0.0",
+          "date": "2026-12-20",
+          "notes": "3.0 hybrid rebuild matching the approved Nano Banana preview: eye-video home, Nano Banana composer aura, keyboard-lock layout, dock at the bottom edge with no gesture strip, premium icons and app icon, tab spaces, video sniffer, PiP, background audio and Sora AI with your own key in Settings."
+        },
+        {
+          "version": "1.1.0",
+          "date": "2026-12-18",
+          "notes": "v1.1.0 flagship: one-handed lower-third search with shortcuts upper-middle, blocked + MB-saved stats, swipe search bar to switch tabs / swipe up for tab grid, pull to refresh, background audio with media controls, tab hibernation after 10 minutes with thumbnails, pro downloads (pause/resume/open/share), optional biometric lock for incognito and downloads, OLED reader mode, algorithmic darkening, WebRTC mic/camera, Material 3 #0A0A0F theme."
+        },
+        {
+          "version": "1.0.0",
+          "date": "2026-12-18",
+          "notes": "First release of Sora Browser."
+        }
+      ],
+      "shotsNote": "Preview renders of the shipped HTML UI (393x852), not phone screenshots.",
+      "beta": null,
+      "price": "Free",
+      "free": true,
+      "ageRating": "Teen",
+      "dataSafety": {
+        "collected": "History, bookmarks, shortcuts, background video and your AI API key (encrypted) stay on your phone. Sora has no account and no developer server. Websites you open receive your requests directly; Sora AI sends your question/page text to the AI provider whose key you entered.",
+        "shared": "Nothing is shared by Sora with the developer. Downloads go to your Downloads folder.",
+        "note": "Developer-declared, not independently audited. Incognito tabs do not save history and clear cache and form data when closed; third-party cookies are blocked in incognito tabs."
+      },
+      "languages": [
+        "English"
+      ],
+      "minSdk": 24,
+      "architectures": [
+        "universal"
+      ],
+      "tags": [
+        "browser",
+        "web",
+        "adblock",
+        "ad-blocker",
+        "incognito",
+        "tabs",
+        "ai",
+        "search",
+        "download",
+        "dark",
+        "glass",
+        "sora",
+        "drop",
+        "passwords",
+        "notes",
+        "devtools",
+        "widget"
+      ],
+      "supportUrl": "https://github.com/Rout-Pro/sora/issues",
+      "versionHistory": [
+        {
+          "date": "2026-12-20",
+          "notes": "Composer glass fix: the Ask Sora typing bar now uses the same neutral smoky translucent Liquid Glass as the Shield capsule, so the eye video shows softly blurred through it. System gesture/navigation bar is hidden immersive-style, so no white line or extra strip sits below the dock; dock stays at the true bottom edge. Layout unchanged.",
+          "versionCode": 14,
+          "versionName": "3.4.5"
+        },
+        {
+          "versionName": "3.4.4",
+          "versionCode": 13,
+          "date": "2026-12-20",
+          "notes": "True Liquid Glass restoration: neutral smoky translucent Shield capsule (green status dot only) with real backdrop blur so the wallpaper shows softly blurred through it, and the same authentic glass material across home, composer, dock, popover, drawer, dialogs, cards and all screens. Layout, positions and features unchanged; dock sits at the bottom edge with no extra strip below it."
+        },
+        {
+          "versionName": "3.4.1",
+          "versionCode": 10,
+          "date": "2026-12-20",
+          "notes": "Startup crash fix: hardened launch, battery receiver flag, deferred heavy init, minification off."
+        },
+        {
+          "versionName": "3.4.0",
+          "versionCode": 9,
+          "notes": "Sora Drop, encrypted passwords, mini-browser, notes/clipper, scroll-hide, anti-fingerprint, widget, shortcuts, per-site controls, DevTools, backup/restore."
+        },
+        {
+          "versionName": "3.0.0",
+          "versionCode": 5,
+          "date": "2026-12-20",
+          "notes": "3.0 hybrid rebuild matching the approved Nano Banana preview: eye-video home, Nano Banana composer aura, keyboard-lock layout, dock at the bottom edge with no gesture strip, premium icons and app icon, tab spaces, video sniffer, PiP, background audio and Sora AI with your own key in Settings."
+        },
+        {
+          "versionName": "2.0.0",
+          "versionCode": 3,
+          "notes": "Liquid Glass flagship UI matching the HTML preview."
+        },
+        {
+          "versionName": "1.1.0",
+          "versionCode": 2,
+          "date": "2026-12-18",
+          "notes": "v1.1.0 flagship: one-handed lower-third search with shortcuts upper-middle, blocked + MB-saved stats, swipe search bar to switch tabs / swipe up for tab grid, pull to refresh, background audio with media controls, tab hibernation after 10 minutes with thumbnails, pro downloads (pause/resume/open/share), optional biometric lock for incognito and downloads, OLED reader mode, algorithmic darkening, WebRTC mic/camera, Material 3 #0A0A0F theme."
+        },
+        {
+          "versionName": "1.0.0",
+          "versionCode": 1,
+          "date": "2026-12-18",
+          "notes": "First release of Sora Browser."
+        }
+      ]
+    },
+    {
+      "id": "soraai",
+      "name": "Sora AI",
+      "dev": "Gyan",
+      "cat": "AI",
+      "sub": "AI character - voice, memory, personality",
+      "about": "Sora is an original AI character by Gyan who lives on your phone: a cinematic sci-fi character presence you talk to by voice in Hindi, Hinglish or English. Choose her personality (Assistant, Mentor, Best Friend or your own custom), she remembers your name and what you tell her to remember, keeps notes and reminders, and helps with everyday things by voice: open apps, play YouTube/music, search the web, weather, time, battery, storage, torch and volume. Call mode keeps the conversation going hands-free like a phone call, with listening, thinking and speaking character states. General AI conversation uses your own Gemini API key entered only inside the app and stored encrypted on the phone; without a key the AI brain is honestly NOT CONFIGURED and local commands still work. No fake replies, no bundled model, no developer server. All artwork and interface are original.",
+      "whatsNew": "v2.0.0 flagship UI: original luminous light-character center stage with wired MEMORY / SKILLS / CHARACTER / SETTING nodes, YOUR WORLD daily picks (your memory + live headlines), VISUAL HUB cards and prompts, VOICE | NOTES panel, and a full-screen call screen with timer, Speaker, Mute, Pocket and End. All v1 voice, memory and command features kept.",
+      "package": "com.gyan.soraai",
+      "versionName": "2.0.0",
+      "versionCode": 2,
+      "sizeBytes": 161420,
+      "downloadUrl": "https://github.com/Rout-Pro/sora-ai/releases/download/store/SoraAI-arm64.apk",
+      "archive": "apk",
+      "sha256": "75196b75686c9dd81114b465902d8ec6dd1c69af1e2c978667544421dacad2b8",
+      "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/soraai-v2-banner.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/soraai-v2-shot1.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/soraai-shot2.png",
+        "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/soraai-shot3.png"
+      ],
+      "rating": null,
+      "downloads": 0,
+      "devVerified": true,
+      "videoUrl": null,
+      "history": [
+        {
+          "version": "2.0.0",
+          "date": "2026-12-18",
+          "notes": "Flagship character UI with wired nodes, Your World, Visual Hub and call screen."
+        },
+        {
+          "version": "1.0.0",
+          "date": "2026-12-18",
+          "notes": "First release of Sora AI."
+        }
+      ],
+      "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
+      "beta": null,
+      "price": "Free",
+      "free": true,
+      "ageRating": "Teen",
+      "dataSafety": {
+        "collected": "Memory, notes, reminders and your API key stay on your phone (key encrypted with Android KeyStore). Sora has no account and no developer server. If you add a Gemini key, your questions and memory summary go to Google Gemini to generate replies. Weather uses wttr.in.",
+        "shared": "Nothing is shared by Sora with the developer.",
+        "note": "Developer-declared, not independently audited. Voice recognition and text-to-speech use your phone's services."
+      },
+      "languages": [
+        "English",
+        "Hindi"
+      ],
+      "minSdk": 26,
+      "architectures": [
+        "universal"
+      ],
+      "tags": [
+        "ai",
+        "assistant",
+        "voice",
+        "character",
+        "memory",
+        "personality",
+        "hindi",
+        "hinglish",
+        "sora",
+        "companion",
+        "your-world",
+        "visual-hub",
+        "call-mode"
+      ],
+      "supportUrl": "https://github.com/Rout-Pro/sora-ai/issues",
+      "versionHistory": [
+        {
+          "versionName": "2.0.0",
+          "versionCode": 2,
+          "date": "2026-12-18",
+          "notes": "v2.0.0 flagship UI: original luminous light-character center stage with wired MEMORY / SKILLS / CHARACTER / SETTING nodes, YOUR WORLD daily picks (your memory + live headlines), VISUAL HUB cards and prompts, VOICE | NOTES panel, and a full-screen call screen with timer, Speaker, Mute, Pocket and End. All v1 voice, memory and command features kept."
+        },
+        {
+          "versionName": "1.0.0",
+          "versionCode": 1,
+          "date": "2026-12-18",
+          "notes": "First release of Sora AI."
+        }
+      ]
     }
-   ],
-   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
-   "beta": null,
-   "price": "Free",
-   "free": true,
-   "ageRating": "Teen",
-   "dataSafety": {
-    "collected": "Profiles, watch lists and preferences are stored on your phone. Streaming, catalog, membership/payment and push services are NOT CONFIGURED in this build, so no viewing data is sent to a developer server.",
-    "shared": "Nothing is shared with the developer or third parties in this build. If online services are configured in a future version, this section will be updated before release.",
-    "note": "Developer-declared. The exact permission list is read from the APK in the safety check before install."
-   },
-   "languages": [
-    "English",
-    "Hindi"
-   ],
-   "minSdk": 26,
-   "architectures": [
-    "arm64-v8a"
-   ],
-   "tags": [
-    "movies",
-    "shows",
-    "player",
-    "entertainment",
-    "streaming"
-   ],
-   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
-  },
-  {
-   "id": "agentx",
-   "name": "AGENT X",
-   "dev": "Gyan",
-   "cat": "AI",
-   "sub": "AI agent platform",
-   "about": "AGENT X is a native AI agent platform: a streaming Playground with your own API key, multi-agent orchestration and a workflow builder.",
-   "whatsNew": "2.0.1: slim build, streaming playground, orchestration.",
-   "package": "com.gyan.agentx",
-   "versionName": "2.0.1",
-   "versionCode": 4,
-   "sizeBytes": 17124611,
-   "downloadUrl": "https://raw.githubusercontent.com/Rout-Pro/agent-x/main/releases/AgentX-v2.0.1.zip",
-   "archive": "zip",
-   "sha256": null,
-   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/agentx-banner.png",
-   "screenshots": [
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/agentx-shot1.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/agentx-shot2.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/agentx-shot3.png"
-   ],
-   "rating": null,
-   "downloads": 0,
-   "devVerified": true,
-   "videoUrl": null,
-   "history": [
-    {
-     "version": "2.0.1",
-     "date": "2026-12-06",
-     "notes": "Slim build, streaming playground, orchestration."
-    },
-    {
-     "version": "2.0.0",
-     "date": "2026-12-05",
-     "notes": "Gemini streaming, workflow builder, on-device AI, sync."
-    }
-   ],
-   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
-   "beta": null,
-   "price": "Free",
-   "free": true,
-   "ageRating": "Teen",
-   "dataSafety": {
-    "collected": "Your API key, agents and workflows are stored on your phone. Prompts you run are sent to the AI provider you configure with your own key; the developer runs no server that receives them.",
-    "shared": "Shared only with the AI provider you choose and configure, so it can answer. Nothing is sold.",
-    "note": "Developer-declared. Never paste your API key anywhere except inside the app. The exact permission list is read from the APK in the safety check before install."
-   },
-   "languages": [
-    "English"
-   ],
-   "minSdk": 28,
-   "architectures": [
-    "arm64-v8a"
-   ],
-   "tags": [
-    "ai",
-    "agent",
-    "workflow",
-    "playground",
-    "automation"
-   ],
-   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
-  },
-  {
-   "id": "rout",
-   "name": "Rout",
-   "dev": "Gyan",
-   "cat": "Create",
-   "sub": "AI image & video studio",
-   "about": "Rout is the studio app for ROUT AI, Gyan's own generation platform with the R-Series models.",
-   "whatsNew": "1.0.0: first release.",
-   "package": "com.gyan.rout",
-   "versionName": "1.0.0",
-   "versionCode": 1,
-   "sizeBytes": 17429945,
-   "downloadUrl": "https://raw.githubusercontent.com/Rout-Pro/rout/main/releases/Rout-v1.0.0.apk",
-   "archive": "apk",
-   "sha256": "80dea520819f33519505ed3f5fb02f336c9f29cd568ba81fd9f98ac7fe606aaa",
-   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/rout-banner.png",
-   "screenshots": [
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/rout-shot1.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/rout-shot2.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/rout-shot3.png"
-   ],
-   "rating": null,
-   "downloads": 0,
-   "devVerified": true,
-   "videoUrl": null,
-   "history": [
-    {
-     "version": "1.0.0",
-     "date": "2026-12-05",
-     "notes": "First release."
-    }
-   ],
-   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
-   "beta": null,
-   "price": "Free",
-   "free": true,
-   "ageRating": "Teen",
-   "dataSafety": {
-    "collected": "Prompts you type are sent to the image/video generation service so it can create your result. Creations and settings are kept on your phone / in the app.",
-    "shared": "Your prompt is shared with the generation provider only to produce the image or video you asked for. Nothing is sold.",
-    "note": "Developer-declared. AI-generated images and video can be inaccurate; check results before sharing. The exact permission list is read from the APK in the safety check before install."
-   },
-   "languages": [
-    "English"
-   ],
-   "minSdk": 26,
-   "architectures": [
-    "arm64-v8a",
-    "armeabi-v7a",
-    "x86",
-    "x86_64"
-   ],
-   "tags": [
-    "ai",
-    "image",
-    "video",
-    "generation",
-    "studio"
-   ],
-   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
-  },
-  {
-   "id": "max",
-   "name": "Max",
-   "dev": "Gyan",
-   "cat": "AI",
-   "sub": "AI chat assistant",
-   "about": "Max is a fast, clean AI chat app with an original design: conversation list, streaming replies and settings.",
-   "whatsNew": "1.0.0: first release.",
-   "package": "com.gyan.max",
-   "versionName": "1.0.0",
-   "versionCode": 1,
-   "sizeBytes": 17457225,
-   "downloadUrl": "https://raw.githubusercontent.com/Rout-Pro/max/main/releases/Max-v1.0.0.apk",
-   "archive": "apk",
-   "sha256": "c2d9901693ac463b6275f840eae6b6cd3322a481317aa859a2398b7d4ef02738",
-   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/max-banner.png",
-   "screenshots": [
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/max-shot1.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/max-shot2.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/max-shot3.png"
-   ],
-   "rating": null,
-   "downloads": 0,
-   "devVerified": true,
-   "videoUrl": null,
-   "history": [
-    {
-     "version": "1.0.0",
-     "date": "2026-12-05",
-     "notes": "First release."
-    }
-   ],
-   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
-   "beta": null,
-   "price": "Free",
-   "free": true,
-   "ageRating": "Teen",
-   "dataSafety": {
-    "collected": "Conversations and settings are stored on your phone. Messages you send for AI replies go to the AI provider configured in the app; the developer runs no server that receives them.",
-    "shared": "Shared only with the AI provider used to answer your messages. Nothing is sold.",
-    "note": "Developer-declared. AI replies can be inaccurate. The exact permission list is read from the APK in the safety check before install."
-   },
-   "languages": [
-    "English"
-   ],
-   "minSdk": 26,
-   "architectures": [
-    "arm64-v8a",
-    "armeabi-v7a",
-    "x86",
-    "x86_64"
-   ],
-   "tags": [
-    "ai",
-    "chat",
-    "assistant",
-    "messages"
-   ],
-   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
-  },
-  {
-   "id": "routx",
-   "name": "RoutX",
-   "dev": "Gyan",
-   "cat": "Tools",
-   "sub": "Terminal + Kali + KaliGPT + searchable Tools sidebar (50+ tools)",
-   "about": "RoutX is a black & red Android terminal and Linux environment by Gyan, based on Termux (GPLv3 only; terminal libraries Apache 2.0, full source at github.com/Rout-Pro/routx). Bottom dock: Terminal, Linux, KaliGPT, OSINT, Settings. Tap the small Tools button on the left edge for the searchable categorized Tools sidebar (Linux, OSINT, Networking, Security own-system, Utilities, Programming) with 50+ safe tools - each shows installed status and one tap installs then runs it in the terminal. OSINT tools check public information only; security tools are for your own systems only. No phishing, bombing or brute-force tools. Networking tools are for your own network only. Tap Linux and Kali Linux installs automatically inside RoutX using the official Kali NetHunter Rootless method (proot, no root) with live progress, then the Kali shell opens by itself; later taps open Kali directly. Tap KaliGPT to fetch and run the official upstream installer of KaliGPT by Krishna Dwivedi | SudoHopeX (SudoHopeX Non-Commercial Software License 2025, non-commercial use only; not bundled in RoutX) and enter your own API key in the terminal. The Android package name stays com.termux because bootstrap paths are hardcoded - if official Termux is installed, uninstall it first if Android reports a signature conflict. Use Kali/KaliGPT only for lawful, ethical security work.",
-   "whatsNew": "v1.1.1: PhoneScope added to OSINT sidebar - original RoutX phone number metadata lookup (validity, country/region, carrier, time zone, line type, formats) using the phonenumbers library; public metadata only, no live location or tracking. Command suggestion chips above the dock: context commands for Terminal/Kali/KaliGPT/tool sessions plus recent history; tap to insert or run.",
-   "package": "com.termux",
-   "versionName": "1.1.1",
-   "versionCode": 1101,
-   "sizeBytes": 33538023,
-   "downloadUrl": "https://github.com/Rout-Pro/routx/releases/download/store/RoutX-v1.1.1-arm64.apk",
-   "archive": "apk",
-   "sha256": "2a33e6742b1bbe80ee891c9c01f3694b612601866dfb06075d2be8483e1a404c",
-   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/routx-banner.png",
-   "screenshots": [
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/routx-shot1.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/routx-shot2.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/routx-shot3.png"
-   ],
-   "rating": null,
-   "downloads": 0,
-   "devVerified": true,
-   "videoUrl": null,
-   "history": [
-    {
-     "version": "1.0.5",
-     "date": "2026-12-18",
-     "notes": "v1.0.5: Tools sidebar (small left-edge button) with Kali, KaliGPT, OSINT and networking tools. OSINT dock entry: Sherlock public username finder with privacy warning. Nmap, Netcat, Ping, Traceroute and RustScan one-tap install/run with target prompt; own-network educational use only."
-    },
-    {
-     "version": "1.0.3",
-     "date": "2026-12-18",
-     "notes": "Kali/KaliGPT install mirror fix - official mirror pinned, quiet logs."
-    },
-    {
-     "version": "1.0.2",
-     "date": "2026-12-18",
-     "notes": "Stable signing (one-time uninstall if updating from <=1.0.1 conflicts), Kali wget/libssl repair + verified download tools, Kali header every launch, MOTD migration fix."
-    },
-    {
-     "version": "1.0.1",
-     "date": "2026-12-18",
-     "notes": "Dragon/KaliGPT dock icons, full RoutX branding, Welcome to RoutX MOTD, session/installer audit fixes."
-    },
-    {
-     "version": "1.0.0",
-     "date": "2026-12-18",
-     "notes": "First release: black & red terminal, bottom dock, one-tap Kali rootless install, one-tap KaliGPT upstream install."
-    }
-   ],
-   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
-   "beta": null,
-   "price": "Free",
-   "free": true,
-   "ageRating": "Teen",
-   "dataSafety": {
-    "collected": "Commands, files and keys stay on your phone. RoutX has no account and no developer server. Kali and KaliGPT are downloaded from their official upstream sources only when you tap Install; your KaliGPT API key is entered in the terminal and stored by KaliGPT on your phone only.",
-    "shared": "Nothing is shared with the developer. Network traffic goes to the package/Kali/KaliGPT/AI services you choose to use from the terminal.",
-    "note": "Developer-declared. A terminal can run powerful commands - only run commands and tools you trust, and use Kali/KaliGPT only for lawful, ethical security work. The exact permission list is read from the APK in the safety check before install."
-   },
-   "languages": [
-    "English"
-   ],
-   "minSdk": 21,
-   "architectures": [
-    "arm64-v8a"
-   ],
-   "tags": [
-    "terminal",
-    "linux",
-    "shell",
-    "kali",
-    "nethunter",
-    "kaligpt",
-    "proot",
-    "osint",
-    "sherlock",
-    "nmap",
-    "netcat",
-    "ping",
-    "traceroute",
-    "rustscan",
-    "networking",
-    "ubuntu",
-    "python",
-    "php",
-    "tools",
-    "phonescope",
-    "phone",
-    "metadata",
-    "suggestions"
-   ],
-   "supportUrl": "https://github.com/Rout-Pro/r2-store/issues",
-   "versionHistory": [
-    {
-     "versionName": "1.1.1",
-     "versionCode": 1101,
-     "date": "2026-12-18",
-     "notes": "v1.1.1: PhoneScope added to OSINT sidebar - original RoutX phone number metadata lookup (validity, country/region, carrier, time zone, line type, formats) using the phonenumbers library; public metadata only, no live location or tracking. Command suggestion chips above the dock: context commands for Terminal/Kali/KaliGPT/tool sessions plus recent history; tap to insert or run."
-    },
-    {
-     "versionName": "1.1.0",
-     "versionCode": 1100,
-     "date": "2026-12-18",
-     "notes": "v1.1.0: Searchable categorized Tools sidebar (Linux, OSINT, Networking, Security own-system, Utilities, Programming) with 50+ one-tap install/run tools from the termuxcommands.com inventory: NixSINT, WebOSINT, Helix, Enola, Blackbird, Mr.Holmes, ReconDog, GhostTrack, Tookie-OSINT, Aliens Eye, PhoneInfoga and more OSINT; DNS Lookup, Httpx, Subfinder, Cloudflared, Wget; Nikto/SQLMap own-system only with warnings; Bottom, GnuPG, Htop, Weather, Fastfetch, Neofetch, CMatrix, Lolcat, Apache, Encrypto; Python, PHP, Ubuntu. No phishing, bombing or brute-force tools."
-    }
-   ]
-  },
-  {
-   "id": "sora",
-   "name": "Sora",
-   "dev": "Gyan",
-   "cat": "Tools",
-   "sub": "Liquid Glass browser - core engine, multi-search, AI failover, Shield",
-   "about": "Sora Browser 3.0 is a flagship Liquid Glass hybrid browser by Gyan: the approved HTML UI runs over a native multi-tab WebView engine. Cosmic-eye looping background video (or your own MP4) with blur, dim and glass sliders, coral starburst greeting, Ask Sora composer with Nano Banana 3 iridescent animation and keyboard-lock layout, floating plus popover, sidebar drawer, history, bookmarks, tab spaces and a bottom dock at the screen edge. Sora Shield blocks ad and tracker requests at network level with live stats and cookie-banner auto-block. Real downloads, video sniffer, reader mode, find in page, desktop site, force dark, voice search, QR, background audio, picture-in-picture, tab hibernation and biometric-locked incognito. Sora AI (Spark summary, Ask Sora, instant answers, select-to-ask, Hindi/English translate) uses your own Gemini, Groq or OpenRouter key entered in Settings and stored encrypted in-app only; without a key it shows NOT CONFIGURED.",
-   "whatsNew": "Premium polish: top restored to full eye video with no blurred box, near-clear glass composer showing the eye softly blurred, dock last at the true bottom edge with nothing below it, refined icons and spacing on every page.",
-   "package": "com.gyan.sora",
-   "versionName": "3.4.7",
-   "versionCode": 16,
-   "sizeBytes": 3680202,
-   "downloadUrl": "https://github.com/Rout-Pro/sora/releases/download/store/Sora-arm64.apk",
-   "archive": "apk",
-   "sha256": "eb4c5d0c2250e167d6e6c298b93c4f9d61e380769927b75f9811df11256583e5",
-   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/sora-banner.png",
-   "screenshots": [
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/sora-v347-home.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/sora-v347-tools.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/sora-v347-tabs.png"
-   ],
-   "rating": null,
-   "downloads": 0,
-   "devVerified": true,
-   "videoUrl": null,
-   "history": [
-    {
-     "version": "3.4.7",
-     "date": "2026-12-20",
-     "notes": "Premium polish: top restored to full eye video with no blurred box, near-clear glass composer showing the eye softly blurred, dock last at the true bottom edge with nothing below it, refined icons and spacing on every page."
-    },
-    {
-     "version": "3.4.6",
-     "date": "2026-12-20",
-     "notes": "Root-cause glass fix: the background eye video layer previously ended above the dock and a heavy bottom dim washed the composer opaque grey. The video now spans the full screen under the composer and dock, dim is light and even, and composer/dock glass alpha is about 0.08-0.10 with real backdrop blur, so the eye shows softly blurred through both with sharp readable text. Layout unchanged."
-    },
-    {
-     "date": "2026-12-20",
-     "notes": "Composer glass fix: the Ask Sora typing bar now uses the same neutral smoky translucent Liquid Glass as the Shield capsule, so the eye video shows softly blurred through it. System gesture/navigation bar is hidden immersive-style, so no white line or extra strip sits below the dock; dock stays at the true bottom edge. Layout unchanged.",
-     "version": "3.4.5"
-    },
-    {
-     "version": "3.4.4",
-     "date": "2026-12-20",
-     "notes": "True Liquid Glass restoration: neutral smoky translucent Shield capsule (green status dot only) with real backdrop blur so the wallpaper shows softly blurred through it, and the same authentic glass material across home, composer, dock, popover, drawer, dialogs, cards and all screens. Layout, positions and features unchanged; dock sits at the bottom edge with no extra strip below it."
-    },
-    {
-     "version": "3.4.3",
-     "date": "2026-12-20",
-     "notes": "Visual skin only: ultra-frosted Liquid Glass materials, fine glass borders, specular rims, soft shadows, signature glowing Sora Shield Active capsule, premium composer/search styling across home, browsing, tabs, bookmarks, history, downloads, settings, drawer and AI sheets. Layout, positions, navigation and all functionality preserved; black-screen fallback/watchdog startup preserved."
-    },
-    {
-     "version": "3.4.2",
-     "date": "2026-12-20",
-     "notes": "Black-screen launch fix: instant native fallback home with search + Retry UI, 5s UI watchdog with visible error status, opaque UI WebView start (no transparent hardware layer), deferred non-essential startup init, delayed background video, renderer/console diagnostics. All features preserved."
-    },
-    {
-     "version": "3.3.0",
-     "date": "2026-12-20",
-     "notes": "3.3 Agent + Vault: Spark Agent mode extracts prices/specs/tables/links/contacts into a comparison card with guided commands (cheapest, highlight dates, scroll to reviews) and a confirmation gate before any click/submit/navigation - never auto-fills password, payment or personal fields. Pinch-to-summarize (Settings > Gestures, haptic). Read Aloud Hindi/English TTS with floating bar (play/pause, 1x/1.25x/1.5x/2x, skip paragraph) and Origin Island/MediaSession controls with screen off. Private Vault (fingerprint/PIN, internal storage, gallery-hidden) with Download to Vault in the quality picker, Move to Vault for downloads/bookmarks and in-app video/photo viewer. Translate page Hindi/English/Auto with layout preserved and Show Original banner. Auto-archive tabs (Never/24h/7d, default 7d) with Archived restore, and Save Offline readability pages in Bookmarks > Offline Library with keyword search. Same Liquid Glass UI, keyboard, dock, eye video, popover, Nano, Origin, Shield, downloader, engine and search."
-    },
-    {
-     "version": "3.2.0",
-     "date": "2026-12-20",
-     "notes": "3.2 Core Engine: max 4 hot tabs with freeze/restore, renderer-crash recovery, offline cache, pre-connect, Engine diagnostics + Turbo Mode. Streaming AI failover Groq/Gemini/OpenRouter/Pollinations with keys in Settings (encrypted in-app). Multi-search registry Google, DuckDuckGo, Brave, Bing, Startpage, Yahoo, YouTube (composer pill + Settings sync), smart UTF-8 URL router, live autocomplete, clean mobile Chrome UA, back/forward toolbar. AI answer card OFF by default (Settings toggle); Spark/Ask Sora explicit. Same Liquid Glass UI, eye video, Origin Island, Shield and video downloader."
-    },
-    {
-     "version": "3.1.0",
-     "date": "2026-12-20",
-     "notes": "3.1 major upgrade: set Sora as default browser for Origin Island Copy & Go, smart clipboard pill (Open Link / Download Video), live download & media pills, 4-layer Sora Shield with 16k+ ad/tracker domains, cosmetic + popup + anti-adblock cleanup, per-site whitelist, universal video downloader (page sniffer, quality picker, multi-thread pause/resume, HLS merge to Downloads/Sora), split-screen dual tabs, fullscreen video gestures, Burn button, Save as PDF, theme-color tint and userscripts. Same Liquid Glass UI, eye video and Nano Banana composer."
-    },
-    {
-     "version": "3.0.0",
-     "date": "2026-12-20",
-     "notes": "3.0 hybrid rebuild matching the approved Nano Banana preview: eye-video home, Nano Banana composer aura, keyboard-lock layout, dock at the bottom edge with no gesture strip, premium icons and app icon, tab spaces, video sniffer, PiP, background audio and Sora AI with your own key in Settings."
-    },
-    {
-     "version": "1.1.0",
-     "date": "2026-12-18",
-     "notes": "v1.1.0 flagship: one-handed lower-third search with shortcuts upper-middle, blocked + MB-saved stats, swipe search bar to switch tabs / swipe up for tab grid, pull to refresh, background audio with media controls, tab hibernation after 10 minutes with thumbnails, pro downloads (pause/resume/open/share), optional biometric lock for incognito and downloads, OLED reader mode, algorithmic darkening, WebRTC mic/camera, Material 3 #0A0A0F theme."
-    },
-    {
-     "version": "1.0.0",
-     "date": "2026-12-18",
-     "notes": "First release of Sora Browser."
-    }
-   ],
-   "shotsNote": "Preview renders of the shipped HTML UI (393x852), not phone screenshots.",
-   "beta": null,
-   "price": "Free",
-   "free": true,
-   "ageRating": "Teen",
-   "dataSafety": {
-    "collected": "History, bookmarks, shortcuts, background video and your AI API key (encrypted) stay on your phone. Sora has no account and no developer server. Websites you open receive your requests directly; Sora AI sends your question/page text to the AI provider whose key you entered.",
-    "shared": "Nothing is shared by Sora with the developer. Downloads go to your Downloads folder.",
-    "note": "Developer-declared, not independently audited. Incognito tabs do not save history and clear cache and form data when closed; third-party cookies are blocked in incognito tabs."
-   },
-   "languages": [
-    "English"
-   ],
-   "minSdk": 24,
-   "architectures": [
-    "universal"
-   ],
-   "tags": [
-    "browser",
-    "web",
-    "adblock",
-    "ad-blocker",
-    "incognito",
-    "tabs",
-    "ai",
-    "search",
-    "download",
-    "dark",
-    "glass",
-    "sora",
-    "drop",
-    "passwords",
-    "notes",
-    "devtools",
-    "widget"
-   ],
-   "supportUrl": "https://github.com/Rout-Pro/sora/issues",
-   "versionHistory": [
-    {
-     "date": "2026-12-20",
-     "notes": "Composer glass fix: the Ask Sora typing bar now uses the same neutral smoky translucent Liquid Glass as the Shield capsule, so the eye video shows softly blurred through it. System gesture/navigation bar is hidden immersive-style, so no white line or extra strip sits below the dock; dock stays at the true bottom edge. Layout unchanged.",
-     "versionCode": 14,
-     "versionName": "3.4.5"
-    },
-    {
-     "versionName": "3.4.4",
-     "versionCode": 13,
-     "date": "2026-12-20",
-     "notes": "True Liquid Glass restoration: neutral smoky translucent Shield capsule (green status dot only) with real backdrop blur so the wallpaper shows softly blurred through it, and the same authentic glass material across home, composer, dock, popover, drawer, dialogs, cards and all screens. Layout, positions and features unchanged; dock sits at the bottom edge with no extra strip below it."
-    },
-    {
-     "versionName": "3.4.1",
-     "versionCode": 10,
-     "date": "2026-12-20",
-     "notes": "Startup crash fix: hardened launch, battery receiver flag, deferred heavy init, minification off."
-    },
-    {
-     "versionName": "3.4.0",
-     "versionCode": 9,
-     "notes": "Sora Drop, encrypted passwords, mini-browser, notes/clipper, scroll-hide, anti-fingerprint, widget, shortcuts, per-site controls, DevTools, backup/restore."
-    },
-    {
-     "versionName": "3.0.0",
-     "versionCode": 5,
-     "date": "2026-12-20",
-     "notes": "3.0 hybrid rebuild matching the approved Nano Banana preview: eye-video home, Nano Banana composer aura, keyboard-lock layout, dock at the bottom edge with no gesture strip, premium icons and app icon, tab spaces, video sniffer, PiP, background audio and Sora AI with your own key in Settings."
-    },
-    {
-     "versionName": "2.0.0",
-     "versionCode": 3,
-     "notes": "Liquid Glass flagship UI matching the HTML preview."
-    },
-    {
-     "versionName": "1.1.0",
-     "versionCode": 2,
-     "date": "2026-12-18",
-     "notes": "v1.1.0 flagship: one-handed lower-third search with shortcuts upper-middle, blocked + MB-saved stats, swipe search bar to switch tabs / swipe up for tab grid, pull to refresh, background audio with media controls, tab hibernation after 10 minutes with thumbnails, pro downloads (pause/resume/open/share), optional biometric lock for incognito and downloads, OLED reader mode, algorithmic darkening, WebRTC mic/camera, Material 3 #0A0A0F theme."
-    },
-    {
-     "versionName": "1.0.0",
-     "versionCode": 1,
-     "date": "2026-12-18",
-     "notes": "First release of Sora Browser."
-    }
-   ]
-  },
-  {
-   "id": "soraai",
-   "name": "Sora AI",
-   "dev": "Gyan",
-   "cat": "AI",
-   "sub": "AI character - voice, memory, personality",
-   "about": "Sora is an original AI character by Gyan who lives on your phone: a cinematic sci-fi character presence you talk to by voice in Hindi, Hinglish or English. Choose her personality (Assistant, Mentor, Best Friend or your own custom), she remembers your name and what you tell her to remember, keeps notes and reminders, and helps with everyday things by voice: open apps, play YouTube/music, search the web, weather, time, battery, storage, torch and volume. Call mode keeps the conversation going hands-free like a phone call, with listening, thinking and speaking character states. General AI conversation uses your own Gemini API key entered only inside the app and stored encrypted on the phone; without a key the AI brain is honestly NOT CONFIGURED and local commands still work. No fake replies, no bundled model, no developer server. All artwork and interface are original.",
-   "whatsNew": "v2.0.0 flagship UI: original luminous light-character center stage with wired MEMORY / SKILLS / CHARACTER / SETTING nodes, YOUR WORLD daily picks (your memory + live headlines), VISUAL HUB cards and prompts, VOICE | NOTES panel, and a full-screen call screen with timer, Speaker, Mute, Pocket and End. All v1 voice, memory and command features kept.",
-   "package": "com.gyan.soraai",
-   "versionName": "2.0.0",
-   "versionCode": 2,
-   "sizeBytes": 161420,
-   "downloadUrl": "https://github.com/Rout-Pro/sora-ai/releases/download/store/SoraAI-arm64.apk",
-   "archive": "apk",
-   "sha256": "75196b75686c9dd81114b465902d8ec6dd1c69af1e2c978667544421dacad2b8",
-   "bannerUrl": "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/soraai-v2-banner.png",
-   "screenshots": [
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/soraai-v2-shot1.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/soraai-shot2.png",
-    "https://raw.githubusercontent.com/Rout-Pro/r2-store/main/images/soraai-shot3.png"
-   ],
-   "rating": null,
-   "downloads": 0,
-   "devVerified": true,
-   "videoUrl": null,
-   "history": [
-    {
-     "version": "2.0.0",
-     "date": "2026-12-18",
-     "notes": "Flagship character UI with wired nodes, Your World, Visual Hub and call screen."
-    },
-    {
-     "version": "1.0.0",
-     "date": "2026-12-18",
-     "notes": "First release of Sora AI."
-    }
-   ],
-   "shotsNote": "Branded PREVIEW graphics, not real screenshots. Real screenshots will replace them when available.",
-   "beta": null,
-   "price": "Free",
-   "free": true,
-   "ageRating": "Teen",
-   "dataSafety": {
-    "collected": "Memory, notes, reminders and your API key stay on your phone (key encrypted with Android KeyStore). Sora has no account and no developer server. If you add a Gemini key, your questions and memory summary go to Google Gemini to generate replies. Weather uses wttr.in.",
-    "shared": "Nothing is shared by Sora with the developer.",
-    "note": "Developer-declared, not independently audited. Voice recognition and text-to-speech use your phone's services."
-   },
-   "languages": [
-    "English",
-    "Hindi"
-   ],
-   "minSdk": 26,
-   "architectures": [
-    "universal"
-   ],
-   "tags": [
-    "ai",
-    "assistant",
-    "voice",
-    "character",
-    "memory",
-    "personality",
-    "hindi",
-    "hinglish",
-    "sora",
-    "companion",
-    "your-world",
-    "visual-hub",
-    "call-mode"
-   ],
-   "supportUrl": "https://github.com/Rout-Pro/sora-ai/issues",
-   "versionHistory": [
-    {
-     "versionName": "2.0.0",
-     "versionCode": 2,
-     "date": "2026-12-18",
-     "notes": "v2.0.0 flagship UI: original luminous light-character center stage with wired MEMORY / SKILLS / CHARACTER / SETTING nodes, YOUR WORLD daily picks (your memory + live headlines), VISUAL HUB cards and prompts, VOICE | NOTES panel, and a full-screen call screen with timer, Speaker, Mute, Pocket and End. All v1 voice, memory and command features kept."
-    },
-    {
-     "versionName": "1.0.0",
-     "versionCode": 1,
-     "date": "2026-12-18",
-     "notes": "First release of Sora AI."
-    }
-   ]
-  }
- ],
- "storeVersionCode": 22,
- "storeVersionName": "3.1.0",
- "storeDownloadUrl": "https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk",
- "storeSizeBytes": 11826271,
- "storeSha256": "7c27cf6711f4c92d2e31168c8ef73db3d9738c58dcec5be2fb6e5189086deb9b",
- "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
+  ],
+  "storeVersionCode": 22,
+  "storeVersionName": "3.1.0",
+  "storeDownloadUrl": "https://github.com/Rout-Pro/r2-store/releases/download/store/R2Store-arm64.apk",
+  "storeSizeBytes": 11826271,
+  "storeSha256": "7c27cf6711f4c92d2e31168c8ef73db3d9738c58dcec5be2fb6e5189086deb9b",
+  "supportUrl": "https://github.com/Rout-Pro/r2-store/issues"
 }
