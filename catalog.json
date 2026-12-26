@@ -1,5 +1,5 @@
 {
-  "version": 64,
+  "version": 65,
   "backend": {
     "enabled": false,
     "baseUrl": "",
@@ -808,14 +808,14 @@
       "cat": "Entertainment",
       "sub": "Liquid glass music player",
       "about": "R2 Music is a premium liquid glass music player for Android: stream and download songs, synced lyrics, parametric EQ with AutoEQ presets, Automix crossfade, offline library, Android Auto and home-screen widgets. Built from the open-source LastWave player (GPL-3.0, by Clash-Projects) and renamed for Gyan. Liquid glass chrome needs Android 12 or newer; older phones get a clean tinted fallback.",
-      "whatsNew": "Song wallpaper now restores your previous home and lock wallpaper when the music pauses or stops.",
+      "whatsNew": "New Floating Origin Island: a compact music pill at the top of every screen with spinning artwork, live EQ bars and artwork colour flow. Tap it to expand into the full Origin Card with seekbar, like, repeat and playback controls. Turn it off anytime in Settings > Now Playing > Controls & Layout > Floating island.",
       "package": "com.gyan.r2music",
-      "versionName": "v2.3.2",
-      "versionCode": 10,
-      "sizeBytes": 41713822,
+      "versionName": "v2.4.0",
+      "versionCode": 11,
+      "sizeBytes": 41747497,
       "downloadUrl": "https://github.com/Rout-Pro/r2-music/releases/download/store/R2Music-arm64.apk",
       "archive": "apk",
-      "sha256": "f308265a721740e2a901bb35edfa13f388dafcc9f72a9f6eb99d9295230649fd",
+      "sha256": "0bef4c08cc5f5f58d037b6968a9ed44f96db881f9e89bb2a464bf94cb5c2da0d",
       "bannerUrl": null,
       "screenshots": [],
       "rating": null,
@@ -823,6 +823,11 @@
       "devVerified": true,
       "videoUrl": null,
       "history": [
+        {
+          "version": "2.3.2",
+          "date": "2026-12-26",
+          "notes": "Song wallpaper now restores your previous home and lock wallpaper when the music pauses or stops."
+        },
         {
           "version": "2.3.1",
           "date": "2026-12-26",
