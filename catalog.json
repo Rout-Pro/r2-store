@@ -1,5 +1,5 @@
 {
-  "version": 63,
+  "version": 64,
   "backend": {
     "enabled": false,
     "baseUrl": "",
@@ -17,7 +17,7 @@
       "dev": "Gyan",
       "cat": "AI",
       "sub": "AI voice assistant (formerly Iris)",
-      "about": "Sora is a personal AI assistant that talks, listens and helps control your phone. Ink Paper edition: voice orb, tools, browser, MCP, memory and emotional Hinglish companion inside. Formerly Iris — same app, new name and design.",
+      "about": "Sora is a personal AI assistant that talks, listens and helps control your phone. Ink Paper edition: voice orb, tools, browser, MCP, memory and emotional Hinglish companion inside. Formerly Iris \u2014 same app, new name and design.",
       "whatsNew": "Ink Paper Claymorphism everywhere, onboarding without Skip with API key entry, Grant All sequential permissions, drawer/dock overlap fix, orb listening/thinking/speaking, no ghost transitions.",
       "package": "com.aura.aura_ui.feature",
       "versionName": "v52",
@@ -808,14 +808,14 @@
       "cat": "Entertainment",
       "sub": "Liquid glass music player",
       "about": "R2 Music is a premium liquid glass music player for Android: stream and download songs, synced lyrics, parametric EQ with AutoEQ presets, Automix crossfade, offline library, Android Auto and home-screen widgets. Built from the open-source LastWave player (GPL-3.0, by Clash-Projects) and renamed for Gyan. Liquid glass chrome needs Android 12 or newer; older phones get a clean tinted fallback.",
-      "whatsNew": "Premium Origin Island music pill with artwork tracker, no duplicate lock-screen card, Song wallpaper in main Settings and on lock screen, settings search finds every R2 setting.",
+      "whatsNew": "Song wallpaper now restores your previous home and lock wallpaper when the music pauses or stops.",
       "package": "com.gyan.r2music",
-      "versionName": "v2.3.1",
-      "versionCode": 9,
-      "sizeBytes": 41713817,
+      "versionName": "v2.3.2",
+      "versionCode": 10,
+      "sizeBytes": 41713822,
       "downloadUrl": "https://github.com/Rout-Pro/r2-music/releases/download/store/R2Music-arm64.apk",
       "archive": "apk",
-      "sha256": "f5e17e1263994527ab864aad555a03672ae5fe1b7bb99131707e963db73533e2",
+      "sha256": "f308265a721740e2a901bb35edfa13f388dafcc9f72a9f6eb99d9295230649fd",
       "bannerUrl": null,
       "screenshots": [],
       "rating": null,
@@ -823,6 +823,11 @@
       "devVerified": true,
       "videoUrl": null,
       "history": [
+        {
+          "version": "2.3.1",
+          "date": "2026-12-26",
+          "notes": "Premium Origin Island music pill with artwork tracker, no duplicate lock-screen card, Song wallpaper in main Settings and on lock screen, settings search finds every R2 setting."
+        },
         {
           "version": "2.3.0",
           "date": "2026-12-26",
