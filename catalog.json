@@ -1,5 +1,5 @@
 {
- "version": 54,
+ "version": 55,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -800,6 +800,61 @@
      "notes": "First release of Sora AI."
     }
    ]
+  },
+  {
+   "id": "r2music",
+   "name": "R2 Music",
+   "dev": "Gyan",
+   "cat": "Entertainment",
+   "sub": "Liquid glass music player",
+   "about": "R2 Music is a premium liquid glass music player for Android: stream and download songs, synced lyrics, parametric EQ with AutoEQ presets, Automix crossfade, offline library, Android Auto and home-screen widgets. Built from the open-source LastWave player (GPL-3.0, by Clash-Projects) and renamed for Gyan. Liquid glass chrome needs Android 12 or newer; older phones get a clean tinted fallback.",
+   "whatsNew": "1.0.0: first R2 Music release. Liquid glass navigation and player, synced lyrics, EQ, Automix, downloads and widgets.",
+   "package": "com.gyan.r2music",
+   "versionName": "1.0.0",
+   "versionCode": 1,
+   "sizeBytes": 41701603,
+   "downloadUrl": "https://github.com/Rout-Pro/r2-music/releases/download/store/R2Music-arm64.apk",
+   "archive": "apk",
+   "sha256": "ad647abcad60569274a2e5f425b63f1cc80edc6a7f8fced942a66a93712bb717",
+   "bannerUrl": null,
+   "screenshots": [],
+   "rating": null,
+   "downloads": 0,
+   "devVerified": true,
+   "videoUrl": null,
+   "history": [
+    {
+     "version": "1.0.0",
+     "date": "2026-12-26",
+     "notes": "First release: liquid glass player, synced lyrics, parametric EQ, Automix, downloads, widgets."
+    }
+   ],
+   "shotsNote": "No screenshots yet. Real phone screenshots will be added after the owner's first test.",
+   "beta": null,
+   "price": "Free",
+   "free": true,
+   "ageRating": "Teen",
+   "dataSafety": {
+    "collected": "Your library, downloads, settings and listening stats stay on your phone. Signing in to your music account is optional and happens inside the app.",
+    "shared": "The app talks to the music and lyrics services you use (for example YouTube Music and LRCLIB). Nothing is sent to a developer server; crash reporting is off in this build.",
+    "note": "Developer-declared. Needs internet and notification permission for playback controls; Android asks first. The exact permission list is read from the APK in the safety check before install."
+   },
+   "languages": [
+    "English"
+   ],
+   "minSdk": 29,
+   "architectures": [
+    "arm64-v8a"
+   ],
+   "tags": [
+    "music",
+    "player",
+    "liquid glass",
+    "lyrics",
+    "equalizer",
+    "downloads"
+   ],
+   "supportUrl": "https://github.com/Rout-Pro/r2-music/issues"
   }
  ],
  "storeVersionCode": 22,
