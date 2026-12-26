@@ -1,5 +1,5 @@
 {
- "version": 61,
+ "version": 62,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -808,14 +808,14 @@
    "cat": "Entertainment",
    "sub": "Liquid glass music player",
    "about": "R2 Music is a premium liquid glass music player for Android: stream and download songs, synced lyrics, parametric EQ with AutoEQ presets, Automix crossfade, offline library, Android Auto and home-screen widgets. Built from the open-source LastWave player (GPL-3.0, by Clash-Projects) and renamed for Gyan. Liquid glass chrome needs Android 12 or newer; older phones get a clean tinted fallback.",
-   "whatsNew": "2.2.4 hotfix: fixes v2.2.3 launch crash (glass sweep sampled its own backdrop layer). Glass UI kept, inline controls use safe translucent material inside the captured layer.",
+   "whatsNew": "2.3.0 big upgrade: Origin Island live progress pill (vivo/iQOO), Room heavy sync with auto-reconnect and guest queue-add, Share R2 Music (APK file or link), Concert mode, Smart alarm, Song wallpaper, download quality 128/320 kbps, lyrics translation Hindi/English, playlist PIN lock.",
    "package": "com.gyan.r2music",
-   "versionName": "2.2.4",
-   "versionCode": 7,
-   "sizeBytes": 41540449,
+   "versionName": "2.3.0",
+   "versionCode": 8,
+   "sizeBytes": 41697429,
    "downloadUrl": "https://github.com/Rout-Pro/r2-music/releases/download/store/R2Music-arm64.apk",
    "archive": "apk",
-   "sha256": "71de1c2942e8d65c24dbba59a98f542b6b1a9a98f6c88fa451c400dce58c157e",
+   "sha256": "a262325e47285b2b08028cb663499ba5f348be545d1b32efcef206ee5135592c",
    "bannerUrl": null,
    "screenshots": [],
    "rating": null,
@@ -823,6 +823,11 @@
    "devVerified": true,
    "videoUrl": null,
    "history": [
+    {
+     "version": "2.3.0",
+     "date": "2026-12-26",
+     "notes": "Origin Island live progress, Room reconnect/seek/heartbeat/queue-add, Share app, Concert mode, Smart alarm, Song wallpaper, 128/320 download quality, Hindi/English lyrics translation, playlist PIN lock."
+    },
     {
      "version": "2.2.4",
      "date": "2026-12-26",
