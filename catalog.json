@@ -1,5 +1,5 @@
 {
-  "version": 59,
+  "version": 60,
   "backend": {
     "enabled": false,
     "baseUrl": "",
@@ -808,14 +808,14 @@
       "cat": "Entertainment",
       "sub": "Liquid glass music player",
       "about": "R2 Music is a premium liquid glass music player for Android: stream and download songs, synced lyrics, parametric EQ with AutoEQ presets, Automix crossfade, offline library, Android Auto and home-screen widgets. Built from the open-source LastWave player (GPL-3.0, by Clash-Projects) and renamed for Gyan. Liquid glass chrome needs Android 12 or newer; older phones get a clean tinted fallback.",
-      "whatsNew": "2.2.2: Mixer presets + Spatial 3D/8D/16D + motion effects are now a liquid-glass tab switch with sliding glass pill; Equalizer and Auto EQ pages get liquid glass (tab switch, graph, response and parametric cards); Origin Island media-session hardening.",
+      "whatsNew": "2.2.3: liquid glass sweep - search header, settings cards, home mood chips, Listen Together tab switches, Audio Controls sheet and connected button groups are now liquid glass; existing glass UI untouched.",
       "package": "com.gyan.r2music",
-      "versionName": "2.2.2",
-      "versionCode": 5,
-      "sizeBytes": 41540411,
+      "versionName": "2.2.3",
+      "versionCode": 6,
+      "sizeBytes": 41540448,
       "downloadUrl": "https://github.com/Rout-Pro/r2-music/releases/download/store/R2Music-arm64.apk",
       "archive": "apk",
-      "sha256": "d8beda6c74b82a6ee439ab03beefc6f250f840879062d291528e67b2615c3c41",
+      "sha256": "4586441a6cc3489677abccbc48efe37804afd76ca729198839cdb4218c5d10d3",
       "bannerUrl": null,
       "screenshots": [],
       "rating": null,
@@ -823,6 +823,11 @@
       "devVerified": true,
       "videoUrl": null,
       "history": [
+        {
+          "version": "2.2.3",
+          "date": "2026-12-26",
+          "notes": "Liquid glass sweep: search, settings cards, home chips, Jam tab switches, Audio Controls sheet."
+        },
         {
           "version": "2.2.2",
           "date": "2026-12-26",
