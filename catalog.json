@@ -1,5 +1,5 @@
 {
-  "version": 66,
+  "version": 67,
   "backend": {
     "enabled": false,
     "baseUrl": "",
@@ -808,14 +808,14 @@
       "cat": "Entertainment",
       "sub": "Liquid glass music player",
       "about": "R2 Music is a premium liquid glass music player for Android: stream and download songs, synced lyrics, parametric EQ with AutoEQ presets, Automix crossfade, offline library, Android Auto and home-screen widgets. Built from the open-source LastWave player (GPL-3.0, by Clash-Projects) and renamed for Gyan. Liquid glass chrome needs Android 12 or newer; older phones get a clean tinted fallback.",
-      "whatsNew": "Zen UI: White, Dark or Auto themes only. Sumi-e paper white and charcoal night with burgundy accent, Zen greeting and search pill on Feed, R2 Extras cards for Jam Room and Equalizer, kanji artwork tiles. Dock and music droplet unchanged.",
+      "whatsNew": "Floating header with top blur-fade, customizable island with show-over-other-apps overlay, liquid glass on every sheet/dialog/menu and Jam/Room, smart playlist, car mode, listening history calendar, data saver, voice play command, volume edge gesture, bass boost and Concert Hall quick pills.",
       "package": "com.gyan.r2music",
-      "versionName": "v2.5.0",
-      "versionCode": 12,
-      "sizeBytes": 41704863,
+      "versionName": "v2.6.0",
+      "versionCode": 13,
+      "sizeBytes": 41778839,
       "downloadUrl": "https://github.com/Rout-Pro/r2-music/releases/download/store/R2Music-arm64.apk",
       "archive": "apk",
-      "sha256": "5e81550ff7d92b7c4a3c343d16afd624e7653f762f087f1d24daa8ae02d98831",
+      "sha256": "989437710a37f72f57376081d623f65dce158cc9a237d9c17b71902738bbf507",
       "bannerUrl": null,
       "screenshots": [],
       "rating": null,
@@ -823,6 +823,12 @@
       "devVerified": true,
       "videoUrl": null,
       "history": [
+        {
+          "version": "2.6.0",
+          "versionCode": 13,
+          "date": "2026-12-27",
+          "notes": "Floating header with top blur-fade, customizable island with show-over-other-apps overlay, liquid glass on every sheet/dialog/menu and Jam/Room, smart playlist, car mode, listening history calendar, data saver, voice play command, volume edge gesture, bass boost and Concert Hall quick pills."
+        },
         {
           "version": "2.5.0",
           "date": "2026-12-27",
