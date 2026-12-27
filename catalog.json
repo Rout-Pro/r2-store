@@ -1,5 +1,5 @@
 {
-  "version": 65,
+  "version": 66,
   "backend": {
     "enabled": false,
     "baseUrl": "",
@@ -17,7 +17,7 @@
       "dev": "Gyan",
       "cat": "AI",
       "sub": "AI voice assistant (formerly Iris)",
-      "about": "Sora is a personal AI assistant that talks, listens and helps control your phone. Ink Paper edition: voice orb, tools, browser, MCP, memory and emotional Hinglish companion inside. Formerly Iris \u2014 same app, new name and design.",
+      "about": "Sora is a personal AI assistant that talks, listens and helps control your phone. Ink Paper edition: voice orb, tools, browser, MCP, memory and emotional Hinglish companion inside. Formerly Iris — same app, new name and design.",
       "whatsNew": "Ink Paper Claymorphism everywhere, onboarding without Skip with API key entry, Grant All sequential permissions, drawer/dock overlap fix, orb listening/thinking/speaking, no ghost transitions.",
       "package": "com.aura.aura_ui.feature",
       "versionName": "v52",
@@ -808,14 +808,14 @@
       "cat": "Entertainment",
       "sub": "Liquid glass music player",
       "about": "R2 Music is a premium liquid glass music player for Android: stream and download songs, synced lyrics, parametric EQ with AutoEQ presets, Automix crossfade, offline library, Android Auto and home-screen widgets. Built from the open-source LastWave player (GPL-3.0, by Clash-Projects) and renamed for Gyan. Liquid glass chrome needs Android 12 or newer; older phones get a clean tinted fallback.",
-      "whatsNew": "New Floating Origin Island: a compact music pill at the top of every screen with spinning artwork, live EQ bars and artwork colour flow. Tap it to expand into the full Origin Card with seekbar, like, repeat and playback controls. Turn it off anytime in Settings > Now Playing > Controls & Layout > Floating island.",
+      "whatsNew": "Zen UI: White, Dark or Auto themes only. Sumi-e paper white and charcoal night with burgundy accent, Zen greeting and search pill on Feed, R2 Extras cards for Jam Room and Equalizer, kanji artwork tiles. Dock and music droplet unchanged.",
       "package": "com.gyan.r2music",
-      "versionName": "v2.4.0",
-      "versionCode": 11,
-      "sizeBytes": 41747497,
+      "versionName": "v2.5.0",
+      "versionCode": 12,
+      "sizeBytes": 41704863,
       "downloadUrl": "https://github.com/Rout-Pro/r2-music/releases/download/store/R2Music-arm64.apk",
       "archive": "apk",
-      "sha256": "0bef4c08cc5f5f58d037b6968a9ed44f96db881f9e89bb2a464bf94cb5c2da0d",
+      "sha256": "5e81550ff7d92b7c4a3c343d16afd624e7653f762f087f1d24daa8ae02d98831",
       "bannerUrl": null,
       "screenshots": [],
       "rating": null,
@@ -823,6 +823,11 @@
       "devVerified": true,
       "videoUrl": null,
       "history": [
+        {
+          "version": "2.5.0",
+          "date": "2026-12-27",
+          "notes": "Zen UI (Preview v10): White/Dark/Auto only, Feed search pill and R2 Extras, kanji fallback tiles. Dock and music droplet untouched."
+        },
         {
           "version": "2.3.2",
           "date": "2026-12-26",
