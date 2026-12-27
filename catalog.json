@@ -1,5 +1,5 @@
 {
-  "version": 68,
+  "version": 69,
   "backend": {
     "enabled": false,
     "baseUrl": "",
@@ -17,7 +17,7 @@
       "dev": "Gyan",
       "cat": "AI",
       "sub": "AI voice assistant (formerly Iris)",
-      "about": "Sora is a personal AI assistant that talks, listens and helps control your phone. Ink Paper edition: voice orb, tools, browser, MCP, memory and emotional Hinglish companion inside. Formerly Iris \u2014 same app, new name and design.",
+      "about": "Sora is a personal AI assistant that talks, listens and helps control your phone. Ink Paper edition: voice orb, tools, browser, MCP, memory and emotional Hinglish companion inside. Formerly Iris — same app, new name and design.",
       "whatsNew": "Ink Paper Claymorphism everywhere, onboarding without Skip with API key entry, Grant All sequential permissions, drawer/dock overlap fix, orb listening/thinking/speaking, no ghost transitions.",
       "package": "com.aura.aura_ui.feature",
       "versionName": "v52",
@@ -808,14 +808,14 @@
       "cat": "Entertainment",
       "sub": "Liquid glass music player",
       "about": "R2 Music is a premium liquid glass music player for Android: stream and download songs, synced lyrics, parametric EQ with AutoEQ presets, Automix crossfade, offline library, Android Auto and home-screen widgets. Built from the open-source LastWave player (GPL-3.0, by Clash-Projects) and renamed for Gyan. Liquid glass chrome needs Android 12 or newer; older phones get a clean tinted fallback.",
-      "whatsNew": "Island now sits on the camera by default (in-app and over other apps), island lyrics line and artwork-colour glow, shake for next song, earphone button setting, song fade in/out, A-B repeat and DJ mix now in audio controls, playlist PIN lock hardened, recently deleted playlists with 30-day restore, stats share card, colour playlist covers, Study mood queue.",
+      "whatsNew": "Smoother UI pass, display-over-other-apps island removed (in-app camera island stays, customizable), premium: Hi-Res audio mode, AI DJ mood mix, Crystal/Gold/Obsidian glass themes, spatial head-tracking effect, Smart EQ auto by output device, music video mode, Wrapped stats card, Concert mode Pro, lossless download (best source, honestly labelled), live lyrics translation. Song wallpaper now restores your exact saved home+lock wallpaper.",
       "package": "com.gyan.r2music",
-      "versionName": "v2.6.1",
-      "versionCode": 14,
-      "sizeBytes": 41816489,
+      "versionName": "v2.6.2",
+      "versionCode": 15,
+      "sizeBytes": 41845547,
       "downloadUrl": "https://github.com/Rout-Pro/r2-music/releases/download/store/R2Music-arm64.apk",
       "archive": "apk",
-      "sha256": "f925ea229ac58c83b69142e6fef9767cd87106f3f4ddfbd690c210052be918c5",
+      "sha256": "ad81737b70934b7fa129af97c0fe8bf4a8b0c00a9cdd2084d5eea948e82fdea7",
       "bannerUrl": null,
       "screenshots": [],
       "rating": null,
@@ -823,6 +823,12 @@
       "devVerified": true,
       "videoUrl": null,
       "history": [
+        {
+          "version": "2.6.1",
+          "versionCode": 14,
+          "date": "2026-12-27",
+          "notes": "Island on camera by default, island lyrics, shake next, earphone button, song fade, A-B repeat, DJ mix, playlist PIN, recently deleted, stats share card."
+        },
         {
           "version": "2.6.0",
           "versionCode": 13,
