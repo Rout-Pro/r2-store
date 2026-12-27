@@ -1,5 +1,5 @@
 {
-  "version": 69,
+  "version": 70,
   "backend": {
     "enabled": false,
     "baseUrl": "",
@@ -808,14 +808,14 @@
       "cat": "Entertainment",
       "sub": "Liquid glass music player",
       "about": "R2 Music is a premium liquid glass music player for Android: stream and download songs, synced lyrics, parametric EQ with AutoEQ presets, Automix crossfade, offline library, Android Auto and home-screen widgets. Built from the open-source LastWave player (GPL-3.0, by Clash-Projects) and renamed for Gyan. Liquid glass chrome needs Android 12 or newer; older phones get a clean tinted fallback.",
-      "whatsNew": "Smoother UI pass, display-over-other-apps island removed (in-app camera island stays, customizable), premium: Hi-Res audio mode, AI DJ mood mix, Crystal/Gold/Obsidian glass themes, spatial head-tracking effect, Smart EQ auto by output device, music video mode, Wrapped stats card, Concert mode Pro, lossless download (best source, honestly labelled), live lyrics translation. Song wallpaper now restores your exact saved home+lock wallpaper.",
+      "whatsNew": "Floating header blur stronger - content scrolling under 'R2 Music' now clearly blurred; heavy smoothness pass. Pro Studio in Mixer: parametric EQ (5-band gain/freq/Q), compressor + limiter, stereo imager + bass management (mono bass, subsonic), reverb studio (Room/Hall/Plate, size/damping/pre-delay), tempo & pitch pro separate (pitch in semitones), vocal remover pro (approximate karaoke), loudness meter, preset studio save/share/import, bit-perfect USB driver + buffer controls. Settings search: 'mixer pro', 'peq', 'vocal hatao'.",
       "package": "com.gyan.r2music",
-      "versionName": "v2.6.2",
-      "versionCode": 15,
-      "sizeBytes": 41845547,
+      "versionName": "v2.6.3",
+      "versionCode": 16,
+      "sizeBytes": 41894715,
       "downloadUrl": "https://github.com/Rout-Pro/r2-music/releases/download/store/R2Music-arm64.apk",
       "archive": "apk",
-      "sha256": "ad81737b70934b7fa129af97c0fe8bf4a8b0c00a9cdd2084d5eea948e82fdea7",
+      "sha256": "a8096889ebc06bb948527182b73e38243a54172d287299995d91bd7f595e14db",
       "bannerUrl": null,
       "screenshots": [],
       "rating": null,
@@ -823,6 +823,12 @@
       "devVerified": true,
       "videoUrl": null,
       "history": [
+        {
+          "version": "2.6.3",
+          "versionCode": 16,
+          "date": "2026-12-27",
+          "notes": "Floating header blur stronger - content scrolling under 'R2 Music' now clearly blurred; heavy smoothness pass. Pro Studio in Mixer: parametric EQ (5-band gain/freq/Q), compressor + limiter, stereo imager + bass management (mono bass, subsonic), reverb studio (Room/Hall/Plate, size/damping/pre-delay), tempo & pitch pro separate (pitch in semitones), vocal remover pro (approximate karaoke), loudness meter, preset studio save/share/import, bit-perfect USB driver + buffer controls. Settings search: 'mixer pro', 'peq', 'vocal hatao'."
+        },
         {
           "version": "2.6.1",
           "versionCode": 14,
