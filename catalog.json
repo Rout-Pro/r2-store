@@ -1,5 +1,5 @@
 {
-  "version": 70,
+  "version": 71,
   "backend": {
     "enabled": false,
     "baseUrl": "",
@@ -808,14 +808,14 @@
       "cat": "Entertainment",
       "sub": "Liquid glass music player",
       "about": "R2 Music is a premium liquid glass music player for Android: stream and download songs, synced lyrics, parametric EQ with AutoEQ presets, Automix crossfade, offline library, Android Auto and home-screen widgets. Built from the open-source LastWave player (GPL-3.0, by Clash-Projects) and renamed for Gyan. Liquid glass chrome needs Android 12 or newer; older phones get a clean tinted fallback.",
-      "whatsNew": "Floating header blur stronger - content scrolling under 'R2 Music' now clearly blurred; heavy smoothness pass. Pro Studio in Mixer: parametric EQ (5-band gain/freq/Q), compressor + limiter, stereo imager + bass management (mono bass, subsonic), reverb studio (Room/Hall/Plate, size/damping/pre-delay), tempo & pitch pro separate (pitch in semitones), vocal remover pro (approximate karaoke), loudness meter, preset studio save/share/import, bit-perfect USB driver + buffer controls. Settings search: 'mixer pro', 'peq', 'vocal hatao'.",
+      "whatsNew": "Pro pack: AI DJ Pro (mood + energy arc + DJ mix transitions), 3D Spatial Pro (orbit speed/depth/rooms + head-tracking), Glass Theme Studio (custom glass tint, White/Dark/Auto base same), Smart Crossfade Pro (beat-match AutoMix or smooth fade), Offline AI Playlist (bina net, downloads + device songs ranked by taste), Concert Live (stadium goonj + generated crowd + colour stage), Wrapped Film (saal ka sunna auto-playing story), Headphone Tuning (earbuds/wired/DAC/speaker profiles + Smart EQ auto), Sleep Sound Studio (baarish/hawa/ocean/fire mix, generated on phone, sleep timer fade). Dock, droplet, playing card untouched. Settings search: 'ai dj pro', 'glass rang', 'baarish', 'offline playlist'.",
       "package": "com.gyan.r2music",
-      "versionName": "v2.6.3",
-      "versionCode": 16,
-      "sizeBytes": 41894715,
+      "versionName": "v2.6.4",
+      "versionCode": 17,
+      "sizeBytes": 41927453,
       "downloadUrl": "https://github.com/Rout-Pro/r2-music/releases/download/store/R2Music-arm64.apk",
       "archive": "apk",
-      "sha256": "a8096889ebc06bb948527182b73e38243a54172d287299995d91bd7f595e14db",
+      "sha256": "6113e5743223fba085c024ffca26ad05a1f0d56000d386adc122f10d47d1fc8b",
       "bannerUrl": null,
       "screenshots": [],
       "rating": null,
@@ -823,6 +823,12 @@
       "devVerified": true,
       "videoUrl": null,
       "history": [
+        {
+          "version": "2.6.4",
+          "versionCode": 17,
+          "date": "2026-12-28",
+          "notes": "Pro pack: AI DJ Pro (mood + energy arc + DJ mix transitions), 3D Spatial Pro (orbit speed/depth/rooms + head-tracking), Glass Theme Studio (custom glass tint, White/Dark/Auto base same), Smart Crossfade Pro (beat-match AutoMix or smooth fade), Offline AI Playlist (bina net, downloads + device songs ranked by taste), Concert Live (stadium goonj + generated crowd + colour stage), Wrapped Film (saal ka sunna auto-playing story), Headphone Tuning (earbuds/wired/DAC/speaker profiles + Smart EQ auto), Sleep Sound Studio (baarish/hawa/ocean/fire mix, generated on phone, sleep timer fade). Dock, droplet, playing card untouched. Settings search: 'ai dj pro', 'glass rang', 'baarish', 'offline playlist'."
+        },
         {
           "version": "2.6.3",
           "versionCode": 16,
