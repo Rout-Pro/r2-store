@@ -1,5 +1,5 @@
 {
- "version": 74,
+ "version": 75,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -998,6 +998,63 @@
     "no ads"
    ],
    "supportUrl": "https://github.com/Rout-Pro/1-wave/issues"
+  },
+  {
+   "id": "py",
+   "name": "Py",
+   "dev": "Gyan",
+   "cat": "Tools",
+   "sub": "Voice screen agent with floating arrow cursor",
+   "about": "Py is a Skydive-style Android agent: voice and text commands, an animated floating arrow cursor and orb overlay, Accessibility screen control (tap, scroll, type, open apps), Quick Settings tile, Origin Island style status capsule, and multi-provider AI planner (Gemini, OpenRouter, NVIDIA NIM, Groq) using your own API key entered in the app. Developed by Gyan.",
+   "whatsNew": "v2.0.0 first R2 Store build: arrow cursor overlay, orb companion, voice control, Accessibility agent, QS tile. AI planner needs your own API key in-app; phone verdict pending.",
+   "package": "com.gyanrout.p.skydive",
+   "versionName": "2.0.0-skydive-opendots",
+   "versionCode": 2,
+   "sizeBytes": 11318642,
+   "downloadUrl": "https://github.com/Rout-Pro/py-skydive/releases/download/store/Py-arm64.apk",
+   "archive": "apk",
+   "sha256": "7f6ec9a9436aa21b3459b5d4bcb01adc73369e837d5c308218d01b8dd2fcc7a6",
+   "bannerUrl": null,
+   "screenshots": [],
+   "rating": null,
+   "downloads": 0,
+   "devVerified": true,
+   "videoUrl": null,
+   "history": [
+    {
+     "version": "2.0.0-skydive-opendots",
+     "versionCode": 2,
+     "date": "2026-12-29",
+     "notes": "First permanent-signed build published to R2 Store."
+    }
+   ],
+   "shotsNote": "No screenshots yet. Real phone screenshots will be added after the owner's first test.",
+   "beta": null,
+   "price": "Free",
+   "free": true,
+   "ageRating": "Teen",
+   "dataSafety": {
+    "collected": "Commands, screen text and optional screenshot are sent to the AI provider you choose with your own API key. API key and settings stay on your phone.",
+    "shared": "Only with the AI provider you configure in the app."
+   },
+   "languages": [
+    "English",
+    "Hindi"
+   ],
+   "minSdk": 26,
+   "architectures": [
+    "arm64-v8a",
+    "armeabi-v7a"
+   ],
+   "tags": [
+    "agent",
+    "voice",
+    "arrow",
+    "accessibility",
+    "overlay",
+    "skydive"
+   ],
+   "supportUrl": "https://github.com/Rout-Pro/py-skydive/issues"
   }
  ],
  "storeVersionCode": 22,
