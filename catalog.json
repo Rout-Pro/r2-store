@@ -1,5 +1,5 @@
 {
- "version": 78,
+ "version": 79,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -943,14 +943,14 @@
    "cat": "Entertainment",
    "sub": "All your music in one app, no ads, no account",
    "about": "R Beat is all your music in one app, without ads and without an account: premium frosted liquid-glass interface with a lens dock pill, soft colour that follows your music, lyrics, playlists up to 10,000 songs with JSON/CSV/text export, offline listening, and a Listen Together room (create/join by code; room server not configured yet, so no live sync). Developed by Gyan. Based on the open-source 1-wave player (GPL-3.0) by Aakash Sharma; licence and original credit kept in the app and source.",
-   "whatsNew": "v2.4.0: Naya premium R icon - launcher icon aur app ke andar header crest dono gradient R (counter me sound-wave bars), purana 1 hata diya. Premium liquid glass R2 Music recipe par: black/white scrim, dock/mini-player saturation 1.1 blur 12dp, header saturation 1.6 blur 24dp, lens refraction, specular rim, press par optical glow. Aur smooth performance (recomposition, frame caps, sleep timer fix). Room server NOT CONFIGURED - live sync abhi nahi.",
+   "whatsNew": "v2.5.0: Dock pill ab sach mein transparent liquid glass - pill ke andar peeche ke gaane/text dhundhle saaf dikhte hain, opaque nahi. Selected pill R2 Music droplet lens: pill ko idhar-udhar drag/slide karne par pill phulta hai (inflate), andar ka background lens jaisa refract/magnify hota hai, kinare par rang-birangi chromatic edge, chhodne par spring se tab par settle. Header pills aur mini-player bhi wahi halki transparent recipe. Room server NOT CONFIGURED - live sync abhi nahi.",
    "package": "app.bbmplay.player",
-   "versionName": "2.4.0",
-   "versionCode": 219,
-   "sizeBytes": 44815821,
+   "versionName": "2.5.0",
+   "versionCode": 220,
+   "sizeBytes": 44822468,
    "downloadUrl": "https://github.com/Rout-Pro/1-wave/releases/download/store/RBeat-arm64.apk",
    "archive": "apk",
-   "sha256": "63472a057689aac7240078640ea906b346d85bbce103e045c52f63387961fee0",
+   "sha256": "2d573cf3ac4116eafc637df86ded873f45d08d442a1b855fe9f249699cd97680",
    "bannerUrl": null,
    "screenshots": [],
    "rating": null,
@@ -958,6 +958,12 @@
    "devVerified": true,
    "videoUrl": null,
    "history": [
+    {
+     "version": "2.5.0",
+     "versionCode": 220,
+     "date": "2026-12-30",
+     "notes": "v2.5.0: Dock pill ab sach mein transparent liquid glass - pill ke andar peeche ke gaane/text dhundhle saaf dikhte hain, opaque nahi. Selected pill R2 Music droplet lens: pill ko idhar-udhar drag/slide karne par pill phulta hai (inflate), andar ka background lens jaisa refract/magnify hota hai, kinare par rang-birangi chromatic edge, chhodne par spring se tab par settle. Header pills aur mini-player bhi wahi halki transparent recipe. Room server NOT CONFIGURED - live sync abhi nahi."
+    },
     {
      "version": "2.4.0",
      "versionCode": 219,
