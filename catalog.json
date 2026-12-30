@@ -1,5 +1,5 @@
 {
- "version": 82,
+ "version": 83,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -943,14 +943,14 @@
    "cat": "Entertainment",
    "sub": "All your music in one app, no ads, no account",
    "about": "R Beat is all your music in one app, without ads and without an account: premium liquid-glass interface with a lens dock pill, offline Home that switches to your device songs when internet goes off, and ultra-premium Extras (AI DJ Pro, 3D Spatial Pro, Pro Studio, Smart Crossfade, Offline AI Playlist, Concert Live, Headphone Tuning, Sleep Sound Studio, Wrapped Film, Glass Theme Studio) in Settings > R Beat Extras, plus a Listen Together room with code and chat (room server not configured yet, so no live sync). Developed by Gyan. Instagram: @r2xgyan. Free software under GPL-3.0; licence and credit notices are kept in the app (Open-source licences) and source.",
-   "whatsNew": "v2.7.0 Ultra Premium: Settings > R Beat Extras me sab heavy/proper - AI DJ Pro mood (Party/Romantic/Chill/Workout/Sad/Focus) + energy arc, 3D Spatial Pro presets (Orbit 8D/Stage/Cinema) + width/crossfeed + head-tracking phone rotation se (earbud tracking nahi), Pro Studio presets + 5-band parametric EQ + bass/clarity/warmth + compressor/limiter + reverb + pitch/tempo + vocal remover approximate, Smart Crossfade Pro beat-match tight fade engine me, Offline AI Playlist mood + shuffle bina internet, Concert Live venue presets Club/Stadium/Open air + crowd (concert finder NOT CONFIGURED), Headphone Tuning Earbuds/Headphones/Bluetooth/Speaker/Car/USB DAC output-type profiles, Sleep Sound Studio presets + mix + 15-90 min timer, Wrapped Film auto-play film + top 3 + share, Glass Theme Studio 9 rang + tint cap (dock pill opaque nahi hoga). Room me chat UI + reactions (live sync server NOT CONFIGURED, fake sync nahi). Live Lyrics Island nahi add kiya. v2.6.1 wala Offline Home bhi isme hai: internet off = device songs Home par automatic, internet wapas = online Home, playback interrupt nahi. Dock pill liquid glass/lens, clean Home, About Instagram @r2xgyan QR, update popup Update Now/Later.",
+   "whatsNew": "Dock pill R2 Music ke exact numbers par: rail 64dp, padding 4dp, lens 56dp, rail frost blur 12dp, tint .32 dark/.30 light, saturation 1.1. Lens blur 1.5dp, tint .012/.018, drag par uniform inflate 1.143, background bend/magnify saaf, chromatic sirf drag par, bubble highlight rim exact, springs lift .90/520 settle .92/680. Pill ke andar background dhundhla dikhta hai, opaque nahi. Performance: list keys/recycling, ek hi backdrop renderer. Baaki sab wahi: offline device songs auto Home, Extras sirf Settings > R Beat Extras, Room Groups icon (live sync NOT CONFIGURED), About @r2xgyan QR.",
    "package": "app.bbmplay.player",
-   "versionName": "2.7.0",
-   "versionCode": 223,
-   "sizeBytes": 45020885,
+   "versionName": "2.8.0",
+   "versionCode": 224,
+   "sizeBytes": 45023067,
    "downloadUrl": "https://github.com/Rout-Pro/1-wave/releases/download/store/RBeat-arm64.apk",
    "archive": "apk",
-   "sha256": "dc5e1f7086ee4f76a3abd02e07b440ab70bca4a480d0b676ccfd8a86ed3c6dd5",
+   "sha256": "abf064eba333e6ca90c27e11a5f248d236a0d658dfb751b0989c53a3d5cd9cb0",
    "bannerUrl": null,
    "screenshots": [],
    "rating": null,
@@ -958,6 +958,11 @@
    "devVerified": true,
    "videoUrl": null,
    "history": [
+    {
+     "version": "2.8.0",
+     "versionCode": 224,
+     "notes": "Dock pill R2 Music ke exact numbers par: rail 64dp, padding 4dp, lens 56dp, rail frost blur 12dp, tint .32 dark/.30 light, saturation 1.1. Lens blur 1.5dp, tint .012/.018, drag par uniform inflate 1.143, background bend/magnify saaf, chromatic sirf drag par, bubble highlight rim exact, springs lift .90/520 settle .92/680. Pill ke andar background dhundhla dikhta hai, opaque nahi. Performance: list keys/recycling, ek hi backdrop renderer. Baaki sab wahi: offline device songs auto Home, Extras sirf Settings > R Beat Extras, Room Groups icon (live sync NOT CONFIGURED), About @r2xgyan QR."
+    },
     {
      "version": "2.7.0",
      "versionCode": 223,
