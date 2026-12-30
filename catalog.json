@@ -1,5 +1,5 @@
 {
- "version": 77,
+ "version": 78,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -808,14 +808,14 @@
    "cat": "Entertainment",
    "sub": "Liquid glass music player",
    "about": "R2 Music is a premium liquid glass music player for Android: stream and download songs, synced lyrics, parametric EQ with AutoEQ presets, Automix crossfade, offline library, Android Auto and home-screen widgets. Built from the open-source LastWave player (GPL-3.0, by Clash-Projects) and renamed for Gyan. Liquid glass chrome needs Android 12 or newer; older phones get a clean tinted fallback.",
-   "whatsNew": "Pro pack: AI DJ Pro (mood + energy arc + DJ mix transitions), 3D Spatial Pro (orbit speed/depth/rooms + head-tracking), Glass Theme Studio (custom glass tint, White/Dark/Auto base same), Smart Crossfade Pro (beat-match AutoMix or smooth fade), Offline AI Playlist (bina net, downloads + device songs ranked by taste), Concert Live (stadium goonj + generated crowd + colour stage), Wrapped Film (saal ka sunna auto-playing story), Headphone Tuning (earbuds/wired/DAC/speaker profiles + Smart EQ auto), Sleep Sound Studio (baarish/hawa/ocean/fire mix, generated on phone, sleep timer fade). Dock, droplet, playing card untouched. Settings search: 'ai dj pro', 'glass rang', 'baarish', 'offline playlist'.",
+   "whatsNew": "Clean professional Home: All/Podcasts/Music/Romance chips row, YOUR DAILY SOUNDSCAPE greeting, Search songs bar, R2 Extras (Jam Room/Equalizer) cards and Device Songs card removed from Home. Nothing deleted - Search is the header search icon, Device Songs is in Library (Local songs card) and Settings search 'phone ke gaane', Jam Room is Settings > Collaboration (search 'room'), Equalizer/AutoEQ open from Settings search 'equalizer'/'autoeq', R2 Extras is Settings > About > R2 Extras (search 'extras'), Podcasts via header search > Podcasts tab or Home Podcasts shelf. Dock, droplet, player and floating header blur untouched.",
    "package": "com.gyan.r2music",
-   "versionName": "v2.6.4",
-   "versionCode": 17,
-   "sizeBytes": 41927453,
+   "versionName": "v2.6.5",
+   "versionCode": 18,
+   "sizeBytes": 41922416,
    "downloadUrl": "https://github.com/Rout-Pro/r2-music/releases/download/store/R2Music-arm64.apk",
    "archive": "apk",
-   "sha256": "6113e5743223fba085c024ffca26ad05a1f0d56000d386adc122f10d47d1fc8b",
+   "sha256": "8ed7566eb7d8d26868830e237067dff9afd09068ca12ee7c68472797fc53d1fc",
    "bannerUrl": null,
    "screenshots": [],
    "rating": null,
@@ -823,6 +823,12 @@
    "devVerified": true,
    "videoUrl": null,
    "history": [
+    {
+     "version": "2.6.5",
+     "versionCode": 18,
+     "date": "2026-12-30",
+     "notes": "Clean professional Home: All/Podcasts/Music/Romance chips row, YOUR DAILY SOUNDSCAPE greeting, Search songs bar, R2 Extras (Jam Room/Equalizer) cards and Device Songs card removed from Home. Nothing deleted - Search is the header search icon, Device Songs is in Library (Local songs card) and Settings search 'phone ke gaane', Jam Room is Settings > Collaboration (search 'room'), Equalizer/AutoEQ open from Settings search 'equalizer'/'autoeq', R2 Extras is Settings > About > R2 Extras (search 'extras'), Podcasts via header search > Podcasts tab or Home Podcasts shelf. Dock, droplet, player and floating header blur untouched."
+    },
     {
      "version": "2.6.4",
      "versionCode": 17,
