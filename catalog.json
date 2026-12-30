@@ -1,5 +1,5 @@
 {
- "version": 75,
+ "version": 76,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -937,14 +937,14 @@
    "cat": "Entertainment",
    "sub": "All your music in one app, no ads, no account",
    "about": "R Beat is all your music in one app, without ads and without an account: premium frosted liquid-glass interface with a lens dock pill, soft colour that follows your music, lyrics, playlists up to 10,000 songs with JSON/CSV/text export, offline listening, and a Listen Together room (create/join by code; room server not configured yet, so no live sync). Developed by Gyan. Based on the open-source 1-wave player (GPL-3.0) by Aakash Sharma; licence and original credit kept in the app and source.",
-   "whatsNew": "v2.2.0: preview-premium design, dock pill + fixed header me background blur saaf, lens drag, Home par Room card + R Beat Extras (Pro Studio, 3D Spatial Pro, AI DJ Pro, Smart Crossfade, Glass Theme Studio, Offline AI Playlist, Concert Live, Headphone Tuning, Sleep Sound Studio, Wrapped Film), touch sound+vibration har tap par, greeting hataya, update popup Update Now/Later. Room server NOT CONFIGURED - live sync abhi nahi.",
+   "whatsNew": "v2.3.0: Home saaf - Room card + R Beat Extras card Home se hataye, paused card/Top artists/Recently played seedha. Double layout hataya (fixed header sirf Home, baaki pages ek hi header). Premium liquid glass R2 Music technique se (Kyant backdrop, vibrancy, blur, lens) dock/header/mini-player/sheets. Room header icon se, Extras Settings me. Ultra smooth, halka soft click + halki vibration. Room server NOT CONFIGURED - live sync abhi nahi.",
    "package": "app.bbmplay.player",
-   "versionName": "2.2.0",
-   "versionCode": 217,
-   "sizeBytes": 44825099,
+   "versionName": "2.3.0",
+   "versionCode": 218,
+   "sizeBytes": 44834487,
    "downloadUrl": "https://github.com/Rout-Pro/1-wave/releases/download/store/RBeat-arm64.apk",
    "archive": "apk",
-   "sha256": "c0dcc393f9951bbc31007015be807f08e24ada8df3faa86fa05755afa7d0fc66",
+   "sha256": "915423ddf4502e349e8a1ed2346fa802fad0629ad1a10218a2606717d0ffec50",
    "bannerUrl": null,
    "screenshots": [],
    "rating": null,
@@ -952,6 +952,12 @@
    "devVerified": true,
    "videoUrl": null,
    "history": [
+    {
+     "version": "2.3.0",
+     "versionCode": 218,
+     "date": "2026-12-30",
+     "notes": "v2.3.0: Home saaf - Room card + R Beat Extras card Home se hataye, paused card/Top artists/Recently played seedha. Double layout hataya (fixed header sirf Home, baaki pages ek hi header). Premium liquid glass R2 Music technique se (Kyant backdrop, vibrancy, blur, lens) dock/header/mini-player/sheets. Room header icon se, Extras Settings me. Ultra smooth, halka soft click + halki vibration. Room server NOT CONFIGURED - live sync abhi nahi."
+    },
     {
      "version": "2.2.0",
      "versionCode": 217,
