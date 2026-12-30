@@ -1,5 +1,5 @@
 {
- "version": 76,
+ "version": 77,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -937,14 +937,14 @@
    "cat": "Entertainment",
    "sub": "All your music in one app, no ads, no account",
    "about": "R Beat is all your music in one app, without ads and without an account: premium frosted liquid-glass interface with a lens dock pill, soft colour that follows your music, lyrics, playlists up to 10,000 songs with JSON/CSV/text export, offline listening, and a Listen Together room (create/join by code; room server not configured yet, so no live sync). Developed by Gyan. Based on the open-source 1-wave player (GPL-3.0) by Aakash Sharma; licence and original credit kept in the app and source.",
-   "whatsNew": "v2.3.0: Home saaf - Room card + R Beat Extras card Home se hataye, paused card/Top artists/Recently played seedha. Double layout hataya (fixed header sirf Home, baaki pages ek hi header). Premium liquid glass R2 Music technique se (Kyant backdrop, vibrancy, blur, lens) dock/header/mini-player/sheets. Room header icon se, Extras Settings me. Ultra smooth, halka soft click + halki vibration. Room server NOT CONFIGURED - live sync abhi nahi.",
+   "whatsNew": "v2.4.0: Naya premium R icon - launcher icon aur app ke andar header crest dono gradient R (counter me sound-wave bars), purana 1 hata diya. Premium liquid glass R2 Music recipe par: black/white scrim, dock/mini-player saturation 1.1 blur 12dp, header saturation 1.6 blur 24dp, lens refraction, specular rim, press par optical glow. Aur smooth performance (recomposition, frame caps, sleep timer fix). Room server NOT CONFIGURED - live sync abhi nahi.",
    "package": "app.bbmplay.player",
-   "versionName": "2.3.0",
-   "versionCode": 218,
-   "sizeBytes": 44834487,
+   "versionName": "2.4.0",
+   "versionCode": 219,
+   "sizeBytes": 44815821,
    "downloadUrl": "https://github.com/Rout-Pro/1-wave/releases/download/store/RBeat-arm64.apk",
    "archive": "apk",
-   "sha256": "915423ddf4502e349e8a1ed2346fa802fad0629ad1a10218a2606717d0ffec50",
+   "sha256": "63472a057689aac7240078640ea906b346d85bbce103e045c52f63387961fee0",
    "bannerUrl": null,
    "screenshots": [],
    "rating": null,
@@ -952,6 +952,12 @@
    "devVerified": true,
    "videoUrl": null,
    "history": [
+    {
+     "version": "2.4.0",
+     "versionCode": 219,
+     "date": "2026-12-30",
+     "notes": "v2.4.0: Naya premium R icon - launcher icon aur app ke andar header crest dono gradient R (counter me sound-wave bars), purana 1 hata diya. Premium liquid glass R2 Music recipe par: black/white scrim, dock/mini-player saturation 1.1 blur 12dp, header saturation 1.6 blur 24dp, lens refraction, specular rim, press par optical glow. Aur smooth performance (recomposition, frame caps, sleep timer fix). Room server NOT CONFIGURED - live sync abhi nahi."
+    },
     {
      "version": "2.3.0",
      "versionCode": 218,
