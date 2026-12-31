@@ -1,5 +1,5 @@
 {
- "version": 83,
+ "version": 84,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -1045,16 +1045,16 @@
    "name": "Py",
    "dev": "Gyan",
    "cat": "Tools",
-   "sub": "Voice screen agent with floating arrow cursor",
-   "about": "Py is a Skydive-style Android agent: voice and text commands, an animated floating arrow cursor and orb overlay, Accessibility screen control (tap, scroll, type, open apps), Quick Settings tile, Origin Island style status capsule, and multi-provider AI planner (Gemini, OpenRouter, NVIDIA NIM, Groq) using your own API key entered in the app. Developed by Gyan.",
-   "whatsNew": "v2.0.0 first R2 Store build: arrow cursor overlay, orb companion, voice control, Accessibility agent, QS tile. AI planner needs your own API key in-app; phone verdict pending.",
+   "sub": "Flagship voice screen agent: glass orb, arrow cursor, Origin Island",
+   "about": "Py is a flagship Android screen agent by Gyan. Pitch-black home with an animated glass orb (idle breathing, listening ripple, executing pulse), liquid-glass lens dock, glass chat bar and an Origin Island live pill. Tap-to-listen voice and text commands; Py replies with short chimes only and never speaks sentences. A rounded-triangle arrow cursor travels on a bezier path with trail and tap ripple while Accessibility control taps, scrolls, types and opens apps. BYOK AI planner with your own Gemini, Groq or OpenRouter key, stored encrypted on the phone; without a key the planner is NOT CONFIGURED and local commands still work. Py always pauses before payment, OTP, password and delete screens. Wake word is NOT CONFIGURED; tap the orb to listen. Developed by Gyan.",
+   "whatsNew": "v3.0.0 flagship: approved preview UI (pitch black, electric blue glow, shader glass orb, two-part liquid-glass lens dock with drag/slide magnify and spring settle, glass Ask anything bar, Origin Island pill with progress and Stop / Take Over), sheets for Tasks, Screen Vision, AI Brain BYOK (Gemini/Groq/OpenRouter, encrypted keys, model select, connection test with latency), Quick Command and Settings, onboarding wizard, arrow cursor bezier + trail + ripple, chime sounds with haptics (no TTS), safety pause on payment/OTP/password/delete. Wake word NOT CONFIGURED, tap-to-listen real. One-time note: v3 is signed with the permanent Py key; if the old v2.0.0 build refuses to update, uninstall it once (its in-app data and saved key are removed) and install v3.0.0. Later updates install over the top.",
    "package": "com.gyanrout.p.skydive",
-   "versionName": "2.0.0-skydive-opendots",
-   "versionCode": 2,
-   "sizeBytes": 11318642,
+   "versionName": "3.0.0",
+   "versionCode": 3,
+   "sizeBytes": 11384126,
    "downloadUrl": "https://github.com/Rout-Pro/py-skydive/releases/download/store/Py-arm64.apk",
    "archive": "apk",
-   "sha256": "7f6ec9a9436aa21b3459b5d4bcb01adc73369e837d5c308218d01b8dd2fcc7a6",
+   "sha256": "8d969ca6de171c8c03b4e9c01c873ec07b42b6a6c5303ce4b33be6c96e25a179",
    "bannerUrl": null,
    "screenshots": [],
    "rating": null,
@@ -1062,6 +1062,12 @@
    "devVerified": true,
    "videoUrl": null,
    "history": [
+    {
+     "version": "3.0.0",
+     "versionCode": 3,
+     "date": "2026-12-31",
+     "notes": "v3.0.0 flagship: approved preview UI (pitch black, electric blue glow, shader glass orb, two-part liquid-glass lens dock with drag/slide magnify and spring settle, glass Ask anything bar, Origin Island pill with progress and Stop / Take Over), sheets for Tasks, Screen Vision, AI Brain BYOK (Gemini/Groq/OpenRouter, encrypted keys, model select, connection test with latency), Quick Command and Settings, onboarding wizard, arrow cursor bezier + trail + ripple, chime sounds with haptics (no TTS), safety pause on payment/OTP/password/delete. Wake word NOT CONFIGURED, tap-to-listen real. One-time note: v3 is signed with the permanent Py key; if the old v2.0.0 build refuses to update, uninstall it once (its in-app data and saved key are removed) and install v3.0.0. Later updates install over the top."
+    },
     {
      "version": "2.0.0-skydive-opendots",
      "versionCode": 2,
@@ -1075,8 +1081,9 @@
    "free": true,
    "ageRating": "Teen",
    "dataSafety": {
-    "collected": "Commands, screen text and optional screenshot are sent to the AI provider you choose with your own API key. API key and settings stay on your phone.",
-    "shared": "Only with the AI provider you configure in the app."
+    "collected": "Commands, screen control labels and, for vision providers, a screenshot are sent only to the AI provider whose key you entered. API keys stay encrypted on your phone. Task history stays on your phone.",
+    "shared": "Only with the AI provider you configure in the app. Nothing is sent to a developer server.",
+    "note": "Developer-declared. Py pauses before payment, OTP, password and delete screens. The exact permission list is read from the APK in the safety check before install."
    },
    "languages": [
     "English",
@@ -1095,7 +1102,15 @@
     "overlay",
     "skydive"
    ],
-   "supportUrl": "https://github.com/Rout-Pro/py-skydive/issues"
+   "supportUrl": "https://github.com/Rout-Pro/py-skydive/issues",
+   "versionHistory": [
+    {
+     "versionName": "3.0.0",
+     "versionCode": 3,
+     "date": "2026-12-31",
+     "notes": "v3.0.0 flagship: approved preview UI (pitch black, electric blue glow, shader glass orb, two-part liquid-glass lens dock with drag/slide magnify and spring settle, glass Ask anything bar, Origin Island pill with progress and Stop / Take Over), sheets for Tasks, Screen Vision, AI Brain BYOK (Gemini/Groq/OpenRouter, encrypted keys, model select, connection test with latency), Quick Command and Settings, onboarding wizard, arrow cursor bezier + trail + ripple, chime sounds with haptics (no TTS), safety pause on payment/OTP/password/delete. Wake word NOT CONFIGURED, tap-to-listen real. One-time note: v3 is signed with the permanent Py key; if the old v2.0.0 build refuses to update, uninstall it once (its in-app data and saved key are removed) and install v3.0.0. Later updates install over the top."
+    }
+   ]
   }
  ],
  "storeVersionCode": 22,
