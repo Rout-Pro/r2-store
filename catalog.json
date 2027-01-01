@@ -1,5 +1,5 @@
 {
- "version": 84,
+ "version": 85,
  "backend": {
   "enabled": false,
   "baseUrl": "",
@@ -808,14 +808,14 @@
    "cat": "Entertainment",
    "sub": "Liquid glass music player",
    "about": "R2 Music is a premium liquid glass music player for Android: stream and download songs, synced lyrics, parametric EQ with AutoEQ presets, Automix crossfade, offline library, Android Auto and home-screen widgets. Built from the open-source LastWave player (GPL-3.0, by Clash-Projects) and renamed for Gyan. Liquid glass chrome needs Android 12 or newer; older phones get a clean tinted fallback.",
-   "whatsNew": "2.6.6: Home card corner cut fix - scrolling up, the Infinite Radio card's left/right edges no longer get a black rounded cut under the floating header; the card stays clean and straight as it passes under the header blur. Clean professional Home from 2.6.5 stays: no chips row, greeting, search bar, R2 Extras or Device Songs cards on Home (Search is the header icon, Device Songs in Library/Settings, R2 Extras in Settings > About). Dock, droplet/mini-player, player and floating header blur untouched.",
+   "whatsNew": "2.6.7: Heavy smooth + ultra polish, UI waisa hi - glass/dock/droplet/mini-player/player/floating header bilkul untouched. Naye Pro features Settings > About > R2 Extras mein (Settings search se bhi milenge): Smart Shuffle Pro (ek hi artist back-to-back nahi, Favourites first / Fresh mix), Lyrics Karaoke (singer voice kam + word-by-word lyrics), Visualizer Pro (Bars/Wave/Dots live preview ke saath), Sleep Timer Fade (5-90 min + end of track, aakhri 10 sec smooth fade), Playlist AI Cover (Gradient/Neon/Minimal cover phone par banta hai, cloud AI nahi), Crossfade Beat Match Pro (beat mila ke DJ blend ya smooth fade), Offline Smart Download (top gaane khud chun ke download, Wi-Fi only option), Widget Pro (Glass/Strip/Circular/Library/Lyrics widgets + refresh). Smoothness: Extras list recycling + dock clearance, crossfade slider drag stutter fix, Home row halka, recomposition kam. Live island lyrics pro nahi add kiya. Clean Home waisa hi.",
    "package": "com.gyan.r2music",
-   "versionName": "v2.6.6",
-   "versionCode": 19,
-   "sizeBytes": 41922419,
+   "versionName": "v2.6.7",
+   "versionCode": 20,
+   "sizeBytes": 41955182,
    "downloadUrl": "https://github.com/Rout-Pro/r2-music/releases/download/store/R2Music-arm64.apk",
    "archive": "apk",
-   "sha256": "7ec42cf6f29c24cb3f666f17d78dc05cc60e342c4b6394be257731717bbb4da3",
+   "sha256": "a301e33df8422f12e5096fe2ce0ed220f9f2c5d9879fb8f905f977f5f58cd1ef",
    "bannerUrl": null,
    "screenshots": [],
    "rating": null,
@@ -823,6 +823,12 @@
    "devVerified": true,
    "videoUrl": null,
    "history": [
+    {
+     "version": "2.6.6",
+     "versionCode": 19,
+     "date": "2026-12-30",
+     "notes": "2.6.6: Home card corner cut fix - scrolling up, the Infinite Radio card's left/right edges no longer get a black rounded cut under the floating header; the card stays clean and straight as it passes under the header blur. Clean professional Home from 2.6.5 stays: no chips row, greeting, search bar, R2 Extras or Device Songs cards on Home (Search is the header icon, Device Songs in Library/Settings, R2 Extras in Settings > About). Dock, droplet/mini-player, player and floating header blur untouched."
+    },
     {
      "version": "2.6.5",
      "versionCode": 18,
