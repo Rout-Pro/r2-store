@@ -1,5 +1,5 @@
 {
-  "version": 89,
+  "version": 90,
   "backend": {
     "enabled": false,
     "baseUrl": "",
@@ -955,14 +955,14 @@
       "cat": "Entertainment",
       "sub": "All your music in one app, no ads, no account",
       "about": "R Beat is all your music in one app, without ads and without an account: premium liquid-glass interface with a lens dock pill, offline Home that switches to your device songs when internet goes off, and ultra-premium Extras (AI DJ Pro, Smart Shuffle Pro, Lyrics Karaoke, Visualizer Pro, Playlist Cover Studio, Offline Smart Download, Widget Pro, 3D Spatial Pro, Pro Studio, Smart Crossfade, Offline AI Playlist, Concert Live, Headphone Tuning, Sleep Sound Studio, Wrapped Film, Glass Theme Studio) in Settings > R Beat Extras, plus a Listen Together room with code and chat (room server not configured yet, so no live sync). Developed by Gyan. Instagram: @r2xgyan. Free software under GPL-3.0; licence and credit notices are kept in the app (Open-source licences) and source.",
-      "whatsNew": "2.8.3: New music is out notifications. R Beat checks the new-releases shelf every 6 hours, even while closed, and lists fresh songs in one notification; tap it and the first new song plays. Toggle in Settings > App > New music. Plus 2.8.2 dock pill lag fix, opening animation, Room polish and six new Extras.",
+      "whatsNew": "2.8.4: Premium liquid glass in more places, smoother sliding/opening animation, heavy 3D spatial position engine with full customization. New in Settings > R Beat Extras: AI DJ Voice (host introduces the song, phone voice), Studio Mastering presets, Pro EQ Graph (drag the ten bands), Mood Room (mood sound + song set), Car Mode Pro (big controls + manual car mode), Voice Request (say a song name, it plays). Honest limits: DJ voice quality depends on the phone, mastering is an approximation, mood is guessed from words/taste, voice request needs mic + internet.",
       "package": "app.bbmplay.player",
-      "versionName": "2.8.3",
-      "versionCode": 227,
-      "sizeBytes": 45052884,
+      "versionName": "2.8.4",
+      "versionCode": 228,
+      "sizeBytes": 45067468,
       "downloadUrl": "https://github.com/Rout-Pro/1-wave/releases/download/store/RBeat-arm64.apk",
       "archive": "apk",
-      "sha256": "9ea334a4ed0d4fd3d4d3fc6124781e85b933d9751fa14b2e9f02de8303b54541",
+      "sha256": "ea77bc4ea48fca41f4e3c5ab479c266db5baae41580b85039aeac7966be57ea1",
       "bannerUrl": null,
       "screenshots": [],
       "rating": null,
@@ -970,6 +970,12 @@
       "devVerified": true,
       "videoUrl": null,
       "history": [
+        {
+          "version": "2.8.4",
+          "versionCode": 228,
+          "date": "2027-01-02",
+          "notes": "2.8.4: Premium liquid glass in more places, smoother sliding/opening animation, heavy 3D spatial position engine with full customization. New in Settings > R Beat Extras: AI DJ Voice (host introduces the song, phone voice), Studio Mastering presets, Pro EQ Graph (drag the ten bands), Mood Room (mood sound + song set), Car Mode Pro (big controls + manual car mode), Voice Request (say a song name, it plays). Honest limits: DJ voice quality depends on the phone, mastering is an approximation, mood is guessed from words/taste, voice request needs mic + internet."
+        },
         {
           "version": "2.8.2",
           "versionCode": 226,
